@@ -1,0 +1,7 @@
+=== RUN   TestSQLiteCapabilitiesAndBackup
+    db_test.go:19: sqlite_version=3.54.1
+--- PASS: TestSQLiteCapabilitiesAndBackup (0.05s)
+=== RUN   TestFreshDatabaseIsEmptyAndSurvivesReopen
+--- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.02s)
+PASS
+ok  	viralmind/internal/store/sqlite	0.871s

@@ -13,7 +13,7 @@
         "A02a"
       ],
       "deliverable": "新空目录、实测 Wails/Go/SQLite/WebView2，生成 bindings 和初始 CI；不覆盖旧项目",
-      "status": "NOT_STARTED"
+      "status": "DONE"
     },
     {
       "id": "P0.2",
@@ -26,7 +26,7 @@
         "A26a"
       ],
       "deliverable": "实际 SQLite schema 迁移、单实例、目录、worker/lease、凭据抽象；重启与故障测试",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P1.1",

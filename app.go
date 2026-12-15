@@ -2,26 +2,21 @@ package main
 
 import (
 	"context"
-	"fmt"
 )
 
-// App struct
+// App is the Wails bridge. Business logic is added through the application layer.
 type App struct {
 	ctx context.Context
 }
 
-// NewApp creates a new App application struct
-func NewApp() *App {
-	return &App{}
+func NewApp() *App { return &App{} }
+
+func (a *App) startup(ctx context.Context) { a.ctx = ctx }
+
+func (a *App) shutdown(ctx context.Context) {
+	_ = ctx
 }
 
-// startup is called when the app starts. The context is saved
-// so we can call the runtime methods
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
-}
-
-// Greet returns a greeting for the given name
-func (a *App) Greet(name string) string {
-	return fmt.Sprintf("Hello %s, It's show time!", name)
+func (a *App) GetHealth() map[string]any {
+	return map[string]any{"status": "ready", "version": "1.3.1", "service": "ViralMind AI"}
 }

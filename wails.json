@@ -1,13 +1,20 @@
 {
   "$schema": "https://wails.io/schemas/config.v2.json",
-  "name": "scaffold",
-  "outputfilename": "viralmind-scaffold2",
-  "frontend:install": "npm install",
+  "name": "ViralMind",
+  "outputfilename": "ViralMind",
+  "frontend:install": "npm ci --no-audit --no-fund",
   "frontend:build": "npm run build",
   "frontend:dev:watcher": "npm run dev",
   "frontend:dev:serverUrl": "auto",
   "author": {
-    "name": "",
-    "email": ""
+    "name": "ViralMind",
+    "email": "dev@viralmind.local"
+  },
+  "info": {
+    "companyName": "ViralMind",
+    "productName": "ViralMind AI",
+    "productVersion": "1.3.1",
+    "copyright": "Copyright 2026 ViralMind",
+    "comments": "ViralMind AI 独立桌面创意工作台"
   }
 }

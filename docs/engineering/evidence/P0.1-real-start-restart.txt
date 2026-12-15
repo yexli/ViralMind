@@ -1,0 +1,2 @@
+first start: Wails window title ViralMind AI (screenshot P0.1-wails-empty-start.webp)
+restart: pid=29324 exited=False title=ViralMind AI

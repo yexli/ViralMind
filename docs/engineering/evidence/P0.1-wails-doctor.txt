@@ -1,0 +1,56 @@
+
+
+                                
+          Wails Doctor          
+                                
+
+▀  Scanning system - Please wait (this may take a long time)... (0s)
+ ▀ Scanning system - Please wait (this may take a long time)... (0s)
+ ▄ Scanning system - Please wait (this may take a long time)... (0s)
+▄  Scanning system - Please wait (this may take a long time)... (1s)
+▀  Scanning system - Please wait (this may take a long time)... (1s)
+
+# Wails
+                                                                                
+ SUCCESS  Scanning system - Please wait (this may take a long time)...
+                                                                                
+┌───────────────────┐
+| Version | v2.17.1 |
+└───────────────────┘
+
+# System
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+| OS           | Windows 10 Home China                                                                             |
+| Version      | 2009 (Build: 26300)                                                                               |
+| ID           | 26H2                                                                                              |
+| Branding     | Windows 11 家庭版 中文版                                                                          |
+| Go Version   | go1.27.5                                                                                          |
+| Platform     | windows                                                                                           |
+| Architecture | amd64                                                                                             |
+| CPU          | 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz                                                    |
+| GPU 1        | GameViewer Virtual Display Adapter (GameViewer) - Driver: 15.6.5.199                              |
+| GPU 2        | OrayIddDriver Device (Shanghai Best Oray Information Technology Co., Ltd.) - Driver: 15.18.16.379 |
+| GPU 3        | Intel(R) UHD Graphics (Intel Corporation) - Driver: 32.0.101.7088                                 |
+| GPU 4        | NVIDIA GeForce RTX 3050 Ti Laptop GPU (NVIDIA) - Driver: 32.0.16.1060                             |
+| Memory       | 16GB                                                                                              |
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+# Dependencies
+┌───────────────────────────────────────────────────────┐
+| Dependency | Package Name | Status    | Version       |
+| WebView2   | N/A          | Installed | 158.0.4370.61 |
+| Nodejs     | N/A          | Installed | 24.20.0       |
+| npm        | N/A          | Installed | 11.19.0       |
+| *upx       | N/A          | Available |               |
+| *nsis      | N/A          | Installed | v3.13         |
+|                                                       |
+└─────────────── * - Optional Dependency ───────────────┘
+
+# Diagnosis
+Optional package(s) installation details: 
+  - upx : Available at https://upx.github.io/
+
+ SUCCESS  Your system is ready for Wails development!
+
+ ♥   If Wails is useful to you or your company, please consider sponsoring the project:
+https://github.com/sponsors/leaanthony

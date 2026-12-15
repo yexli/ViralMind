@@ -1,3 +1,21 @@
-build/bin
-node_modules
-frontend/dist
+# dependencies / build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+build/bin/
+dist/
+.tools/
+*.log
+*.tmp
+
+# local databases, secrets, test scratch
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+!/.env.example
+test-results/
+playwright-report/
+.vite/
