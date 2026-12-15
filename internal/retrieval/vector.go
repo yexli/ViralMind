@@ -131,10 +131,17 @@ func embeddingInput(title, productName string, productTags, caseTags []string, c
 type chunkForEmbedding struct {
 	ID, Text, Title, ProductID, ProductName string
 	Revision                                int
+	Kind                                    string
 }
 
+// eligibleChunkJoins selects exactly the chunks vector build is responsible for:
+// current live case revisions plus current ready Wiki revisions. Stale/archived
+// Wiki chunks, deleted cases and orphan chunks are excluded from both build and
+// the activation coverage denominator.
+const eligibleChunkJoins = ` FROM chunks ch LEFT JOIN cases cs ON cs.id=ch.case_id AND cs.deleted_at IS NULL AND cs.current_revision=ch.case_revision LEFT JOIN case_revisions cr ON cr.case_id=ch.case_id AND cr.revision=ch.case_revision LEFT JOIN products p ON p.id=cs.product_id AND p.deleted_at IS NULL LEFT JOIN wiki_pages wp ON wp.id=ch.wiki_id AND wp.current_revision=ch.wiki_revision AND wp.state='ready' LEFT JOIN wiki_revisions wr ON wr.wiki_id=ch.wiki_id AND wr.revision=ch.wiki_revision WHERE (ch.case_id IS NOT NULL AND cs.id IS NOT NULL) OR (ch.wiki_id IS NOT NULL AND wp.id IS NOT NULL)`
+
 func (v *VectorService) currentChunksForEmbedding(ctx context.Context) ([]chunkForEmbedding, error) {
-	rows, err := v.db.QueryContext(ctx, `SELECT ch.id,ch.text,COALESCE(r.title,''),cs.product_id,p.name,ch.case_revision FROM chunks ch JOIN cases cs ON cs.id=ch.case_id AND cs.deleted_at IS NULL AND cs.current_revision=ch.case_revision JOIN case_revisions r ON r.case_id=ch.case_id AND r.revision=ch.case_revision JOIN products p ON p.id=cs.product_id AND p.deleted_at IS NULL WHERE ch.case_id IS NOT NULL ORDER BY ch.case_id,ch.ordinal`)
+	rows, err := v.db.QueryContext(ctx, `SELECT ch.id,ch.text,CASE WHEN ch.case_id IS NOT NULL THEN COALESCE(cr.title,'') ELSE COALESCE(wr.title,'') END,COALESCE(cs.product_id,''),COALESCE(p.name,''),COALESCE(ch.case_revision,ch.wiki_revision),CASE WHEN ch.case_id IS NOT NULL THEN 'case' ELSE 'wiki' END`+eligibleChunkJoins+` ORDER BY COALESCE(ch.case_id,ch.wiki_id),ch.ordinal`)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +149,7 @@ func (v *VectorService) currentChunksForEmbedding(ctx context.Context) ([]chunkF
 	var out []chunkForEmbedding
 	for rows.Next() {
 		var c chunkForEmbedding
-		if err := rows.Scan(&c.ID, &c.Text, &c.Title, &c.ProductID, &c.ProductName, &c.Revision); err != nil {
+		if err := rows.Scan(&c.ID, &c.Text, &c.Title, &c.ProductID, &c.ProductName, &c.Revision, &c.Kind); err != nil {
 			return nil, err
 		}
 		out = append(out, c)
@@ -254,6 +261,10 @@ func (v *VectorService) BuildGeneration(ctx context.Context, id string) error {
 	// Build inputs in a second pass with explicit queries (tags are few).
 	for i := range work {
 		ch := work[i].ch
+		if ch.Kind == "wiki" {
+			work[i].input = embeddingInput(ch.Title, "", nil, nil, ch.Text)
+			continue
+		}
 		var ct []string
 		cr, err := v.db.QueryContext(ctx, `SELECT t.display_name FROM case_revision_tags crt JOIN tags t ON t.id=crt.tag_id WHERE crt.case_id=(SELECT case_id FROM chunks WHERE id=?) AND crt.revision=? ORDER BY t.normalized_name`, ch.ID, ch.Revision)
 		if err != nil {
@@ -350,14 +361,14 @@ func (v *VectorService) ActivateGeneration(ctx context.Context, id string) error
 	}
 	err = v.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		var total int
-		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM chunks`).Scan(&total); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT count(*)`+eligibleChunkJoins).Scan(&total); err != nil {
 			return err
 		}
 		if total == 0 {
 			return domain.Err("EMPTY_INDEX", "当前没有可向量化的有效分块。")
 		}
 		var good int
-		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM embeddings e JOIN chunks c ON c.id=e.chunk_id WHERE e.generation_id=? AND length(e.vector)=? AND e.norm>0`, id, g.Dimension*4).Scan(&good); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM embeddings e WHERE e.generation_id=? AND length(e.vector)=? AND e.norm>0 AND e.chunk_id IN (SELECT ch.id`+eligibleChunkJoins+`)`, id, g.Dimension*4).Scan(&good); err != nil {
 			return err
 		}
 		if good != total {

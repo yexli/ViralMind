@@ -1,8 +1,8 @@
 # UI 截图证据（2026-12-16）
 
-这些截图来自前端开发的 Playwright headless Edge 冒烟，使用**仅测试用的桥接替身与合成 fixture 数据**（如折叠水杯），仅用于证明 UI 状态与布局，不是生产默认数据，也不能当作真实模型生成质量的证据。
+这些截图主要来自前端开发的 Playwright headless Edge 冒烟，使用**仅测试用的桥接替身与合成 fixture 数据**（如折叠水杯），仅用于证明 UI 状态与布局，不是生产默认数据，也不能当作真实模型生成质量的证据。唯一的例外见下方 `a23-real-backend-product-1440.png`（真实 Wails dev 后端浏览器级烟测，仍不是 native 窗口截图）。
 
-- 浏览器视口：1440×900（`p31-chat-390.png` 为 390 宽移动端）；没有完成 Windows 原生窗口 1366×768 / 1920×1080 / 125% DPI 的实机截图对照。
-- 真实验证：最新 Wails exe 以隔离数据目录启动（schema 12，app.ready → app.closed，见 evidence/P6.2-real-start.txt）；UI 画面本身是静态预览 + 测试桥。
-- 覆盖：P3.1 会话/大纲/证据；P4.1 案例、分析、批量；P4.2 Wiki 详情；P4.3 产品画像、右栏画像与指定参考、迭代弹窗、查重弹窗、效果反馈弹窗、产品 tab；P5.2 复盘范围/预览/报告；P6.2 任务页与备份恢复区。
-- 未覆盖：设置—模型管理的 1440 实机截图在本次文件集中未复制（见 p4-models.png，为模型管理界面），原生 DPI、键盘全流程与全部 UI-ACCEPTANCE 状态仍需实机验收。
+- 基线视口 1440×900（`p31-chat-390.png` 为 390 宽移动端）。A23 新增 1366×768、1440×900、1920×1080 × DPR 1 / 1.25 的静态桥工作台三栏截图共 6 张（`a23-workspace-*.png`）；这是 Chromium `deviceScaleFactor` 模拟，**不是 Windows 原生窗口 / 原生 125% DPI 实机对照**。命令、测量与限制见 `../evidence/A23-dpi-screenshots.md` 与 `../evidence/A23-dpi-measurements.json`。
+- 真实后端验证：最新 Wails exe 以隔离数据目录启动（schema 12，app.ready → app.closed，见 `../evidence/P6.2-real-start.txt`）。2026-12-16 另以 `wails dev` HTTP DevServer `http://localhost:34115` 运行 Playwright 浏览器级烟测（真实 Go 后端 `GetHealth` → 产品库空态 → UI 新建产品 → 知识库/任务/数据安全路由），见 `../evidence/A23-real-backend-browser-smoke.md`；该截图 `a23-real-backend-product-1440.png` 是 dev server 页面，不是 native WebView2/window 点击 E2E。
+- 覆盖：P3.1 会话/大纲/证据；P4.1 案例、分析、批量；P4.2 Wiki 详情；P4.3 产品画像、右栏画像与指定参考、迭代弹窗、查重弹窗、效果反馈弹窗、产品 tab；P5.2 复盘范围/预览/报告；P6.2 任务页与备份恢复区；A23 DPI 的 6 个三栏工作台组合。
+- 未覆盖：Windows 原生 Wails 窗口实机截图/125% DPI、原生点击与键盘全流程、与参考 HTML 的同尺寸逐项对照、真实模型质量与全部 UI-ACCEPTANCE 状态；以上仍需实机验收。模型管理 1440 静态桥截图见 `p4-models.png`。

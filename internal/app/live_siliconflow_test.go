@@ -4,6 +4,7 @@ package app_test
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -14,6 +15,7 @@ import (
 
 	"viralmind/internal/app"
 	"viralmind/internal/domain"
+	"viralmind/internal/retrieval"
 )
 
 func liveSFKey(t *testing.T) string {
@@ -90,6 +92,29 @@ func TestLiveSiliconFlowVectorWorkflow(t *testing.T) {
 	if _, err := rt.Cases.Save(ctx, domain.CaseSaveInput{ProductID: other.ID, Title: "帐篷灯", RawText: texts[3], Tags: []string{"照明"}}); err != nil {
 		t.Fatal(err)
 	}
+	// Add one ready Wiki page sourced from the first current case so the same
+	// generation covers both case and Wiki chunks.
+	firstCase, err := rt.Cases.Get(ctx, caseIDs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	const liveWikiID = "wiki-live-vector-1"
+	nowWiki := "2026-12-16T00:00:00Z"
+	wikiErr := rt.DB.WithWrite(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO wiki_pages(id,normalized_topic,category,current_revision,state,title,created_at,updated_at) VALUES(?,?,?,1,?,?,?,?)`, liveWikiID, "live-vector-topic", "hook", "ready", "纸带引路的桌面风扇开场", nowWiki, nowWiki); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO wiki_revisions(wiki_id,revision,title,method,conditions,transfer,limitations,confidence_kind,created_at,model,template_version) VALUES(?,1,?,?,?,?,?,'single_case',?,'live-test','wiki-induction-v1')`, liveWikiID, "纸带引路的桌面风扇开场", "先让一条轻纸带在桌面飘动，镜头顺着纸带寻找，再出现折叠风扇。", "桌面和通勤场景", "把纸条引导用于其他清凉小物", "合成测试页", nowWiki); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO wiki_sources(wiki_id,revision,ordinal,case_id,case_revision,start_rune,end_rune,excerpt_hash,quote,created_at) VALUES(?,1,0,?,?,0,4,'live-hash','合成测试原文',?)`, liveWikiID, firstCase.ID, firstCase.Revision, nowWiki); err != nil {
+			return err
+		}
+		return retrieval.IndexWikiRevisionTx(ctx, tx, retrieval.WikiIndexInput{WikiID: liveWikiID, Revision: 1, Title: "纸带引路的桌面风扇开场", CategoryLabel: "开场", Method: "先让一条轻纸带在桌面飘动，镜头顺着纸带寻找，再出现折叠风扇。", Conditions: "桌面和通勤场景", Transfer: "把纸条引导用于其他清凉小物", Limitations: "合成测试页", CreatedAt: nowWiki})
+	})
+	if wikiErr != nil {
+		t.Fatalf("seal live wiki: %v", wikiErr)
+	}
 	prof, err := rt.Models.Save(ctx, domain.ModelProfileInput{DisplayName: "SiliconFlow BGE-M3 实测", Protocol: "openai", BaseURL: "https://api.siliconflow.cn/v1", Model: "BAAI/bge-m3", APIKey: key})
 	if err != nil {
 		t.Fatal(err)
@@ -146,12 +171,13 @@ func TestLiveSiliconFlowVectorWorkflow(t *testing.T) {
 		_ = jobID
 		t.Fatalf("embedding generation not active: %s %s", gen.State, gen.Error)
 	}
-	var embCount, chunkCount int
+	var embCount, chunkCount, wikiEmbCount int
 	_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM embeddings WHERE generation_id=?`, gen.ID).Scan(&embCount)
-	_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM chunks WHERE case_id IS NOT NULL`).Scan(&chunkCount)
-	t.Logf("EMBED_COUNTS embedded=%d caseChunks=%d", embCount, chunkCount)
-	if embCount != chunkCount || embCount == 0 {
-		t.Fatalf("embedding coverage mismatch %d/%d", embCount, chunkCount)
+	_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM chunks`).Scan(&chunkCount)
+	_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM embeddings e JOIN chunks ch ON ch.id=e.chunk_id WHERE e.generation_id=? AND ch.wiki_id=?`, gen.ID, liveWikiID).Scan(&wikiEmbCount)
+	t.Logf("EMBED_COUNTS embedded=%d allChunks=%d wikiEmbedded=%d", embCount, chunkCount, wikiEmbCount)
+	if embCount != chunkCount || embCount == 0 || wikiEmbCount == 0 {
+		t.Fatalf("embedding coverage mismatch %d/%d wiki=%d", embCount, chunkCount, wikiEmbCount)
 	}
 	active, err := rt.Vectors.ActiveGeneration(ctx)
 	if err != nil || active == nil || active.ID != gen.ID {
@@ -186,6 +212,22 @@ func TestLiveSiliconFlowVectorWorkflow(t *testing.T) {
 			t.Fatalf("scope=current leaked other product hit %s", h.SourceID)
 		}
 	}
+	// Wiki semantic candidates use their own current-ready/scope-filtered path.
+	wikiHits, err := rt.Search.WikiVectorCandidates(ctx, domain.SearchRequest{Query: "用随风飘动的纸条把视线引向桌边的小电器", Filter: domain.SearchFilter{Scope: "current", ProductID: prod.ID}}, 10)
+	if err != nil {
+		t.Fatalf("wiki vector candidates: %v", err)
+	}
+	foundLiveWiki := false
+	for _, h := range wikiHits {
+		t.Logf("WIKI_VECTOR_HIT kind=%s id=%s title=%q matchedBy=%q score=%.5f", h.SourceKind, h.SourceID, h.Title, h.MatchedBy, h.Score)
+		if h.SourceKind == "wiki" && h.SourceID == liveWikiID {
+			foundLiveWiki = true
+		}
+	}
+	if !foundLiveWiki {
+		t.Fatalf("real Wiki vector candidate not found: %+v", wikiHits)
+	}
+
 	// Optional rerank with SiliconFlow bge-reranker-v2-m3 on the same provider.
 	rprof, err := rt.Models.Save(ctx, domain.ModelProfileInput{DisplayName: "SiliconFlow Reranker 实测", Protocol: "rerank", BaseURL: "https://api.siliconflow.cn/v1", Model: "BAAI/bge-reranker-v2-m3", APIKey: key})
 	if err != nil {

@@ -27,12 +27,14 @@ import (
 )
 
 type chatFake struct {
-	srv       *httptest.Server
-	mu        sync.Mutex
-	queue     []string
-	calls     int
-	taskCalls int
-	bodyLog   []string
+	srv          *httptest.Server
+	mu           sync.Mutex
+	queue        []string
+	agentReplies []string
+	calls        int
+	taskCalls    int
+	agentCalls   int
+	bodyLog      []string
 }
 
 func newChatFake(t *testing.T) *chatFake {
@@ -64,7 +66,18 @@ func newChatFake(t *testing.T) *chatFake {
 				reply = `{"reply":"missing fixture","creatives":[]}`
 			}
 		}
+		agentReply := ""
+		if !isTask && strings.Contains(body, `"tools"`) && len(f.agentReplies) > 0 {
+			agentReply = f.agentReplies[0]
+			f.agentReplies = f.agentReplies[1:]
+			f.agentCalls++
+		}
 		f.mu.Unlock()
+		if agentReply != "" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, agentReply)
+			return
+		}
 		if strings.Contains(body, `"tools"`) && !isTask {
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = io.WriteString(w, `{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"viralmind_ping","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}`)
@@ -124,6 +137,19 @@ func (f *chatFake) setQueue(items ...string) {
 	f.taskCalls = 0
 	f.bodyLog = nil
 }
+func (f *chatFake) setAgentReplies(items ...string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.agentReplies = append(f.agentReplies[:0], items...)
+	f.agentCalls = 0
+}
+
+func (f *chatFake) agentCallCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.agentCalls
+}
+
 func (f *chatFake) bodies() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()

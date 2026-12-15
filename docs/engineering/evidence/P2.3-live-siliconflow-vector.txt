@@ -1,24 +1,25 @@
 === RUN   TestLiveSiliconFlowVectorWorkflow
-    live_siliconflow_test.go:102: EMBED_PROBE chat skipped 248ms 服务未提供该能力（HTTP 400）
-    live_siliconflow_test.go:102: EMBED_PROBE embedding passed 111ms 可用，维度 1024
-    live_siliconflow_test.go:104: EMBED_PROBE ok=true caps={Chat:false Streaming:false Tools:false Vision:false Embedding:true Rerank:false} dimension=1024
-    live_siliconflow_test.go:115: EMBED_SWITCH status=building generation=98e0cefb-20ba-4b72-a286-640487cae9dc state=building note="新向量索引正在构建；验证完成前旧索引与关键词检索保持可用。"
-    live_siliconflow_test.go:124: EMBED_ENQUEUE job=2be94bdb-521e-4552-ad69-c7a25e494d0c generation=98e0cefb-20ba-4b72-a286-640487cae9dc
-    live_siliconflow_test.go:140: EMBED_GENERATION id=98e0cefb-20ba-4b72-a286-640487cae9dc state=active dimension=1024 model=BAAI/bge-m3 error=""
-    live_siliconflow_test.go:152: EMBED_COUNTS embedded=4 caseChunks=4
-    live_siliconflow_test.go:161: ASSIGNMENTS embedding=fda48257-30b0-432c-8553-b8ba5eb33e0f chat=
-    live_siliconflow_test.go:168: SEARCH mode=hybrid-rrf vectorUsed=true degraded=false reranked=false total=3 note="" terms=[在拥挤车厢里排队觉得暑热难耐时 怎样用一个小电器让自己凉快一些 怎样用 小电器让自己凉快一些]
-    live_siliconflow_test.go:173: HIT[0] kind=case case=b5d42823-1698-4297-9bb8-4d6f27d6b7e3 title="露营帐篷里的风" matchedBy="hybrid-rrf" score=0.01639 excerpt="露营的下午很闷，帐篷里像蒸笼，一家人围坐时打开便携风扇，把风对着孩子吹。"
-    live_siliconflow_test.go:173: HIT[1] kind=case case=4353569f-e6b7-4f77-9dbf-be454e52c347 title="办公室支架演示" matchedBy="hybrid-rrf" score=0.01613 excerpt="办公室里空调坏了，同事热得用手扇风，她打开抽屉里的折叠小风扇放在键盘旁边，桌面支架稳稳立住。"
-    live_siliconflow_test.go:173: HIT[2] kind=case case=14cb5af9-2dbd-4113-8ecc-38141f46ff32 title="公园散步的小风扇" matchedBy="hybrid-rrf" score=0.01587 excerpt="周末去公园散步，太阳很晒，主角从小包拿出随身风扇，一边走一边对着脖子吹。"
-    live_siliconflow_test.go:199: RERANK_PROBE rerank passed 161ms 可用，已校验索引与分数。
-    live_siliconflow_test.go:201: RERANK_PROBE ok=true caps={Chat:false Streaming:false Tools:false Vision:false Embedding:false Rerank:true} error=/
-    live_siliconflow_test.go:212: SEARCH_WITH_RERANK mode=hybrid-rrf+rerank reranked=true degraded=false total=3 note=""
-    live_siliconflow_test.go:217: RERANK_HIT[0] title="公园散步的小风扇" matchedBy="hybrid-rrf+rerank" score=0.00530
-    live_siliconflow_test.go:217: RERANK_HIT[1] title="办公室支架演示" matchedBy="hybrid-rrf+rerank" score=0.00127
-    live_siliconflow_test.go:217: RERANK_HIT[2] title="露营帐篷里的风" matchedBy="hybrid-rrf+rerank" score=0.00082
-    live_siliconflow_test.go:232: SEARCH_AFTER_UNBIND_SAME_QUERY mode=fts5-trigram vectorUsed=false degraded=true total=0
-    live_siliconflow_test.go:247: SEARCH_AFTER_UNBIND mode=short-substring vectorUsed=false degraded=true total=3
---- PASS: TestLiveSiliconFlowVectorWorkflow (1.96s)
+    live_siliconflow_test.go:127: EMBED_PROBE chat skipped 248ms 服务未提供该能力（HTTP 400）
+    live_siliconflow_test.go:127: EMBED_PROBE embedding passed 128ms 可用，维度 1024
+    live_siliconflow_test.go:129: EMBED_PROBE ok=true caps={Chat:false Streaming:false Tools:false Vision:false Embedding:true Rerank:false} dimension=1024
+    live_siliconflow_test.go:140: EMBED_SWITCH status=building generation=81ad4189-e842-4d52-bcfd-2897effebd07 state=building note="新向量索引正在构建；验证完成前旧索引与关键词检索保持可用。"
+    live_siliconflow_test.go:149: EMBED_ENQUEUE job=bd38a493-a880-403e-83f2-058b36273e3d generation=81ad4189-e842-4d52-bcfd-2897effebd07
+    live_siliconflow_test.go:165: EMBED_GENERATION id=81ad4189-e842-4d52-bcfd-2897effebd07 state=active dimension=1024 model=BAAI/bge-m3 error=""
+    live_siliconflow_test.go:178: EMBED_COUNTS embedded=5 allChunks=5 wikiEmbedded=1
+    live_siliconflow_test.go:187: ASSIGNMENTS embedding=04f74943-0491-4259-b068-de8b497e3cab chat=
+    live_siliconflow_test.go:194: SEARCH mode=hybrid-rrf vectorUsed=true degraded=false reranked=false total=3 note="" terms=[在拥挤车厢里排队觉得暑热难耐时 怎样用一个小电器让自己凉快一些 怎样用 小电器让自己凉快一些]
+    live_siliconflow_test.go:199: HIT[0] kind=case case=dd56d8f0-071f-4645-bf2f-5aa45b9913d0 title="露营帐篷里的风" matchedBy="hybrid-rrf" score=0.01639 excerpt="露营的下午很闷，帐篷里像蒸笼，一家人围坐时打开便携风扇，把风对着孩子吹。"
+    live_siliconflow_test.go:199: HIT[1] kind=case case=b690bcd3-70ea-4b93-abd9-16b4584ea1bb title="办公室支架演示" matchedBy="hybrid-rrf" score=0.01613 excerpt="办公室里空调坏了，同事热得用手扇风，她打开抽屉里的折叠小风扇放在键盘旁边，桌面支架稳稳立住。"
+    live_siliconflow_test.go:199: HIT[2] kind=case case=f1c929a4-2701-4981-b6bd-8489de4c8208 title="公园散步的小风扇" matchedBy="hybrid-rrf" score=0.01587 excerpt="周末去公园散步，太阳很晒，主角从小包拿出随身风扇，一边走一边对着脖子吹。"
+    live_siliconflow_test.go:222: WIKI_VECTOR_HIT kind=wiki id=wiki-live-vector-1 title="纸带引路的桌面风扇开场" matchedBy="wiki-vector" score=0.70391
+    live_siliconflow_test.go:241: RERANK_PROBE rerank passed 185ms 可用，已校验索引与分数。
+    live_siliconflow_test.go:243: RERANK_PROBE ok=true caps={Chat:false Streaming:false Tools:false Vision:false Embedding:false Rerank:true} error=/
+    live_siliconflow_test.go:254: SEARCH_WITH_RERANK mode=hybrid-rrf+rerank reranked=true degraded=false total=3 note=""
+    live_siliconflow_test.go:259: RERANK_HIT[0] title="公园散步的小风扇" matchedBy="hybrid-rrf+rerank" score=0.00534
+    live_siliconflow_test.go:259: RERANK_HIT[1] title="办公室支架演示" matchedBy="hybrid-rrf+rerank" score=0.00127
+    live_siliconflow_test.go:259: RERANK_HIT[2] title="露营帐篷里的风" matchedBy="hybrid-rrf+rerank" score=0.00081
+    live_siliconflow_test.go:274: SEARCH_AFTER_UNBIND_SAME_QUERY mode=fts5-trigram vectorUsed=false degraded=true total=0
+    live_siliconflow_test.go:289: SEARCH_AFTER_UNBIND mode=short-substring vectorUsed=false degraded=true total=3
+--- PASS: TestLiveSiliconFlowVectorWorkflow (2.30s)
 PASS
-ok  	viralmind/internal/app	2.829s
+ok  	viralmind/internal/app	2.391s

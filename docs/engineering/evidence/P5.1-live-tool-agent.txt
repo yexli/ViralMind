@@ -1,0 +1,57 @@
+=== RUN   TestLiveDeepSeekFlashWorkflow
+    live_deepseek_test.go:123: PROBE chat passed 500ms 可用
+    live_deepseek_test.go:123: PROBE streaming passed 217ms 可用，已收到流式增量
+    live_deepseek_test.go:123: PROBE tools passed 380ms 可用，返回了结构化 tool_calls
+    live_deepseek_test.go:123: PROBE vision skipped 0ms 未开启图片上传授权，未发送合成图片。
+    live_deepseek_test.go:123: PROBE embedding skipped 107ms 服务未提供该能力（HTTP 404）
+    live_deepseek_test.go:125: PROBE ok=true caps={Chat:true Streaming:true Tools:true Vision:false Embedding:false Rerank:false} error=/
+    live_deepseek_test.go:184: ANALYSIS 0 rev=1 cats=[immersive_quality] hook="纸带在桌面飘动制造悬念，镜头顺着纸带移动，引导观众发现手持风扇。" evidenceN=7 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:184: ANALYSIS 1 rev=1 cats=[pain_contrast real_life] hook="以“通勤地铁里很闷”的真实不适切入，并紧接着展示从包里取出折叠风扇的动作，用手部局部画面建立通勤场景代入感。" evidenceN=6 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:184: ANALYSIS 2 rev=1 cats=[challenge_experiment] hook="以“桌面上三个物件：纸杯、便签、风扇”直接交代桌面物件和测试对象，制造测试场景。" evidenceN=4 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:204: WAIT wiki pages=3 activeWiki=true
+    live_deepseek_test.go:207: WAIT job state=queued attempts=0 next=2026-12-15T17:45:37.999303000Z error="" pause=
+    live_deepseek_test.go:207: WAIT job state=running attempts=1 next=2026-12-15T17:45:35.482501000Z error="" pause=
+    live_deepseek_test.go:207: WAIT job state=running attempts=1 next=2026-12-15T17:45:30.941695400Z error="" pause=
+    live_deepseek_test.go:222: WIKI pages=7
+    live_deepseek_test.go:224: WIKI id=1266ec20-07a1-40b4-b629-b3308d0f8bc2 state=ready category=structure confidence=multi_case_observation sourceCount=3 title="引导物或痛点引入到两种使用状态的线性展示"
+    live_deepseek_test.go:224: WIKI id=4371e28a-76bf-4e6f-8457-4d6d4741d2fc state=ready category=product_expression confidence=multi_case_observation sourceCount=2 title="用连续手部动作演示形态切换与放置"
+    live_deepseek_test.go:224: WIKI id=426b16e0-39fa-4171-9b84-e96ccae4c404 state=ready category=hook confidence=single_case sourceCount=1 title="开场直接点名桌面物件，先框定测试场景"
+    live_deepseek_test.go:224: WIKI id=da8e1361-497d-4d0e-b998-ac9b6d9fced6 state=ready category=visual confidence=multi_case_observation sourceCount=2 title="手部与桌面局部镜头、不露脸展示"
+    live_deepseek_test.go:224: WIKI id=c5358611-11dd-4d5f-8057-1ea10f3e9bc5 state=ready category=hook confidence=single_case sourceCount=1 title="用可移动悬念物引导镜头发现产品"
+    live_deepseek_test.go:224: WIKI id=4db95f00-fab5-435e-8cf7-dd2f473e1c90 state=ready category=marketing confidence=single_case sourceCount=1 title="全程无口播、仅保留环境声的静默演示"
+    live_deepseek_test.go:224: WIKI id=16bf1f0b-56ee-46d7-8718-cc876fd7dd09 state=ready category=hook confidence=single_case sourceCount=1 title="从场景不适开场，紧接产品取用动作"
+    live_deepseek_test.go:240: VECTOR_PROBE ok=true capEmbedding=true dimension=1024
+    live_deepseek_test.go:277: VECTOR_COVERAGE generation=7227eba6-dcd1-4b83-add1-d62f873375c9 state=active dimension=1024 chunks=10 embedded=10 wikiEmbedded=7
+    live_deepseek_test.go:289: WIKI_VECTOR_HIT kind=wiki id=c5358611-11dd-4d5f-8057-1ea10f3e9bc5 title="用可移动悬念物引导镜头发现产品" matchedBy="wiki-vector" score=0.63809
+    live_deepseek_test.go:289: WIKI_VECTOR_HIT kind=wiki id=da8e1361-497d-4d0e-b998-ac9b6d9fced6 title="手部与桌面局部镜头、不露脸展示" matchedBy="wiki-vector" score=0.61411
+    live_deepseek_test.go:289: WIKI_VECTOR_HIT kind=wiki id=4371e28a-76bf-4e6f-8457-4d6d4741d2fc title="用连续手部动作演示形态切换与放置" matchedBy="wiki-vector" score=0.55654
+    live_deepseek_test.go:303: PINS count=1 first=纸带悬念开场 v1
+    live_deepseek_test.go:304: START_CHAT calling at 2026-12-16T01:45:58+08:00
+    live_deepseek_test.go:307: START_CHAT returned after 1ms err=<nil>
+    live_deepseek_test.go:311: WAIT TURN state=streaming elapsed=0s
+    live_deepseek_test.go:311: WAIT TURN state=streaming elapsed=15s
+    live_deepseek_test.go:311: TURN state=succeeded model=DeepSeek Flash 真实测试 · deepseek-flash errorCode= error="" retryable=false reply="已生成1条15秒通勤短视频创意：用轻小悬念物引导镜头，在地铁局部场景中连续完成手持、桌面放置、折叠收纳三种手部动作，全程不露脸、无口播，并只引用已确认卖点。"
+    live_deepseek_test.go:322: TOOL_EVENTS count=3 [tool=search_cases ok=true added=2 tool=search_wiki ok=true added=3 tool=search_wiki ok=true added=2]
+    live_deepseek_test.go:326: CREATIVE v1 title="地铁座位上的折叠风扇：跟着票根找到它" type="通勤场景/手部形态演示" hook="地铁座位局部，纸质票根随车厢气流轻晃，镜头顺着票根移动，落到包里露出的折叠风扇上，用手把它抽出。" segments=4 evidence=6 parent=""
+    live_deepseek_test.go:327: CREATIVE_JSON {"title":"地铁座位上的折叠风扇：跟着票根找到它","type":"通勤场景/手部形态演示","hook":"地铁座位局部，纸质票根随车厢气流轻晃，镜头顺着票根移动，落到包里露出的折叠风扇上，用手把它抽出。","development":"手部先把风扇握在掌心并按下折叠结构，展示手持状态；随后展开底部支架放在座位上，松手让风扇独立立住，镜头只拍手、座位和桌面局部。","ending":"手重新拿起风扇，把支架折回、手柄收拢，放进通勤包侧袋；最后用短特写带过包内USB-C线头靠近风扇接口，完成收纳与充电信息收束。","visualNotes":"全程不露脸，只拍手部、通勤包、座位和桌面局部；镜头跟随票根做引导式运动，环境声保留地铁低频与包袋摩擦声，无口播、无字幕旁白。形态切换用连续动作完成，避免展示未经确认的性能或尺寸参数。","productFit":"折叠手持风扇适合通勤包内取放和座位临时使用；手持与桌面放置两种状态都能用连续手部动作直接演示，USB-C接口可在收纳段以线头靠近方式轻量带出。","tags":["通勤好物","折叠风扇","桌面放置","无口播","手部演示"],"evidenceIds":["a83e391e-b1f7-449b-8f26-6915d8933d4d","62bc1a2d-5c80-400f-b1e4-0c80208bc8a7","b87e0e51-e6b6-4805-b918-e0cc7a1826e8","257e0fc9-863a-4951-8900-cf46a056dd3b","f7c91d1f-7d0c-4648-81a5-5625ff6bc7e0","7c3324a0-0dfe-42ef-970f-0113d1694b8a"],"innovationNotes":"创新强度为创意重组：悬念物引导镜头来自E1/E8的纸带式发现产品结构，改为地铁票根并落到通勤包取出动作；地铁取物与手持使用来自E2；手柄/支架连续切换与收纳动作来自E4/E5；不露脸局部拍摄遵循E6。各组合理由是它们都围绕小巧便携产品的形态变化，可在15秒内形成“发现—手持—放置—收纳”的连续叙事，且不需要口播解释。","uncertainty":"本地证据只提供结构与拍法参考，未提供镜头节奏、时长和传播数据；产品快照为合成实测资料，未确认任何额外性能或尺寸参数，因此成片不展示相关数值与性能断言。","segments":[{"startSec":0,"endSec":3,"label":"悬念引导出场","content":"地铁座位局部，纸质票根随车厢气流轻晃；镜头跟随票根移动，落到通勤包口露出的折叠风扇上，手部将其抽出。无口播，仅环境声。"},{"startSec":3,"endSec":7,"label":"手持状态演示","content":"手部握住风扇并按下折叠结构，展示手持使用状态；镜头只拍手、风扇和通勤包局部，不露脸、不口播。"},{"startSec":7,"endSec":11,"label":"桌面放置演示","content":"手部展开底部支架，将风扇放在座位上并松手，让它在桌面状态独立立住；用连续动作展示形态切换与放置。"},{"startSec":11,"endSec":15,"label":"折叠收纳与接口带出","content":"手部将支架折回、手柄收拢，把风扇放进通勤包侧袋；末段短特写让包内USB-C线头靠近风扇接口，不展示额外性能参数。"}],"claimRefs":["e43ee1f7-cce0-4326-848a-4ab6a8bac064","9b6bde9c-5721-49e0-ab60-98c42de824da"]}
+    live_deepseek_test.go:328: REFERENCES total=8
+    live_deepseek_test.go:330: REF kind=case role=manual pinned=true used=true unused="" title="纸带悬念开场"
+    live_deepseek_test.go:330: REF kind=case role=auto pinned=false used=true unused="" title="通勤地铁里的折叠风扇"
+    live_deepseek_test.go:330: REF kind=case role=auto pinned=false used=false unused="模型未在大纲中采用" title="桌面物件测试"
+    live_deepseek_test.go:330: REF kind=wiki role=auto pinned=false used=true unused="" title="用连续手部动作演示形态切换与放置"
+    live_deepseek_test.go:330: REF kind=wiki role=auto pinned=false used=true unused="" title="引导物或痛点引入到两种使用状态的线性展示"
+    live_deepseek_test.go:330: REF kind=wiki role=auto pinned=false used=true unused="" title="手部与桌面局部镜头、不露脸展示"
+    live_deepseek_test.go:330: REF kind=wiki role=auto pinned=false used=false unused="模型未在大纲中采用" title="开场直接点名桌面物件，先框定测试场景"
+    live_deepseek_test.go:330: REF kind=wiki role=auto pinned=false used=true unused="" title="用可移动悬念物引导镜头发现产品"
+    live_deepseek_test.go:351: WAIT TURN state=queued elapsed=0s
+    live_deepseek_test.go:351: TURN state=succeeded model=DeepSeek Flash 真实测试 · deepseek-flash errorCode= error="" retryable=false reply="已按“只强化开场钩子”的要求迭代1条15秒通勤短视频创意：开场改为票根将滑落、手部按住的微悬念，其余结构、时长、不露脸无口播限制与事实引用保持不变。"
+    live_deepseek_test.go:356: ITERATION parent=293d0e3a-9cad-46a3-835c-acc874efaf9d versionNo=2 child=1b01bfc4-a0f8-4e98-9c49-73161f445f10 parentVersion="293d0e3a-9cad-46a3-835c-acc874efaf9d" instruction="[强化开场钩子] 只强化开场钩子的停留力，保持其余结构、时长和事实引用不变。"
+    live_deepseek_test.go:364: COMPARE candidates=4 counts=map[case:3 same_lineage:1] method="本地结构特征与证据候选；不调用外部模型，不输出相似度百分比。" limitations="二字符/词形重叠仅用于候选召回和四维解释，不是抄袭或重复率结论；未分析案例只能作为原文关键词候选。"
+    live_deepseek_test.go:369: FEEDBACK version=1b01bfc4-a0f8-4e98-9c49-73161f445f10 views=0 transactions=<nil> note="真实模型测试：首次观察，未填成交数"
+    live_deepseek_test.go:374: REVIEW preview total=3 samples=3
+    live_deepseek_test.go:394: REVIEW state=completed complete=true total=3 processed=3 failed=0 stale=0 coverage=100.0
+    live_deepseek_test.go:401: REVIEW summary="冻结快照共 3 条有效案例；已处理 3 条（覆盖率 100.0%），失败 0 条，陈旧 0 条，本次覆盖完整。" gaps=2 topHooks=3 creativeTags=15
+    live_deepseek_test.go:403: PRODUCT counts case=3 experience=7 creative=1
+--- PASS: TestLiveDeepSeekFlashWorkflow (63.11s)
+PASS
+ok  	viralmind/internal/app	63.191s

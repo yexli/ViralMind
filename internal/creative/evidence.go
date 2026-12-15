@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"unicode"
 
@@ -255,3 +256,70 @@ func queryTokens(q string, max int) []string {
 }
 
 var _ = json.Marshal
+
+// wikiCandidates merges local Wiki keyword hits with BGE-M3 semantic Wiki hits
+// using Reciprocal Rank Fusion. Vector failure/no embedding just returns keyword
+// hits, so the fixed bounded path stays usable. Both sources already enforce scope.
+func (s *Service) wikiCandidates(ctx context.Context, query, scope, anchorProduct string, limit int) []domain.SearchHit {
+	if limit <= 0 {
+		return nil
+	}
+	kw := searchWikiHits(ctx, s.db.DB, query, scope, anchorProduct, limit*2)
+	if s.search == nil {
+		return kw
+	}
+	f := domain.SearchFilter{Scope: scope}
+	if scope == "current" || scope == "similar" {
+		f.ProductID = anchorProduct
+	}
+	vec, err := s.search.WikiVectorCandidates(ctx, domain.SearchRequest{Query: query, Filter: f}, limit*2)
+	if err != nil || len(vec) == 0 {
+		return kw
+	}
+	return fuseWikiCandidates(kw, vec, limit)
+}
+
+func fuseWikiCandidates(keywordHits, vectorHits []domain.SearchHit, limit int) []domain.SearchHit {
+	scores := map[string]float64{}
+	byID := map[string]domain.SearchHit{}
+	for i, h := range keywordHits {
+		key := h.ChunkID
+		scores[key] += 1.0 / float64(60+i+1)
+		if _, ok := byID[key]; !ok {
+			byID[key] = h
+		}
+	}
+	for i, h := range vectorHits {
+		key := h.ChunkID
+		scores[key] += 1.0 / float64(60+i+1)
+		if _, ok := byID[key]; !ok {
+			byID[key] = h
+		}
+	}
+	type scored struct {
+		hit   domain.SearchHit
+		score float64
+	}
+	all := make([]scored, 0, len(scores))
+	for id, sc := range scores {
+		h := byID[id]
+		h.Score = sc
+		h.MatchedBy = "wiki-hybrid-rrf"
+		h.MatchedChunks = 1
+		all = append(all, scored{hit: h, score: sc})
+	}
+	sort.SliceStable(all, func(i, j int) bool {
+		if all[i].score != all[j].score {
+			return all[i].score > all[j].score
+		}
+		return all[i].hit.ChunkID < all[j].hit.ChunkID
+	})
+	if len(all) > limit {
+		all = all[:limit]
+	}
+	out := make([]domain.SearchHit, 0, len(all))
+	for _, x := range all {
+		out = append(out, x.hit)
+	}
+	return out
+}

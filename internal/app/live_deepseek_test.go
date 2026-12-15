@@ -6,11 +6,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -93,6 +95,21 @@ func TestLiveDeepSeekFlashWorkflow(t *testing.T) {
 	}()
 	if err := rt.Start(ctx); err != nil {
 		t.Fatalf("start worker: %v", err)
+	}
+	var toolMu sync.Mutex
+	var toolEvents []string
+	origEmit := rt.Studio.Emit
+	rt.Studio.Emit = func(event string, payload any) {
+		if event == "chat:tool" {
+			if m, ok := payload.(map[string]any); ok {
+				toolMu.Lock()
+				toolEvents = append(toolEvents, fmt.Sprintf("tool=%v ok=%v added=%v", m["tool"], m["ok"], m["added"]))
+				toolMu.Unlock()
+			}
+		}
+		if origEmit != nil {
+			origEmit(event, payload)
+		}
 	}
 	profile, err := rt.Models.Save(ctx, domain.ModelProfileInput{DisplayName: "DeepSeek Flash 真实测试", Protocol: "openai", BaseURL: "https://api.deepseek.com/v1", Model: "deepseek-flash", APIKey: key})
 	if err != nil {
@@ -206,6 +223,75 @@ func TestLiveDeepSeekFlashWorkflow(t *testing.T) {
 	for _, w := range wiki {
 		t.Logf("WIKI id=%s state=%s category=%s confidence=%s sourceCount=%d title=%q", w.ID, w.State, w.Category, w.ConfidenceKind, w.SourceCount, w.Title)
 	}
+	if sfPath := strings.TrimSpace(os.Getenv("VIRALMIND_LIVE_SF_KEY_FILE")); sfPath != "" {
+		sfb, rerr := os.ReadFile(sfPath)
+		if rerr != nil {
+			t.Fatal("read sf key file: " + rerr.Error())
+		}
+		sfkey := strings.TrimSpace(string(sfb))
+		eprof, eerr := rt.Models.Save(ctx, domain.ModelProfileInput{DisplayName: "SiliconFlow BGE-M3 联合实测", Protocol: "openai", BaseURL: "https://api.siliconflow.cn/v1", Model: "BAAI/bge-m3", APIKey: sfkey})
+		if eerr != nil {
+			t.Fatal(eerr)
+		}
+		ereport, eerr := rt.Models.Verify(ctx, eprof.ID)
+		if eerr != nil {
+			t.Fatal(eerr)
+		}
+		t.Logf("VECTOR_PROBE ok=%v capEmbedding=%v dimension=%d", ereport.OK, ereport.Capabilities.Embedding, ereport.Dimension)
+		if !ereport.OK || !ereport.Capabilities.Embedding {
+			t.Fatalf("bge-m3 verify failed: %+v", ereport)
+		}
+		esw, eerr := rt.Vectors.SwitchToProfile(ctx, eprof.ID)
+		if eerr != nil {
+			t.Fatal(eerr)
+		}
+		if esw.Status != "building" {
+			t.Fatalf("embedding switch status=%s", esw.Status)
+		}
+		epayload, _ := json.Marshal(map[string]any{"type": "embedding", "generationId": esw.Generation.ID})
+		if _, _, eerr = rt.Tasks.Enqueue(ctx, "rebuild", "embedding-joint:"+esw.Generation.ID, string(epayload), time.Time{}); eerr != nil {
+			t.Fatal(eerr)
+		}
+		vecDeadline := time.Now().Add(3 * time.Minute)
+		var egen domain.EmbeddingGeneration
+		for {
+			egen, eerr = rt.Vectors.GetGeneration(ctx, esw.Generation.ID)
+			if eerr != nil {
+				t.Fatal(eerr)
+			}
+			if egen.State == "active" || egen.State == "failed" {
+				break
+			}
+			if time.Now().After(vecDeadline) {
+				break
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
+		if egen.State != "active" {
+			t.Fatalf("embedding generation state=%s error=%s", egen.State, egen.Error)
+		}
+		var vecTotal, vecEmbedded, vecWiki int
+		_ = rt.DB.QueryRowContext(ctx, `SELECT count(*)`+` FROM chunks`).Scan(&vecTotal)
+		_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM embeddings WHERE generation_id=?`, egen.ID).Scan(&vecEmbedded)
+		_ = rt.DB.QueryRowContext(ctx, `SELECT count(*) FROM embeddings e JOIN chunks ch ON ch.id=e.chunk_id WHERE e.generation_id=? AND ch.wiki_id IS NOT NULL`, egen.ID).Scan(&vecWiki)
+		t.Logf("VECTOR_COVERAGE generation=%s state=%s dimension=%d chunks=%d embedded=%d wikiEmbedded=%d", egen.ID, egen.State, egen.Dimension, vecTotal, vecEmbedded, vecWiki)
+		if vecEmbedded != vecTotal || vecWiki == 0 {
+			t.Fatalf("vector coverage chunks=%d embedded=%d wiki=%d", vecTotal, vecEmbedded, vecWiki)
+		}
+		vw, verr := rt.Search.WikiVectorCandidates(ctx, domain.SearchRequest{Query: "用飘动纸带引导镜头发现桌面小折叠风扇", Filter: domain.SearchFilter{Scope: "current", ProductID: prod.ID}}, 5)
+		if verr != nil {
+			t.Fatal(verr)
+		}
+		for i, h := range vw {
+			if i >= 3 {
+				break
+			}
+			t.Logf("WIKI_VECTOR_HIT kind=%s id=%s title=%q matchedBy=%q score=%.5f", h.SourceKind, h.SourceID, h.Title, h.MatchedBy, h.Score)
+		}
+		if len(vw) == 0 {
+			t.Fatal("WikiVectorCandidates returned no hits after real generation activation")
+		}
+	}
 	sd, err := rt.Studio.CreateSession(ctx, prod.ID)
 	if err != nil {
 		t.Fatalf("create session: %v", err)
@@ -230,6 +316,13 @@ func TestLiveDeepSeekFlashWorkflow(t *testing.T) {
 		t.Fatalf("expected exactly 1 creative, got %d", len(tv.Creatives))
 	}
 	cv := tv.Creatives[0]
+	toolMu.Lock()
+	toolSnapshot := append([]string(nil), toolEvents...)
+	toolMu.Unlock()
+	t.Logf("TOOL_EVENTS count=%d %v", len(toolSnapshot), toolSnapshot)
+	if len(toolSnapshot) == 0 {
+		t.Fatal("DeepSeek Flash reported Tools capability but the smart turn never invoked a whitelisted retrieval tool")
+	}
 	t.Logf("CREATIVE v%d title=%q type=%q hook=%q segments=%d evidence=%d parent=%q", cv.VersionNo, cv.Outline.Title, cv.Outline.Type, cv.Outline.Hook, len(cv.Outline.Segments), len(cv.Evidence), cv.ParentVersionID)
 	t.Logf("CREATIVE_JSON %s", mustLiveJSON(cv.Outline))
 	t.Logf("REFERENCES total=%d", len(tv.References))

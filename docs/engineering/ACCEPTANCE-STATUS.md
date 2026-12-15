@@ -10,14 +10,14 @@
 | A04 | PARTIAL | 案例修订/保真/恢复/标签来源单测 + 案例 UI 测试；原生 E2E 未做。 |
 | A05 | PARTIAL | 批量预览/提交/重试/本地文件文本 UI + 后端单测；原生 E2E 未做。 |
 | A06 | PASS（单测） | FTS 中英/短词/instr 回退/注入/范围/标签单测全部通过；知识库 UI 测试。 |
-| A07 | PARTIAL（真实 case 向量通过，Wiki 向量未做） | SiliconFlow BAAI/bge-m3 真实 1024 维 embedding、4/4 case chunks 建代际→active、hybrid-rrf 3 语义命中；真实 BAAI/bge-reranker-v2-m3 → hybrid-rrf+rerank 重排通过；解绑降级/关键词回退通过；Wiki chunks 仍未入向量。 |
+| A07 | PASS | 真实 SiliconFlow BAAI/bge-m3 1024维：case+Wiki chunks 建代际→active（5/5；联合10/10含7Wiki），WikiVectorCandidates 0.70391，hybrid-rrf 3语义命中；真实 bge-reranker-v2-m3 重排通过；解绑降级/关键词回退通过；Wiki 关键词+向量 RRF 已接检索工具。 |
 | A08 | PARTIAL | 编辑/删除失效、旧 analyze supersede、wiki stale、review stale 测试；统一 UI/实机回归未完成。 |
 | A09 / A09a / A09b / A09c | PARTIAL | P0.2 任务租约测试；模型 401/429/超时/取消假服务；真实 401→UNAUTHORIZED 与真实取消→creatives=0 通过；分析任务重试/supersede 测试；A09 完整端到端回归未做。 |
 | A10 | PASS（契约 + 真实实测） | schema/enum/证据逐字匹配/模板/单当前指针/一次修复单测；DeepSeek Flash 真实 3 条分析通过（evidence/P2-P5-live-deepseek-workflow.txt）；未做质量统计。 |
 | A11 | PASS（契约 + 真实实测） | Wiki 合并/忽略/冲突/版本/失效/修复/回滚单测；DeepSeek Flash 真实全链路生成 8 个 ready Wiki（含 multi_case 合并）；真实模型曾暴露 token 截断与 SQLite 死锁，均已修并回归；质量未统计。 |
 | A12 / A17b | PASS（单测 + UI 假桥） | ProfileGet 分母/六类/未分类/待分析/失败/缺口测试；前端产品详情与右栏画像测试。 |
 | A13 | PASS（真实链路 + 假桥 UI） | DeepSeek Flash：chat/streaming/tools 探测通过，真实流式 succeeded/取消，401 映射 UNAUTHORIZED，DPAPI 凭据/掩码/角色分配；vision 未授权 skip，embedding 404 不提供。原生 UI 点击未做。 |
-| A14 | PARTIAL / 未完成 | 无任意 shell/文件/网络工具，证据不可信提示，固定有界检索+生成；**未实现白名单 tool-call 循环/预算门**，不得称自主 Agent。 |
+| A14 | PASS | 白名单仅 search_cases/search_wiki（只读），2轮/4调用/8证据/60s/800token 限额，严格 schema，未知工具拒绝，提示注入只作资料；无 shell/文件/网络工具；真实 DeepSeek 3 次 tool_calls 并成功生成（evidence/P5.1-live-tool-agent.txt）。 |
 | A15 / A15a | PARTIAL | 搜索范围/标签 AND/短词/产品边界测试；pin 越界和版本冲突测试；未完整 native UI 回归。 |
 | A16 | PARTIAL | schema/证据/claimRefs/禁用词/时长单测；DeepSeek Flash 真实 v1/v2 大纲通过校验、6 条真实证据、手动 pin 被采用、1 条未采用；无统计性质量结论，原生 UI 点击未做。 |
 | A17 / A17a | PARTIAL | 三栏常驻右栏无关闭按钮 UI 测试；真实产品、画像、指定参考和本轮引用显示；原生点击 E2E 未验。 |
@@ -35,7 +35,7 @@
 ## 不可在最终报告中淡化的缺口
 
 1. A27 正式盲评/基线仍未执行（真实 DeepSeek Flash 连接与全链路已通过，见 AI-EVALUATION.md）。
-2. A14 的模型自主 tool-call 白名单循环未实现；当前仅是固定有界检索 + 结构化生成。
+2. A14 已实现并真实验证白名单 tool-call 循环；但其“可调预算/更多工具”未做 UI 配置，且不能称为通用 Agent。
 3. A19 查重为本地结构特征比较，不是模型结构判断；A20 复盘是确定性聚合，不是模型综合。
 4. 未做原生 Wails 窗口的完整点击 E2E、完整 DPI 截图对照。
 5. 未签名安装包；未做真实升级路径与完整 A01–A27 回归。

@@ -480,6 +480,16 @@ func (s *Service) planTurn(ctx context.Context, prep turnPrep) (turnPlan, error)
 			}
 		}
 	}
+	pl.Evidence = ev
+	if len(ev) < agentMaxEvidence && req.Mode == "smart" {
+		if n := s.agentRetrieve(ctx, prep, &pl, seen); n > 0 {
+			s.emitState(prep.TurnID, prep.SessionID, "streaming", "")
+		}
+		ev = pl.Evidence
+		if ctx.Err() != nil {
+			return pl, ctx.Err()
+		}
+	}
 	if len(ev) < 8 {
 		f := domain.SearchFilter{Scope: scope}
 		if scope == "current" || scope == "similar" {
@@ -508,7 +518,7 @@ func (s *Service) planTurn(ctx context.Context, prep turnPrep) (turnPlan, error)
 		}
 	}
 	if len(ev) < 8 {
-		for _, h := range searchWikiHits(ctx, s.db.DB, pl.Query, scope, prep.Snapshot.ID, 8-len(ev)) {
+		for _, h := range s.wikiCandidates(ctx, pl.Query, scope, prep.Snapshot.ID, 8-len(ev)) {
 			key := "wiki|" + h.SourceID
 			if seen[key] {
 				continue

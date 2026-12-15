@@ -1,4 +1,4 @@
-ViralMind.exe  size=19804160  sha256=442879c02a1ff864a011bb7c7c86a9ecb1f52107771f7afc13481fd2fd39fe99
-ViralMind-amd64-installer.exe  size=10849901  sha256=319fd1f6fdfb3e2d260fb67eddcc17c5274e3ddcd695142698e7fc718aa76ea2
+ViralMind.exe  size=19857920  sha256=73f3ea2b3f73ef322ce8ecad2750d2bb9cc636da5b276b3ccb7cb54a9a6f4707
+ViralMind-amd64-installer.exe  size=10861643  sha256=bbd8027a9a5fe81c84ed74db9b61cd8d06a3feab90dbd4d4b839178597606374
 signed=false
 note=local development build; not code-signed, not a remote release
