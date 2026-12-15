@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"viralmind/internal/backup"
 	"viralmind/internal/creative"
 	"viralmind/internal/domain"
 	"viralmind/internal/knowledge"
@@ -93,6 +94,14 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 	if err != nil {
 		return fail(err)
 	}
+	maxSchema, err := sqlite.LatestSchemaVersion()
+	if err != nil {
+		return fail(err)
+	}
+	restoredOnStart, err := backup.ApplyPendingRestore(ctx, paths, maxSchema)
+	if err != nil {
+		return fail(fmt.Errorf("apply pending restore: %w", err))
+	}
 	logger, closer, err := logging.New(paths.Logs)
 	if err != nil {
 		return fail(err)
@@ -101,6 +110,9 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 		if closer != nil {
 			_ = closer.Close()
 		}
+	}
+	if restoredOnStart {
+		logger.Info("backup.restore_applied_on_startup")
 	}
 	db, err := sqlite.Open(ctx, paths.DBFile)
 	if err != nil {

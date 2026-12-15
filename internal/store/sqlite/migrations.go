@@ -23,6 +23,18 @@ type Migration struct {
 	SQL     string
 }
 
+// LatestSchemaVersion is the highest numbered embedded migration.
+func LatestSchemaVersion() (int, error) {
+	ms, err := loadMigrations()
+	if err != nil {
+		return 0, err
+	}
+	if len(ms) == 0 {
+		return 0, fmt.Errorf("no embedded migrations")
+	}
+	return ms[len(ms)-1].Version, nil
+}
+
 func loadMigrations() ([]Migration, error) {
 	entries, err := fs.ReadDir(migrationFiles, "migrations")
 	if err != nil {
