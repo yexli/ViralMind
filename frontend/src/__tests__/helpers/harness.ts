@@ -8,16 +8,26 @@ import { createAppRouter } from "../../router"
 import type {
   AppSettings,
   Asset,
+  CapabilitySet,
+  CaseAnalysisView,
+  CaseDetail,
+  CaseListItem,
   CreativeBrief,
   CreativeOutline,
   CreativeVersionView,
+  EmbeddingGeneration,
   EvidenceRef,
+  ModelAssignments,
+  ModelProfile,
+  ModelTestReport,
   Product,
   SessionDetail,
   SessionSummary,
   TurnReferenceView,
   TurnView,
   WailsAppBridge,
+  WikiDetail,
+  WikiListItem,
 } from "../../types"
 
 type Handler = (...args: any[]) => unknown
@@ -25,6 +35,24 @@ export type Bridge = Record<string, Handler>
 
 const wrappers: VueWrapper[] = []
 const DEFAULT_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
+
+export const TEST_ANALYSIS_CATEGORIES = [
+  { code: "pain_contrast", label: "痛点与反差" },
+  { code: "immersive_quality", label: "沉浸与质感" },
+  { code: "real_life", label: "真实生活" },
+  { code: "story_twist", label: "故事与反转" },
+  { code: "challenge_experiment", label: "挑战与实验" },
+  { code: "humor_persona", label: "幽默与拟人" },
+]
+
+export const TEST_WIKI_CATEGORIES = [
+  { code: "hook", label: "开场钩子" },
+  { code: "structure", label: "视频结构" },
+  { code: "visual", label: "视觉表现" },
+  { code: "product_expression", label: "产品表达" },
+  { code: "marketing", label: "营销方式" },
+  { code: "transfer", label: "创意迁移" },
+]
 
 // jsdom does not implement scrolling; the router scroll reset calls it after navigation.
 window.scrollTo = (() => undefined) as typeof window.scrollTo
@@ -60,6 +88,36 @@ export function installBridge(overrides: Bridge = {}): Bridge {
     StudioCreativeVersions: () => ok([]),
     StudioCreativeVersion: () => fail("创意版本不存在。", "NOT_FOUND"),
     StudioCreativeSetSaved: () => fail("测试未提供 StudioCreativeSetSaved 响应。"),
+    CaseList: () => ok([]),
+    CaseGet: () => fail("案例不存在。", "NOT_FOUND"),
+    CaseGetRevision: () => fail("案例版本不存在。", "NOT_FOUND"),
+    CaseSave: () => fail("测试未提供 CaseSave 响应。"),
+    CaseDelete: () => ok(null),
+    CaseRestore: () => fail("测试未提供 CaseRestore 响应。"),
+    BatchPreview: () => fail("测试未提供 BatchPreview 响应。"),
+    BatchCommit: () => fail("测试未提供 BatchCommit 响应。"),
+    BatchStatus: () => fail("测试未提供 BatchStatus 响应。"),
+    BatchRetry: () => fail("测试未提供 BatchRetry 响应。"),
+    CaseAnalysisGet: () => fail("暂无有效分析。", "NOT_FOUND"),
+    CaseAnalyzeStart: () => fail("测试未提供 CaseAnalyzeStart 响应。"),
+    AnalysisCategories: () => ok(TEST_ANALYSIS_CATEGORIES),
+    WikiList: () => ok([]),
+    WikiGet: () => fail("创作经验不存在。", "NOT_FOUND"),
+    WikiRollback: () => fail("测试未提供 WikiRollback 响应。"),
+    WikiRepairStale: () => ok({ repaired: 0, archived: 0 }),
+    WikiMergeNow: () => ok({ jobId: "merge-job-1" }),
+    WikiCategories: () => ok(TEST_WIKI_CATEGORIES),
+    Search: () => ok({ query: "", terms: [], mode: "keyword", usedShortWords: false, vectorUsed: false, reranked: false, degraded: false, hits: [], total: 0 }),
+    SearchRebuild: () => ok(0),
+    ProfileGet: () => fail("测试未提供 ProfileGet 响应。"),
+    ModelList: () => ok([]),
+    ModelTest: () => fail("测试未提供 ModelTest 响应。"),
+    ModelSave: () => fail("测试未提供 ModelSave 响应。"),
+    ModelVerify: () => fail("测试未提供 ModelVerify 响应。"),
+    ModelDelete: () => ok(null),
+    ModelAssign: () => ok(null),
+    ModelAssignments: () => ok({ chat: "", embedding: "", vision: "", rerank: "" }),
+    EmbeddingGenerations: () => ok([]),
     ...overrides,
   }
   window.go = { main: { App: bridge as unknown as WailsAppBridge } }
@@ -319,6 +377,206 @@ export function makeDetail(overrides: Partial<SessionDetail> = {}): SessionDetai
     turns: [makeTurn()],
     ...overrides,
   }
+}
+
+
+export function makeCaseDetail(overrides: Partial<CaseDetail> = {}): CaseDetail {
+  const rawText = overrides.rawText ?? "先让杯子稳稳落在桌面，再让手入镜。镜头沿杯身推近，展示单手开盖。"
+  return {
+    id: "case-1",
+    title: "桌面折叠挑战",
+    productId: "product-1",
+    productName: "测试产品",
+    productTags: [{ id: "pt-1", name: "户外" }],
+    tags: [
+      { id: "ct-1", name: "折叠", source: "manual" },
+      { id: "ct-2", name: "开箱", source: "analyzed" },
+    ],
+    rawText,
+    rawPreview: rawText.slice(0, 160),
+    rawSha256: "case-sha-1",
+    sourceUrl: "https://example.com/videos/1",
+    note: "来自收藏夹",
+    revision: 2,
+    revisionCount: 2,
+    analysisStatus: "analyzed",
+    chunkState: "indexed",
+    revisions: [
+      { caseId: "case-1", revision: 1, title: "旧版桌面挑战", rawSha256: "old-sha", sourceUrl: "", note: "旧备注", createdAt: "2026-05-01T08:00:00Z" },
+      { caseId: "case-1", revision: 2, title: "桌面折叠挑战", rawSha256: "case-sha-1", sourceUrl: "https://example.com/videos/1", note: "来自收藏夹", createdAt: "2026-05-02T08:00:00Z" },
+    ],
+    createdAt: "2026-05-01T08:00:00Z",
+    updatedAt: "2026-05-02T08:00:00Z",
+    ...overrides,
+  }
+}
+
+export function makeCaseListItem(overrides: Partial<CaseListItem> = {}): CaseListItem {
+  const detail = makeCaseDetail()
+  return {
+    id: detail.id,
+    title: detail.title,
+    productId: detail.productId,
+    productName: detail.productName,
+    productTags: detail.productTags,
+    tags: detail.tags,
+    rawPreview: detail.rawPreview,
+    rawSha256: detail.rawSha256,
+    sourceUrl: detail.sourceUrl,
+    note: detail.note,
+    revision: detail.revision,
+    revisionCount: detail.revisionCount,
+    analysisStatus: detail.analysisStatus,
+    chunkState: detail.chunkState,
+    createdAt: detail.createdAt,
+    updatedAt: detail.updatedAt,
+    ...overrides,
+  }
+}
+
+export function makeAnalysisView(overrides: Partial<CaseAnalysisView> = {}): CaseAnalysisView {
+  return {
+    analysisId: "analysis-1",
+    caseId: "case-1",
+    revision: 2,
+    schemaVersion: "1.0",
+    templateVersion: "analysis-v1",
+    modelFingerprint: "fp-analysis-1",
+    structured: {
+      summary: "用结果先行的方式展示折叠的便携性。",
+      hook: "先让杯子稳稳落在桌面，再让手入镜。",
+      structure: "结果先行 → 动作演示 → 定格收尾",
+      shots: ["桌面近景", "手掌开盖", "杯身折叠"],
+      marketing: "用可拍动作替代功效陈述",
+      productExpression: "突出可折叠与单手开盖",
+      creativeTags: ["结果先行", "一镜到底"],
+      categories: ["pain_contrast", "story_twist"],
+      evidence: [{ field: "hook", quote: "先让结果出现，再揭晓产品。" }],
+      limitations: "未验证桌面平整度。",
+    },
+    createdAt: "2026-05-03T08:00:00Z",
+    ...overrides,
+  }
+}
+
+export function makeWikiDetail(overrides: Partial<WikiDetail> = {}): WikiDetail {
+  return {
+    id: "wiki-1",
+    title: "结果先行的开场",
+    category: "hook",
+    categoryLabel: "开场钩子",
+    state: "ready",
+    currentRevision: 2,
+    method: "先用可见结果制造疑问，再让产品入镜回应。",
+    conditions: "适用于有明确使用结果的实物产品。",
+    transfer: "保留悬念结构，替换动作与场景。",
+    limitations: "不适用于需要先交代参数的复杂产品。",
+    confidenceKind: "multi_case_observation",
+    model: "test-model",
+    templateVersion: "wiki-v1",
+    sources: [
+      { ordinal: 0, caseId: "case-1", caseTitle: "桌面折叠挑战", caseRevision: 2, startRune: 0, endRune: 12, excerptHash: "h1", quote: "先让结果出现，再揭晓产品。" },
+    ],
+    links: [],
+    revisions: [
+      { wikiId: "wiki-1", revision: 1, title: "旧版经验", method: "旧方法", conditions: "旧条件", transfer: "旧迁移", limitations: "旧局限", confidenceKind: "single_case", model: "m", templateVersion: "wiki-v1", createdAt: "2026-05-01T08:00:00Z" },
+      { wikiId: "wiki-1", revision: 2, title: "结果先行的开场", method: "先用可见结果制造疑问，再让产品入镜回应。", conditions: "适用于有明确使用结果的实物产品。", transfer: "保留悬念结构，替换动作与场景。", limitations: "不适用于需要先交代参数的复杂产品。", confidenceKind: "multi_case_observation", model: "test-model", templateVersion: "wiki-v1", createdAt: "2026-05-02T08:00:00Z" },
+    ],
+    createdAt: "2026-05-01T08:00:00Z",
+    updatedAt: "2026-05-02T08:00:00Z",
+    ...overrides,
+  }
+}
+
+export function makeWikiListItem(overrides: Partial<WikiListItem> = {}): WikiListItem {
+  const detail = makeWikiDetail()
+  return {
+    id: detail.id,
+    title: detail.title,
+    category: detail.category,
+    categoryLabel: detail.categoryLabel,
+    state: detail.state,
+    currentRevision: detail.currentRevision,
+    method: detail.method,
+    preview: "先用可见结果制造疑问，再让产品入镜回应。",
+    sourceCount: detail.sources.length,
+    confidenceKind: detail.confidenceKind,
+    createdAt: detail.createdAt,
+    updatedAt: detail.updatedAt,
+    ...overrides,
+  }
+}
+
+export function makeCapabilities(overrides: Partial<CapabilitySet> = {}): CapabilitySet {
+  return {
+    chat: false,
+    streaming: false,
+    tools: false,
+    vision: false,
+    embedding: false,
+    rerank: false,
+    ...overrides,
+  }
+}
+
+export function makeModelProfile(overrides: Partial<ModelProfile> = {}): ModelProfile {
+  return {
+    id: "model-1",
+    displayName: "日常创作",
+    protocol: "openai",
+    baseUrl: "https://api.example.com/v1",
+    model: "chat-model",
+    credentialMask: "••••••••••••",
+    hasCredential: true,
+    capabilities: makeCapabilities({ chat: true, streaming: true, tools: true }),
+    dimension: 0,
+    configFingerprint: "fp-model-1",
+    verifiedAt: "2026-05-04T08:00:00Z",
+    assignedRoles: [],
+    createdAt: "2026-05-04T07:00:00Z",
+    updatedAt: "2026-05-04T08:00:00Z",
+    ...overrides,
+  }
+}
+
+export function makeTestReport(overrides: Partial<ModelTestReport> = {}): ModelTestReport {
+  return {
+    ok: true,
+    fingerprint: "fp-model-1",
+    protocol: "openai",
+    baseUrl: "https://api.example.com/v1",
+    model: "chat-model",
+    capabilities: makeCapabilities({ chat: true, streaming: true }),
+    dimension: 0,
+    checks: [
+      { key: "chat", label: "对话", status: "passed", detail: "合成内容返回正常。", latencyMs: 120 },
+      { key: "streaming", label: "流式", status: "passed", detail: "已收到流式片段。", latencyMs: 80 },
+      { key: "tools", label: "工具调用", status: "skipped", detail: "该协议不支持工具探测。", latencyMs: 0 },
+      { key: "vision", label: "视觉", status: "skipped", detail: "未启用图片理解授权。", latencyMs: 0 },
+    ],
+    testedAt: "2026-05-04T08:00:00Z",
+    ...overrides,
+  }
+}
+
+export function makeEmbeddingGeneration(overrides: Partial<EmbeddingGeneration> = {}): EmbeddingGeneration {
+  return {
+    id: "gen-1",
+    profileId: "model-1",
+    provider: "openai",
+    model: "embed-model",
+    dimension: 1024,
+    configFingerprint: "fp-embed-1",
+    state: "active",
+    error: "",
+    createdAt: "2026-05-04T08:00:00Z",
+    updatedAt: "2026-05-04T08:30:00Z",
+    ...overrides,
+  }
+}
+
+export function makeAssignments(overrides: Partial<ModelAssignments> = {}): ModelAssignments {
+  return { chat: "", embedding: "", vision: "", rerank: "", ...overrides }
 }
 
 // ---------- DOM + mount helpers ----------

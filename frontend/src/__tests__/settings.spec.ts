@@ -36,13 +36,14 @@ describe("系统设置", () => {
     expect(getHealth).toHaveBeenCalledTimes(2)
   })
 
-  it("页签可切换：模型与任务仍显示尚未接入而非假数据", async () => {
+  it("页签可切换：模型管理显示真实空态，知识任务仍为占位", async () => {
     installBridge({ GetHealth: () => ({ status: "ready", version: "1.3.1", schemaVersion: 1, dataDir: "D:/vm" }), ProductList: () => ok([]) })
     const { wrapper, router } = await mountApp("/settings")
 
     await vi.waitFor(() => expect(wrapper.text()).toContain("模型管理"))
-    expect(wrapper.text()).toContain("模型连接、能力检测与角色分配尚未接入。")
-    expect(wrapper.text()).toContain("尚未接入")
+    await vi.waitFor(() => expect(wrapper.text()).toContain("还没有模型连接"))
+    expect(wrapper.text()).toContain("检测会向所选服务发送合成测试内容与请求")
+    expect(wrapper.text()).not.toContain("模型连接、能力检测与角色分配尚未接入。")
     expect(wrapper.text()).not.toMatch(/gpt-4|text-embedding|连接正常|已添加的模型/)
 
     await clickAria("知识任务")

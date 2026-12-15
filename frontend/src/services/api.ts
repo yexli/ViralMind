@@ -1,18 +1,44 @@
 import type {
+  AnalysisCategory,
   APIResult,
   AppSettings,
   Asset,
+  BatchCommitRequest,
+  BatchCommitResult,
+  BatchPreview,
+  BatchPreviewRequest,
+  CaseAnalysisView,
+  CaseAnalyzeStartResult,
+  CaseDetail,
+  CaseFilter,
+  CaseListItem,
+  CaseSaveInput,
   ChatRequest,
   ChatStartResult,
   CreativeListFilter,
+  CreativeProfile,
   CreativeVersionView,
+  EmbeddingGeneration,
+  EmbeddingSwitchResult,
+  ExperienceCategory,
   HealthInfo,
+  ModelAssignments,
+  ModelProfile,
+  ModelProfileInput,
+  ModelTestReport,
   Product,
   ProductDeleteImpact,
   ProductInput,
+  SearchRequest,
+  SearchResponse,
   SessionDetail,
   SessionSummary,
   TurnView,
+  WikiDetail,
+  WikiFilter,
+  WikiListItem,
+  WikiMergeResult,
+  WikiRepairResult,
 } from "../types"
 
 export class ApiError extends Error {
@@ -198,65 +224,141 @@ export const api = {
     return callResult<CreativeVersionView>("StudioCreativeSetSaved", id, saved)
   },
 
-  // ---------- reserved for the next round (typed DTOs will follow) ----------
-  async caseList(filter: unknown = {}): Promise<unknown> {
-    return callResult<unknown>("CaseList", filter)
+  // ---------- cases, batch import, analysis ----------
+  async caseList(filter: CaseFilter): Promise<CaseListItem[]> {
+    const data = await callResult<unknown>("CaseList", filter)
+    if (!Array.isArray(data)) throw new ApiError("案例列表返回格式异常。", "INVALID_RESPONSE", true)
+    return data as CaseListItem[]
   },
-  async caseGet(id: string): Promise<unknown> {
-    return callResult<unknown>("CaseGet", id)
+
+  async caseGet(id: string): Promise<CaseDetail> {
+    return callResult<CaseDetail>("CaseGet", id)
   },
-  async caseGetRevision(id: string, revision: number): Promise<unknown> {
-    return callResult<unknown>("CaseGetRevision", id, revision)
+
+  async caseGetRevision(id: string, revision: number): Promise<CaseDetail> {
+    return callResult<CaseDetail>("CaseGetRevision", id, revision)
   },
-  async caseSave(input: unknown): Promise<unknown> {
-    return callResult<unknown>("CaseSave", input)
+
+  async caseSave(input: CaseSaveInput): Promise<CaseDetail> {
+    return callResult<CaseDetail>("CaseSave", input)
   },
+
   async caseDelete(id: string, confirmed: boolean): Promise<void> {
     await callResult<unknown>("CaseDelete", id, confirmed)
   },
-  async caseRestore(id: string, revision: number): Promise<unknown> {
-    return callResult<unknown>("CaseRestore", id, revision)
+
+  async caseRestore(id: string, revision: number): Promise<CaseDetail> {
+    return callResult<CaseDetail>("CaseRestore", id, revision)
   },
-  async batchPreview(request: unknown): Promise<unknown> {
-    return callResult<unknown>("BatchPreview", request)
+
+  async batchPreview(request: BatchPreviewRequest): Promise<BatchPreview> {
+    return callResult<BatchPreview>("BatchPreview", request)
   },
-  async batchCommit(request: unknown): Promise<unknown> {
-    return callResult<unknown>("BatchCommit", request)
+
+  async batchCommit(request: BatchCommitRequest): Promise<BatchCommitResult> {
+    return callResult<BatchCommitResult>("BatchCommit", request)
   },
-  async batchStatus(batchId: string): Promise<unknown> {
-    return callResult<unknown>("BatchStatus", batchId)
+
+  async batchStatus(batchId: string): Promise<BatchCommitResult> {
+    return callResult<BatchCommitResult>("BatchStatus", batchId)
   },
-  async batchRetry(batchId: string): Promise<unknown> {
-    return callResult<unknown>("BatchRetry", batchId)
+
+  async batchRetry(batchId: string): Promise<BatchCommitResult> {
+    return callResult<BatchCommitResult>("BatchRetry", batchId)
   },
-  async search(request: unknown): Promise<unknown> {
-    return callResult<unknown>("Search", request)
+
+  async caseAnalysisGet(caseId: string): Promise<CaseAnalysisView> {
+    return callResult<CaseAnalysisView>("CaseAnalysisGet", caseId)
   },
+
+  async caseAnalyzeStart(caseId: string, force: boolean): Promise<CaseAnalyzeStartResult> {
+    return callResult<CaseAnalyzeStartResult>("CaseAnalyzeStart", caseId, force)
+  },
+
+  async analysisCategories(): Promise<AnalysisCategory[]> {
+    const data = await callResult<unknown>("AnalysisCategories")
+    if (!Array.isArray(data)) throw new ApiError("分析类目返回格式异常。", "INVALID_RESPONSE", true)
+    return data as AnalysisCategory[]
+  },
+
+  // ---------- wiki (creative experience) ----------
+  async wikiList(filter: WikiFilter): Promise<WikiListItem[]> {
+    const data = await callResult<unknown>("WikiList", filter)
+    if (!Array.isArray(data)) throw new ApiError("创作经验列表返回格式异常。", "INVALID_RESPONSE", true)
+    return data as WikiListItem[]
+  },
+
+  async wikiGet(id: string, revision = 0): Promise<WikiDetail> {
+    return callResult<WikiDetail>("WikiGet", id, revision)
+  },
+
+  async wikiRollback(id: string, revision: number): Promise<WikiDetail> {
+    return callResult<WikiDetail>("WikiRollback", id, revision)
+  },
+
+  async wikiRepairStale(): Promise<WikiRepairResult> {
+    return callResult<WikiRepairResult>("WikiRepairStale")
+  },
+
+  async wikiMergeNow(force: boolean): Promise<WikiMergeResult> {
+    return callResult<WikiMergeResult>("WikiMergeNow", force)
+  },
+
+  async wikiCategories(): Promise<ExperienceCategory[]> {
+    const data = await callResult<unknown>("WikiCategories")
+    if (!Array.isArray(data)) throw new ApiError("经验类目返回格式异常。", "INVALID_RESPONSE", true)
+    return data as ExperienceCategory[]
+  },
+
+  // ---------- search + profile ----------
+  async search(request: SearchRequest): Promise<SearchResponse> {
+    return callResult<SearchResponse>("Search", request)
+  },
+
   async searchRebuild(): Promise<unknown> {
     return callResult<unknown>("SearchRebuild")
   },
-  async modelList(): Promise<unknown> {
-    return callResult<unknown>("ModelList")
+
+  async profileGet(productId: string): Promise<CreativeProfile> {
+    return callResult<CreativeProfile>("ProfileGet", productId)
   },
-  async modelTest(input: unknown): Promise<unknown> {
-    return callResult<unknown>("ModelTest", input)
+
+  // ---------- model connections ----------
+  async modelList(): Promise<ModelProfile[]> {
+    const data = await callResult<unknown>("ModelList")
+    if (!Array.isArray(data)) throw new ApiError("模型连接列表返回格式异常。", "INVALID_RESPONSE", true)
+    return data as ModelProfile[]
   },
-  async modelSave(input: unknown): Promise<unknown> {
-    return callResult<unknown>("ModelSave", input)
+
+  async modelTest(input: ModelProfileInput): Promise<ModelTestReport> {
+    return callResult<ModelTestReport>("ModelTest", input)
   },
-  async modelVerify(id: string): Promise<unknown> {
-    return callResult<unknown>("ModelVerify", id)
+
+  async modelSave(input: ModelProfileInput): Promise<ModelProfile> {
+    return callResult<ModelProfile>("ModelSave", input)
   },
+
+  async modelVerify(id: string): Promise<ModelTestReport> {
+    return callResult<ModelTestReport>("ModelVerify", id)
+  },
+
   async modelDelete(id: string): Promise<void> {
     await callResult<unknown>("ModelDelete", id)
   },
-  async modelAssign(role: string, profileId: string): Promise<unknown> {
-    return callResult<unknown>("ModelAssign", role, profileId)
+
+  async modelAssign(role: string, profileId: string): Promise<EmbeddingSwitchResult | null> {
+    const data = await callResult<unknown>("ModelAssign", role, profileId)
+    if (data !== null && typeof data === "object") return data as EmbeddingSwitchResult
+    return null
   },
-  async modelAssignments(): Promise<unknown> {
-    return callResult<unknown>("ModelAssignments")
+
+  async modelAssignments(): Promise<ModelAssignments> {
+    return callResult<ModelAssignments>("ModelAssignments")
   },
-  async embeddingGenerations(): Promise<unknown> {
-    return callResult<unknown>("EmbeddingGenerations")
+
+  async embeddingGenerations(): Promise<EmbeddingGeneration[]> {
+    const data = await callResult<unknown>("EmbeddingGenerations")
+    if (!Array.isArray(data)) throw new ApiError("向量索引代际返回格式异常。", "INVALID_RESPONSE", true)
+    return data as EmbeddingGeneration[]
   },
 }

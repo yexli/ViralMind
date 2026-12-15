@@ -273,6 +273,437 @@ export interface ChatStatePayload {
   message?: string
 }
 
+// ---------- P4 knowledge: cases, analyses, wiki, models ----------
+
+export type CaseAnalysisStatus = "pending" | "analyzed" | "failed" | "stale" | string
+
+export interface CaseTag {
+  id: string
+  name: string
+  source: "manual" | "analyzed" | string
+}
+
+export interface CaseListItem {
+  id: string
+  title: string
+  productId: string
+  productName: string
+  productTags: Tag[]
+  tags: CaseTag[]
+  rawPreview: string
+  rawSha256: string
+  sourceUrl: string
+  note: string
+  revision: number
+  revisionCount: number
+  analysisStatus: CaseAnalysisStatus
+  chunkState: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CaseRevisionSummary {
+  caseId: string
+  revision: number
+  title: string
+  rawSha256: string
+  sourceUrl: string
+  note: string
+  createdAt: string
+}
+
+export interface CaseDetail {
+  id: string
+  title: string
+  productId: string
+  productName: string
+  productTags: Tag[]
+  tags: CaseTag[]
+  rawText: string
+  rawPreview: string
+  rawSha256: string
+  sourceUrl: string
+  note: string
+  revision: number
+  revisionCount: number
+  analysisStatus: CaseAnalysisStatus
+  chunkState: string
+  revisions: CaseRevisionSummary[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CaseSaveInput {
+  id: string
+  productId: string
+  title: string
+  rawText: string
+  sourceUrl: string
+  note: string
+  tags: string[]
+  confirmDuplicate: boolean
+}
+
+export interface CaseFilter {
+  query: string
+  productId: string
+  productTags: string[]
+  caseTags: string[]
+  status: string
+  limit: number
+  offset: number
+}
+
+export interface BatchPreviewRequest {
+  productId: string
+  text: string
+  mode: "delimiter" | "whole" | "line" | string
+  delimiter: string
+  sourceUrl: string
+  note: string
+}
+
+export interface BatchItemPreview {
+  ordinal: number
+  rawText: string
+  excerptHead: string
+  excerptTail: string
+  length: number
+  rawSha256: string
+  state: "new" | "exact_duplicate" | "same_source" | "invalid" | string
+  message: string
+  duplicateCaseId?: string
+  duplicateOrdinal?: number
+}
+
+export interface BatchPreview {
+  productId: string
+  productName: string
+  mode: string
+  delimiter: string
+  total: number
+  newCount: number
+  duplicateCount: number
+  sameSourceCount: number
+  invalidCount: number
+  items: BatchItemPreview[]
+}
+
+export interface BatchCommitRequest extends BatchPreviewRequest {
+  batchId: string
+  sourceKind: "paste" | "txt" | "markdown" | string
+  allowDuplicates: boolean
+}
+
+export interface BatchItemResult {
+  ordinal: number
+  state: string
+  caseId?: string
+  error?: string
+}
+
+export interface BatchCommitResult {
+  batchId: string
+  productId: string
+  total: number
+  created: number
+  skipped: number
+  failed: number
+  invalid: number
+  pending: number
+  items: BatchItemResult[]
+}
+
+export interface AnalysisCategory {
+  code: string
+  label: string
+}
+
+export interface AnalysisEvidence {
+  field: string
+  quote: string
+}
+
+export interface CaseAnalysis {
+  summary: string
+  hook: string
+  structure: string
+  shots: string[]
+  marketing: string
+  productExpression: string
+  creativeTags: string[]
+  categories: string[]
+  evidence: AnalysisEvidence[]
+  limitations: string
+}
+
+export interface CaseAnalysisView {
+  analysisId: string
+  caseId: string
+  revision: number
+  schemaVersion: string
+  templateVersion: string
+  modelFingerprint: string
+  structured: CaseAnalysis
+  createdAt: string
+}
+
+export interface CaseAnalyzeStartResult {
+  jobId: string
+  caseId: string
+}
+
+export interface ExperienceCategory {
+  code: string
+  label: string
+}
+
+export interface WikiFilter {
+  category?: string
+  state?: string
+  query?: string
+  productId?: string
+  limit?: number
+  offset?: number
+}
+
+export interface WikiRevisionSummary {
+  wikiId: string
+  revision: number
+  title: string
+  method: string
+  conditions: string
+  transfer: string
+  limitations: string
+  confidenceKind: string
+  model: string
+  templateVersion: string
+  createdAt: string
+}
+
+export interface WikiSourceItem {
+  ordinal: number
+  caseId: string
+  caseTitle: string
+  caseRevision: number
+  startRune: number
+  endRune: number
+  excerptHash: string
+  quote: string
+}
+
+export interface WikiLinkItem {
+  targetId: string
+  targetTitle: string
+  targetRevision: number
+  targetState: string
+  relation: "conflicts" | "related" | string
+}
+
+export interface WikiListItem {
+  id: string
+  title: string
+  category: string
+  categoryLabel: string
+  state: string
+  currentRevision: number
+  method: string
+  preview: string
+  sourceCount: number
+  confidenceKind: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WikiDetail {
+  id: string
+  title: string
+  category: string
+  categoryLabel: string
+  state: string
+  currentRevision: number
+  method: string
+  conditions: string
+  transfer: string
+  limitations: string
+  confidenceKind: string
+  model: string
+  templateVersion: string
+  sources: WikiSourceItem[]
+  links: WikiLinkItem[]
+  revisions: WikiRevisionSummary[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WikiRepairResult {
+  repaired: number
+  archived: number
+}
+
+export interface WikiMergeResult {
+  jobId: string
+}
+
+export interface CapabilitySet {
+  chat: boolean
+  streaming: boolean
+  tools: boolean
+  vision: boolean
+  embedding: boolean
+  rerank: boolean
+}
+
+export interface CapabilityCheck {
+  key: string
+  label: string
+  status: "passed" | "failed" | "skipped" | string
+  detail: string
+  latencyMs: number
+}
+
+export interface ModelTestReport {
+  ok: boolean
+  fingerprint: string
+  protocol: string
+  baseUrl: string
+  model: string
+  capabilities: CapabilitySet
+  dimension: number
+  checks: CapabilityCheck[]
+  errorCode?: string
+  errorMessage?: string
+  retryAfterMs?: number
+  testedAt: string
+}
+
+export interface ModelProfile {
+  id: string
+  displayName: string
+  protocol: string
+  baseUrl: string
+  model: string
+  credentialMask: string
+  hasCredential: boolean
+  capabilities: CapabilitySet
+  dimension: number
+  configFingerprint: string
+  verifiedAt: string
+  assignedRoles: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ModelProfileInput {
+  id: string
+  displayName: string
+  protocol: "openai" | "rerank" | string
+  baseUrl: string
+  model: string
+  apiKey: string
+  allowLoopbackHttp: boolean
+}
+
+export interface ModelAssignments {
+  chat: string
+  embedding: string
+  vision: string
+  rerank: string
+}
+
+export interface EmbeddingGeneration {
+  id: string
+  profileId: string
+  provider: string
+  model: string
+  dimension: number
+  configFingerprint: string
+  state: string
+  error?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface EmbeddingSwitchResult {
+  generation: EmbeddingGeneration
+  jobId?: string
+  status: string
+  note?: string
+}
+
+export interface SearchFilter {
+  scope: string
+  productId?: string
+  productTags?: string[]
+  caseTags?: string[]
+  status?: string
+}
+
+export interface SearchRequest {
+  query: string
+  filter: SearchFilter
+  limit: number
+}
+
+export interface SearchHit {
+  sourceKind: string
+  sourceId: string
+  revision: number
+  chunkId: string
+  chunkOrdinal: number
+  title: string
+  excerpt: string
+  score: number
+  matchedBy: string
+  matchedChunks: number
+  productId?: string
+  productName?: string
+  productTags?: Tag[]
+  caseTags?: CaseTag[]
+  sourceUrl?: string
+  startRune: number
+  endRune: number
+  chunkHash?: string
+}
+
+export interface SearchResponse {
+  query: string
+  terms: string[]
+  mode: string
+  usedShortWords: boolean
+  vectorUsed: boolean
+  reranked: boolean
+  degraded: boolean
+  hits: SearchHit[]
+  total: number
+  note?: string
+}
+
+export interface ProfileAxis {
+  code: string
+  label: string
+  count: number
+  share: number
+  isGap: boolean
+}
+
+export interface CreativeProfile {
+  productId: string
+  productName: string
+  dictionaryVersion: string
+  totalCases: number
+  analyzedCases: number
+  pendingCases: number
+  failedCases: number
+  unclassifiedCases: number
+  otherCases: number
+  coveragePercent: number
+  scaleMax: number
+  axes: ProfileAxis[]
+  gaps: ProfileAxis[]
+  computedAt: string
+}
+
 export interface WailsRuntime {
   EventsOnMultiple?: (eventName: string, callback: (...data: any[]) => void, maxCallbacks: number) => () => void
   EventsOn?: (eventName: string, callback: (...data: any[]) => void) => () => void

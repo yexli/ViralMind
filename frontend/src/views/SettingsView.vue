@@ -2,8 +2,9 @@
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import type { Component } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { Bot, ListChecks, RefreshCw } from "@lucide/vue"
+import { ListChecks, RefreshCw } from "@lucide/vue"
 import PageHead from "../components/PageHead.vue"
+import ModelManagement from "../components/settings/ModelManagement.vue"
 import { errorMessage } from "../services/api"
 import { useHealthStore } from "../stores/health"
 import { useSettingsStore } from "../stores/settings"
@@ -27,15 +28,9 @@ const tabDefs: { id: SettingsTab; label: string }[] = [
   { id: "data", label: "数据安全" },
 ]
 
-type StubTab = Exclude<SettingsTab, "data" | "defaults">
+type StubTab = "tasks"
 
 const stubMeta: Record<StubTab, StubMeta> = {
-  models: {
-    icon: Bot,
-    title: "模型管理",
-    description: "模型连接、能力检测与角色分配尚未接入。",
-    note: "后续可在这里添加对话、向量、视觉与重排模型，并检测它们的可用能力。",
-  },
   tasks: {
     icon: ListChecks,
     title: "知识任务",
@@ -58,11 +53,9 @@ const activeTab = computed<SettingsTab>(() => {
   return tabDefs.some((tab) => tab.id === value) ? (value as SettingsTab) : "models"
 })
 
-const currentStub = computed<StubMeta | null>(() => {
-  const tab = activeTab.value
-  if (tab === "data" || tab === "defaults") return null
-  return stubMeta[tab]
-})
+const currentStub = computed<StubMeta | null>(() =>
+  activeTab.value === "tasks" ? stubMeta.tasks : null,
+)
 
 watch(
   () => settings.values,
@@ -281,6 +274,8 @@ watch(activeTab, (tab) => {
           </div>
         </section>
       </div>
+
+      <ModelManagement v-else-if="activeTab === 'models'" />
 
       <section v-else-if="currentStub" class="panel stub-panel">
         <div class="row stub-head">

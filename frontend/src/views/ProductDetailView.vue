@@ -23,7 +23,7 @@ import EmptyState from "../components/EmptyState.vue"
 import { api, errorMessage } from "../services/api"
 import { useProductsStore } from "../stores/products"
 import { useUiStore } from "../stores/ui"
-import type { Product, ProductDeleteImpact } from "../types"
+import type { CreativeProfile, Product, ProductDeleteImpact } from "../types"
 import { formatDateTime } from "../utils/format"
 
 type DetailTab = "overview" | "cases" | "experience" | "creative"
@@ -51,10 +51,22 @@ const deleteStage = ref<"none" | "blocked" | "confirm">("none")
 const deleteBusy = ref(false)
 const deleteError = ref("")
 
+const profile = ref<CreativeProfile | null>(null)
+const profileLoading = ref(false)
+const profileError = ref("")
+let profileSeq = 0
+
 const productId = computed(() => {
   const raw = route.params.id
   return Array.isArray(raw) ? raw[0] || "" : String(raw || "")
 })
+
+const unanalyzedCases = computed(() =>
+  Math.max(0, (profile.value?.totalCases ?? 0) - (profile.value?.analyzedCases ?? 0)),
+)
+const profileAxes = computed(() => profile.value?.axes ?? [])
+const profileGaps = computed(() => profile.value?.gaps ?? [])
+
 
 const confirmedFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "confirmed"))
 const forbiddenFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "forbidden"))
@@ -90,14 +102,40 @@ function tabCount(key: DetailTab): number {
   return 0
 }
 
+async function loadProfile(): Promise<void> {
+  const seq = ++profileSeq
+  profileLoading.value = true
+  profileError.value = ""
+  try {
+    const result = await api.profileGet(productId.value)
+    if (seq === profileSeq) profile.value = result
+  } catch (cause) {
+    if (seq === profileSeq) {
+      profile.value = null
+      profileError.value = errorMessage(cause, "无法读取创意画像。")
+    }
+  } finally {
+    if (seq === profileSeq) profileLoading.value = false
+  }
+}
+
+function axisBarWidth(count: number): string {
+  const max = profile.value?.scaleMax ?? 0
+  if (max <= 0 || count <= 0) return "0%"
+  return Math.max(3, Math.round((count / max) * 100)) + "%"
+}
+
 async function load(): Promise<void> {
   loading.value = true
   error.value = ""
+  profile.value = null
+  profileError.value = ""
   try {
     const data = await api.productGet(productId.value)
     product.value = data
     products.upsert(data)
     if (typeof document !== "undefined") document.title = data.name + " · ViralMind"
+    void loadProfile()
   } catch (cause) {
     product.value = null
     error.value = errorMessage(cause, "无法读取该产品。")
@@ -321,10 +359,52 @@ function viewCases(): void {
                 <p>根据当前有效案例的分析结果统计六类创作方向。</p>
               </div>
             </div>
-            <div class="profile-empty">
-              <b>暂无有效分析</b>
-              <small>完成案例录入与分析后，这里会显示痛点与反差、沉浸与质感、真实生活、故事与反转、挑战与实验、幽默与拟人六类画像。</small>
+
+            <div v-if="profileLoading" class="state-inline" role="status">正在读取创意画像…</div>
+            <div v-else-if="profileError" class="notice rose" role="alert">
+              <span class="grow">{{ profileError }}</span>
+              <button type="button" class="link" aria-label="重试读取创意画像" @click="loadProfile">重试</button>
             </div>
+            <template v-else-if="profile">
+              <div class="stack profile-summary">
+                <div class="row wrap profile-stat-chips">
+                  <span class="badge">覆盖 {{ profile.analyzedCases }} / {{ profile.totalCases }} 条</span>
+                  <span v-if="profile.totalCases > 0" class="badge neutral">覆盖率 {{ profile.coveragePercent }}%（已分析 ÷ 全部案例）</span>
+                  <span class="chip neutral">未分析 {{ unanalyzedCases }}</span>
+                  <span class="chip neutral">待分析 {{ profile.pendingCases }}</span>
+                  <span class="chip neutral">失败 {{ profile.failedCases }}</span>
+                  <span class="chip neutral">已分析但未分类 {{ profile.unclassifiedCases }}</span>
+                  <span v-if="profile.otherCases > 0" class="chip neutral">其他 {{ profile.otherCases }}</span>
+                </div>
+                <p class="sub">覆盖分母：全部案例 {{ profile.totalCases }} 条。未分析、失败与未分类的案例不按 0 标签处理，也不会被算作任何一类。</p>
+              </div>
+
+              <div v-if="profile.totalCases === 0" class="profile-empty">
+                <b>还没有案例</b>
+                <small>这个产品还没有历史提示词。录入并分析案例后，这里会按真实统计显示六类画像。</small>
+              </div>
+
+              <div class="profile-axes" aria-label="六类创作方向统计">
+                <div v-for="axis in profileAxes" :key="axis.code" class="profile-axis">
+                  <div class="between wrap">
+                    <b>{{ axis.label }}</b>
+                    <span class="profile-axis-value">
+                      <template v-if="axis.isGap">空白 · 0 条</template>
+                      <template v-else>{{ axis.count }} 条<template v-if="profile.analyzedCases > 0"> · 占已分析 {{ axis.share }}%</template></template>
+                    </span>
+                  </div>
+                  <div class="profile-bar" aria-hidden="true"><span :style="{ width: axisBarWidth(axis.count) }"></span></div>
+                  <small>已分析案例中出现 {{ axis.count }} 条</small>
+                </div>
+              </div>
+
+              <div v-if="profileGaps.length" class="row wrap profile-gaps">
+                <span class="sub">空白类目：</span>
+                <span v-for="gap in profileGaps" :key="gap.code" class="chip neutral">{{ gap.label }}</span>
+              </div>
+              <p v-else class="sub">六类画像均已有案例覆盖，没有空白类目。</p>
+              <small class="profile-foot">字典 {{ profile.dictionaryVersion }} · 更新于 {{ formatDateTime(profile.computedAt) }}</small>
+            </template>
           </section>
         </div>
 
