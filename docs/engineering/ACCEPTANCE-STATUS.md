@@ -1,6 +1,6 @@
 # 验收矩阵与证据状态（2026-12-16）
 
-本文件不是最终签字。只有实际执行并留有可复现证据的事项才写 PASS；其余写 PARTIAL / 未完成。2026-12-16 已用用户授权的 DeepSeek Flash 测试密钥完成真实连接与全链路实测（evidence/P2-P5-live-deepseek*）；A27 正式盲评/基线仍未执行。
+本文件不是最终签字。只有实际执行并留有可复现证据的事项才写 PASS；其余写 PARTIAL / 未完成。2026-12-16 已用用户授权的 DeepSeek 与 SiliconFlow 测试密钥完成真实连接与全链路实测（evidence/P2-P5-live-deepseek*、P2.3-live-siliconflow*、P5.1-live-tool-agent.txt、P5.2-P5.3-live-ai-compare-review.txt）；A27 已有机器标注 v2 基线，正式人工盲评仍未执行。
 
 | 验收 | 当前状态 | 证据 / 缺口 |
 |---|---|---|
