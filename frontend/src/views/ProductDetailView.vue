@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from "vue"
+import type { Component } from "vue"
+import { RouterLink, useRoute, useRouter } from "vue-router"
+import {
+  ArrowLeft,
+  Ban,
+  BookOpen,
+  Check,
+  CheckCheck,
+  CircleExclamationPoint,
+  FileText,
+  MessageSquare,
+  Pencil,
+  ScanSearch,
+  Sparkles,
+  Trash,
+} from "@lucide/vue"
+import ProductImage from "../components/ProductImage.vue"
+import ProductFormModal from "../components/ProductFormModal.vue"
+import DeleteProductDialog from "../components/DeleteProductDialog.vue"
+import EmptyState from "../components/EmptyState.vue"
+import { api, errorMessage } from "../services/api"
+import { useProductsStore } from "../stores/products"
+import { useUiStore } from "../stores/ui"
+import type { Product, ProductDeleteImpact } from "../types"
+import { formatDateTime } from "../utils/format"
+
+type DetailTab = "overview" | "cases" | "experience" | "creative"
+
+const tabDefs: { key: DetailTab; label: string }[] = [
+  { key: "overview", label: "产品概览" },
+  { key: "cases", label: "历史提示词" },
+  { key: "experience", label: "相关经验" },
+  { key: "creative", label: "创作记录" },
+]
+
+const route = useRoute()
+const router = useRouter()
+const products = useProductsStore()
+const ui = useUiStore()
+
+const product = ref<Product | null>(null)
+const loading = ref(true)
+const error = ref("")
+const activeTab = ref<DetailTab>("overview")
+const formOpen = ref(false)
+
+const deleteImpact = ref<ProductDeleteImpact | null>(null)
+const deleteStage = ref<"none" | "blocked" | "confirm">("none")
+const deleteBusy = ref(false)
+const deleteError = ref("")
+
+const productId = computed(() => {
+  const raw = route.params.id
+  return Array.isArray(raw) ? raw[0] || "" : String(raw || "")
+})
+
+const confirmedFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "confirmed"))
+const forbiddenFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "forbidden"))
+
+const emptyInfo = computed<{ icon: Component; title: string; description: string }>(() => {
+  if (activeTab.value === "cases") {
+    return {
+      icon: FileText,
+      title: "还没有历史提示词数据",
+      description: "与这个产品关联的原始案例会显示在这里。案例录入功能尚未接入。",
+    }
+  }
+  if (activeTab.value === "experience") {
+    return {
+      icon: BookOpen,
+      title: "还没有相关经验数据",
+      description: "从有效案例中归纳出的创作经验会显示在这里。经验归纳功能尚未接入。",
+    }
+  }
+  return {
+    icon: MessageSquare,
+    title: "还没有创作记录数据",
+    description: "用这个产品生成的创意大纲和版本会显示在这里。创意生成功能尚未接入。",
+  }
+})
+
+function tabCount(key: DetailTab): number {
+  const current = product.value
+  if (!current) return 0
+  if (key === "cases") return current.caseCount
+  if (key === "experience") return current.experienceCount
+  if (key === "creative") return current.creativeCount
+  return 0
+}
+
+async function load(): Promise<void> {
+  loading.value = true
+  error.value = ""
+  try {
+    const data = await api.productGet(productId.value)
+    product.value = data
+    products.upsert(data)
+    if (typeof document !== "undefined") document.title = data.name + " · ViralMind"
+  } catch (cause) {
+    product.value = null
+    error.value = errorMessage(cause, "无法读取该产品。")
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  void load()
+})
+
+watch(productId, () => {
+  activeTab.value = "overview"
+  void load()
+})
+
+function selectTab(key: DetailTab): void {
+  activeTab.value = key
+}
+
+function startCreative(): void {
+  if (!product.value) return
+  void router.push({ name: "workbench", query: { product: product.value.id } })
+}
+
+function onSaved(saved: Product): void {
+  product.value = saved
+  products.upsert(saved)
+  formOpen.value = false
+  ui.notify("产品已更新。", "success")
+}
+
+async function requestDelete(): Promise<void> {
+  if (!product.value || deleteBusy.value) return
+  deleteBusy.value = true
+  deleteError.value = ""
+  try {
+    const impact = await products.deleteImpact(product.value.id)
+    deleteImpact.value = impact
+    deleteStage.value = impact.canDelete ? "confirm" : "blocked"
+  } catch (cause) {
+    ui.notify(errorMessage(cause, "无法检查产品的关联依赖。"), "error")
+  } finally {
+    deleteBusy.value = false
+  }
+}
+
+function closeDelete(): void {
+  if (deleteBusy.value) return
+  deleteStage.value = "none"
+  deleteImpact.value = null
+  deleteError.value = ""
+}
+
+async function confirmDelete(): Promise<void> {
+  if (!product.value || deleteBusy.value) return
+  const removedName = product.value.name
+  deleteBusy.value = true
+  deleteError.value = ""
+  try {
+    await products.remove(product.value.id)
+    deleteStage.value = "none"
+    deleteImpact.value = null
+    ui.notify("已删除产品「" + removedName + "」。", "success")
+    await router.replace({ name: "products" })
+  } catch (cause) {
+    deleteError.value = errorMessage(cause, "删除产品失败。")
+  } finally {
+    deleteBusy.value = false
+  }
+}
+
+function viewCases(): void {
+  const id = product.value?.id || ""
+  deleteStage.value = "none"
+  deleteImpact.value = null
+  void router.push({ name: "knowledge", query: { tab: "cases", product: id } })
+}
+</script>
+
+<template>
+  <div class="page detail-page">
+    <RouterLink class="link back-link" to="/products" aria-label="返回产品库">
+      <ArrowLeft :size="16" aria-hidden="true" />返回产品库
+    </RouterLink>
+
+    <div v-if="loading" class="panel state-panel mt" role="status" aria-live="polite">正在读取产品…</div>
+
+    <div v-else-if="error" class="panel state-panel mt">
+      <EmptyState :icon="CircleExclamationPoint" title="无法读取该产品" :description="error">
+        <button type="button" class="btn primary" aria-label="重试读取产品" @click="load">重试</button>
+        <RouterLink class="btn" to="/products" aria-label="返回产品库">返回产品库</RouterLink>
+      </EmptyState>
+    </div>
+
+    <template v-else-if="product">
+      <section class="panel detail-summary mt" aria-label="产品头部信息">
+        <div class="between detail-summary-top">
+          <div class="row detail-identity">
+            <div class="detail-thumb">
+              <ProductImage
+                :asset-id="product.imageAssetId || product.image?.id"
+                :name="product.name"
+                variant="hero"
+              />
+            </div>
+            <div class="grow detail-identity-text">
+              <div class="row wrap detail-name-row">
+                <h1>{{ product.name }}</h1>
+                <span class="badge neutral">修订 v{{ product.revision }}</span>
+              </div>
+              <div class="row wrap detail-tags">
+                <span v-for="tag in product.tags" :key="tag.id || tag.name" class="chip neutral">{{ tag.name }}</span>
+                <span v-if="!product.tags.length" class="sub">还没有标签</span>
+              </div>
+              <small>更新于 {{ formatDateTime(product.updatedAt) }} · 创建于 {{ formatDateTime(product.createdAt) }}</small>
+            </div>
+          </div>
+
+          <div class="row wrap detail-actions">
+            <button type="button" class="btn" aria-label="编辑产品" @click="formOpen = true">
+              <Pencil :size="16" aria-hidden="true" />编辑产品
+            </button>
+            <button type="button" class="btn primary" aria-label="开始创意" @click="startCreative">
+              <Sparkles :size="16" aria-hidden="true" />开始创意
+            </button>
+            <button
+              type="button"
+              class="btn danger"
+              aria-label="删除产品"
+              :disabled="deleteBusy"
+              @click="requestDelete"
+            >
+              <Trash :size="16" aria-hidden="true" />删除
+            </button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="tri detail-stats">
+          <div class="mini"><b>{{ product.caseCount }}</b><small>历史提示词</small></div>
+          <div class="mini"><b>{{ product.experienceCount }}</b><small>相关经验</small></div>
+          <div class="mini"><b>{{ product.creativeCount }}</b><small>创作记录</small></div>
+        </div>
+      </section>
+
+      <div class="tabs detail-tabs" role="tablist" aria-label="产品档案页签">
+        <button
+          v-for="tab in tabDefs"
+          :id="'detail-tab-' + tab.key"
+          :key="tab.key"
+          type="button"
+          role="tab"
+          class="tab"
+          :class="{ active: activeTab === tab.key }"
+          :aria-selected="activeTab === tab.key"
+          :aria-controls="'detail-panel-' + tab.key"
+          :aria-label="tab.label"
+          @click="selectTab(tab.key)"
+        >
+          {{ tab.label }}<span v-if="tab.key !== 'overview'" class="tab-count">{{ tabCount(tab.key) }}</span>
+        </button>
+      </div>
+
+      <section
+        :id="'detail-panel-' + activeTab"
+        class="detail-panel"
+        role="tabpanel"
+        :aria-labelledby="'detail-tab-' + activeTab"
+        tabindex="0"
+      >
+        <div v-if="activeTab === 'overview'" class="stack">
+          <div class="grid overview-grid">
+            <section class="panel fact-panel" aria-label="已确认卖点">
+              <div class="row panel-title-row">
+                <span class="mark" aria-hidden="true"><CheckCheck :size="18" /></span>
+                <div>
+                  <h3>已确认卖点</h3>
+                  <p>只有已确认信息才可支持能力、材质、认证与量化参数。</p>
+                </div>
+              </div>
+              <ul v-if="confirmedFacts.length" class="fact-list">
+                <li v-for="fact in confirmedFacts" :key="fact.id">
+                  <Check :size="16" aria-hidden="true" />
+                  <span>{{ fact.text }}</span>
+                </li>
+              </ul>
+              <p v-else class="inline-empty">还没有已确认卖点。</p>
+            </section>
+
+            <section class="panel fact-panel" aria-label="禁用说法">
+              <div class="row panel-title-row">
+                <span class="mark violet" aria-hidden="true"><Ban :size="18" /></span>
+                <div>
+                  <h3>禁用说法</h3>
+                  <p>禁用说法优先级最高，创作时不会写入这些承诺。</p>
+                </div>
+              </div>
+              <ul v-if="forbiddenFacts.length" class="fact-list fact-list-forbidden">
+                <li v-for="fact in forbiddenFacts" :key="fact.id">
+                  <Ban :size="16" aria-hidden="true" />
+                  <span>{{ fact.text }}</span>
+                </li>
+              </ul>
+              <p v-else class="inline-empty">还没有禁用说法。</p>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="产品说明">
+            <h3>产品说明</h3>
+            <p v-if="product.description" class="detail-description">{{ product.description }}</p>
+            <p v-else class="inline-empty">还没有填写产品说明。</p>
+          </section>
+
+          <section class="panel" aria-label="动态创意画像">
+            <div class="row panel-title-row">
+              <span class="mark violet" aria-hidden="true"><ScanSearch :size="18" /></span>
+              <div>
+                <h3>动态创意画像</h3>
+                <p>根据当前有效案例的分析结果统计六类创作方向。</p>
+              </div>
+            </div>
+            <div class="profile-empty">
+              <b>暂无有效分析</b>
+              <small>完成案例录入与分析后，这里会显示痛点与反差、沉浸与质感、真实生活、故事与反转、挑战与实验、幽默与拟人六类画像。</small>
+            </div>
+          </section>
+        </div>
+
+        <div v-else class="panel tab-empty-panel">
+          <EmptyState :icon="emptyInfo.icon" :title="emptyInfo.title" :description="emptyInfo.description" />
+        </div>
+      </section>
+
+      <ProductFormModal v-if="formOpen" :product="product" @close="formOpen = false" @saved="onSaved" />
+
+      <DeleteProductDialog
+        v-if="deleteStage !== 'none' && deleteImpact"
+        :impact="deleteImpact"
+        :mode="deleteStage === 'blocked' ? 'blocked' : 'confirm'"
+        :busy="deleteBusy"
+        :error="deleteError"
+        @close="closeDelete"
+        @confirm="confirmDelete"
+        @view-cases="viewCases"
+      />
+    </template>
+  </div>
+</template>

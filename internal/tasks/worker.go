@@ -19,6 +19,7 @@ type TaskError struct {
 	Retryable   bool
 	RetryAfter  time.Duration
 	PauseReason string
+	Supersede   bool
 }
 
 func (e *TaskError) Error() string {
@@ -285,8 +286,14 @@ func (e *Engine) process(ctx context.Context, parent context.Context, j *Job, ca
 		}
 		return
 	}
-	o := FailOptions{Retryable: true}
 	var te *TaskError
+	if errors.As(err, &te) && te.Supersede {
+		if serr := e.store.Supersede(settle, j.ID, j.LeaseToken, err.Error()); serr != nil && !errors.Is(serr, ErrLeaseLost) {
+			e.setErr("supersede: " + serr.Error())
+		}
+		return
+	}
+	o := FailOptions{Retryable: true}
 	if errors.As(err, &te) {
 		o.Retryable = te.Retryable
 		o.RetryAfter = te.RetryAfter

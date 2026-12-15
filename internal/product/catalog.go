@@ -249,6 +249,12 @@ func getProductQ(ctx context.Context, q queryer, id string, includeDeleted bool)
 	if err := q.QueryRowContext(ctx, `SELECT count(*) FROM cases WHERE product_id=? AND deleted_at IS NULL`, id).Scan(&p.CaseCount); err != nil {
 		return domain.Product{}, err
 	}
+	if err := q.QueryRowContext(ctx, `SELECT count(DISTINCT wp.id) FROM wiki_pages wp WHERE wp.state='ready' AND EXISTS (SELECT 1 FROM wiki_sources ws JOIN cases c ON c.id=ws.case_id AND c.current_revision=ws.case_revision AND c.deleted_at IS NULL WHERE ws.wiki_id=wp.id AND ws.revision=wp.current_revision AND c.product_id=?)`, id).Scan(&p.ExperienceCount); err != nil {
+		return domain.Product{}, err
+	}
+	if err := q.QueryRowContext(ctx, `SELECT count(DISTINCT cv.creative_id) FROM creative_versions cv WHERE cv.product_id=? AND cv.status='succeeded'`, id).Scan(&p.CreativeCount); err != nil {
+		return domain.Product{}, err
+	}
 	return p, nil
 }
 

@@ -1,2 +1,4 @@
-html, body, #app { min-height: 100%; }
-body { margin: 0; }
+@import "./styles/base.css";
+@import "./styles/shell.css";
+@import "./styles/views.css";
+@import "./styles/studio.css";

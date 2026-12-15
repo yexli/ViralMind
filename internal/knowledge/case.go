@@ -196,6 +196,10 @@ func (s *CaseService) getDetail(ctx context.Context, q queryer, caseID string, r
 	d.RawPreview = previewText(d.RawText)
 	d.AnalysisStatus = AnalysisPending
 	d.ChunkState = "pending"
+	var currentAnalysis string
+	if aerr := q.QueryRowContext(ctx, `SELECT analysis_id FROM case_analysis_current WHERE case_id=? AND revision=?`, caseID, revision).Scan(&currentAnalysis); aerr == nil {
+		d.AnalysisStatus = AnalysisAnalyzed
+	}
 	if d.ProductTags, err = loadProductTags(ctx, q, d.ProductID); err != nil {
 		return d, err
 	}

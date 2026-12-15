@@ -3,12 +3,17 @@ package knowledge
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"viralmind/internal/domain"
 	"viralmind/internal/retrieval"
+	"viralmind/internal/tasks"
+	"viralmind/internal/wiki"
 )
 
 type queryer interface {
@@ -90,6 +95,32 @@ func writeManualCaseTags(ctx context.Context, tx *sql.Tx, caseID string, revisio
 	return nil
 }
 
+// enqueueAnalysisIfEnabled adds the durable analyze outbox row in the same
+// transaction as the case revision, so source and task can never diverge.
+func enqueueAnalysisIfEnabled(ctx context.Context, tx *sql.Tx, caseID string, revision int) error {
+	var auto string
+	err := tx.QueryRowContext(ctx, `SELECT value FROM settings WHERE key='auto.analyze'`).Scan(&auto)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+	if auto != "1" {
+		return nil
+	}
+	var fp sql.NullString
+	_ = tx.QueryRowContext(ctx, `SELECT p.config_fingerprint FROM model_assignments a JOIN model_profiles p ON p.id=a.profile_id WHERE a.role='chat'`).Scan(&fp)
+	fingerprint := "none"
+	if fp.Valid && strings.TrimSpace(fp.String) != "" {
+		fingerprint = fp.String
+	}
+	payload, _ := json.Marshal(map[string]any{"caseId": caseID, "revision": revision, "templateVersion": domain.CaseAnalysisTemplateVersion})
+	key := fmt.Sprintf("analyze:%s:%d:%s:%s", caseID, revision, domain.CaseAnalysisTemplateVersion, fingerprint)
+	_, _, err = tasks.EnqueueTx(ctx, tx, "analyze", key, string(payload), time.Now().UTC())
+	return err
+}
+
 // Save appends a new immutable revision when content, product, tags or source
 // fields change. It never overwrites case_revisions. Conflicting concurrent
 // revisions fail with a CAS conflict and leave the user text intact.
@@ -125,6 +156,9 @@ func (s *CaseService) Save(ctx context.Context, in domain.CaseSaveInput) (domain
 				return err
 			}
 			if err := retrieval.IndexCaseRevisionTx(ctx, tx, retrieval.CaseIndexInput{CaseID: id, Revision: 1, Title: c.Title, RawText: c.RawText, Tags: c.Tags, CreatedAt: now}); err != nil {
+				return err
+			}
+			if err := enqueueAnalysisIfEnabled(ctx, tx, id, 1); err != nil {
 				return err
 			}
 			outID = id
@@ -166,6 +200,12 @@ func (s *CaseService) Save(ctx context.Context, in domain.CaseSaveInput) (domain
 		if err := retrieval.IndexCaseRevisionTx(ctx, tx, retrieval.CaseIndexInput{CaseID: c.ID, Revision: newRev, Title: c.Title, RawText: c.RawText, Tags: c.Tags, CreatedAt: now}); err != nil {
 			return err
 		}
+		if err := enqueueAnalysisIfEnabled(ctx, tx, c.ID, newRev); err != nil {
+			return err
+		}
+		if _, err := wiki.MarkCaseSourcesStaleTx(ctx, tx, c.ID, newRev); err != nil {
+			return err
+		}
 		outID = c.ID
 		return nil
 	})
@@ -193,6 +233,9 @@ func (s *CaseService) Delete(ctx context.Context, id string, confirmed bool) err
 			return domain.Err(domain.CodeNotFound, "案例不存在或已删除。")
 		}
 		if err := retrieval.RemoveCaseIndexTx(ctx, tx, id); err != nil {
+			return err
+		}
+		if _, err := wiki.MarkCaseSourcesStaleTx(ctx, tx, id, 0); err != nil {
 			return err
 		}
 		return nil

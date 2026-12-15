@@ -520,6 +520,57 @@ func (s *Store) List(ctx context.Context, limit int) ([]Job, error) {
 	return out, rows.Err()
 }
 
+// Supersede settles a running job whose source revision was replaced. Its fenced
+// lease token must still match; the result is not an error and never gets retried.
+func (s *Store) Supersede(ctx context.Context, id, token, message string) error {
+	message = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(message, "\r", " "), "\n", " "))
+	if utf8.RuneCountInString(message) > 500 {
+		message = string([]rune(message)[:500])
+	}
+	res, err := s.db.ExecContext(ctx, `UPDATE jobs SET state='superseded',lease_owner='',lease_token='',lease_until=NULL,last_error=?,updated_at=? WHERE id=? AND state='running' AND lease_token=?`, message, s.nowStr(), id, token)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrLeaseLost
+	}
+	return nil
+}
+
+// EnqueueTx inserts a job inside an existing transaction so source writes and the
+// outbox row commit atomically. It mirrors Store.Enqueue validation.
+func EnqueueTx(ctx context.Context, tx *sql.Tx, kind, idempotencyKey, payloadJSON string, at time.Time) (string, bool, error) {
+	if !validKinds[kind] {
+		return "", false, fmt.Errorf("invalid job kind %q", kind)
+	}
+	idempotencyKey = strings.TrimSpace(idempotencyKey)
+	if idempotencyKey == "" {
+		return "", false, errors.New("idempotency key is required")
+	}
+	if strings.TrimSpace(payloadJSON) == "" {
+		payloadJSON = "{}"
+	}
+	if !json.Valid([]byte(payloadJSON)) {
+		return "", false, errors.New("payload is not valid JSON")
+	}
+	if at.IsZero() {
+		at = time.Now().UTC()
+	}
+	id := uuid.NewString()
+	now := fmtTime(time.Now().UTC())
+	res, err := tx.ExecContext(ctx, `INSERT INTO jobs(id,kind,idempotency_key,payload_json,state,next_run,created_at,updated_at) VALUES(?,?,?,?,'queued',?,?,?) ON CONFLICT(idempotency_key) DO NOTHING`, id, kind, idempotencyKey, payloadJSON, fmtTime(at), now, now)
+	if err != nil {
+		return "", false, err
+	}
+	if n, _ := res.RowsAffected(); n == 1 {
+		return id, true, nil
+	}
+	if err := tx.QueryRowContext(ctx, `SELECT id FROM jobs WHERE idempotency_key=?`, idempotencyKey).Scan(&id); err != nil {
+		return "", false, err
+	}
+	return id, false, nil
+}
+
 // AddItems registers idempotent checkpointed sub-work for a job.
 func (s *Store) AddItems(ctx context.Context, jobID string, keys []string) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {

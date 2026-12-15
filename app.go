@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+
 	appPkg "viralmind/internal/app"
 )
 
@@ -18,6 +20,13 @@ func NewApp(runtime *appPkg.Runtime) *App { return &App{runtime: runtime} }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	if a.runtime.Studio != nil {
+		a.runtime.Studio.Emit = func(event string, payload any) {
+			if ctx.Err() == nil {
+				wailsruntime.EventsEmit(ctx, event, payload)
+			}
+		}
+	}
 	if err := a.runtime.Start(ctx); err != nil && a.runtime.Logger != nil {
 		a.runtime.Logger.Warn("worker start failed", "error", err.Error())
 	}

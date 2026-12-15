@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"viralmind/internal/creative"
 	"viralmind/internal/domain"
 	"viralmind/internal/knowledge"
 	"viralmind/internal/model"
@@ -23,6 +24,7 @@ import (
 	"viralmind/internal/settings"
 	"viralmind/internal/store/sqlite"
 	"viralmind/internal/tasks"
+	"viralmind/internal/wiki"
 )
 
 const Version = "1.3.1"
@@ -48,6 +50,9 @@ type Runtime struct {
 	Vectors           *retrieval.VectorService
 	Models            *model.Service
 	Settings          *settings.Service
+	Studio            *creative.Service
+	Analysis          *wiki.AnalysisService
+	Wiki              *wiki.Service
 	Instance          *platform.InstanceLock
 	MigrationsApplied int
 	SchemaVersion     int
@@ -138,6 +143,16 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 	searchSvc := retrieval.NewSearchService(db)
 	searchSvc.Models = modelSvc
 	searchSvc.Vectors = vectorSvc
+	studioSvc := creative.NewService(db, products, searchSvc, modelSvc)
+	analysisSvc := wiki.NewAnalysisService(db, modelSvc)
+	wikiSvc := wiki.NewService(db, modelSvc, searchSvc)
+	if interrupted, recErr := studioSvc.RecoverInterrupted(ctx); recErr != nil {
+		cleanupDB()
+		cleanupLogger()
+		return fail(fmt.Errorf("recover interrupted turns: %w", recErr))
+	} else if interrupted > 0 {
+		logger.Info("studio.interrupted_recovered", "turns", interrupted)
+	}
 	if indexed, indexErr := retrieval.EnsureCaseIndex(ctx, db); indexErr != nil {
 		cleanupDB()
 		cleanupLogger()
@@ -175,7 +190,17 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 		cleanupLogger()
 		return fail(fmt.Errorf("register vector worker: %w", err))
 	}
-	return &Runtime{Paths: paths, DB: db, Credentials: creds, Logger: logger, LogCloser: closer, Tasks: store, Worker: engine, Products: products, Cases: cases, Search: searchSvc, Vectors: vectorSvc, Models: modelSvc, Settings: settingsSvc, Instance: lock, MigrationsApplied: n, SchemaVersion: schema, OwnerID: owner}, nil
+	if err := engine.Register("analyze", func(jobCtx context.Context, job tasks.Job) error { return analysisSvc.HandleJob(jobCtx, job) }); err != nil {
+		cleanupDB()
+		cleanupLogger()
+		return fail(fmt.Errorf("register analysis worker: %w", err))
+	}
+	if err := engine.Register("wiki_merge", func(jobCtx context.Context, job tasks.Job) error { return wikiSvc.HandleMergeJob(jobCtx, job) }); err != nil {
+		cleanupDB()
+		cleanupLogger()
+		return fail(fmt.Errorf("register wiki worker: %w", err))
+	}
+	return &Runtime{Paths: paths, DB: db, Credentials: creds, Logger: logger, LogCloser: closer, Tasks: store, Worker: engine, Products: products, Cases: cases, Search: searchSvc, Vectors: vectorSvc, Models: modelSvc, Settings: settingsSvc, Studio: studioSvc, Analysis: analysisSvc, Wiki: wikiSvc, Instance: lock, MigrationsApplied: n, SchemaVersion: schema, OwnerID: owner}, nil
 }
 
 func (r *Runtime) Start(ctx context.Context) error { return r.Worker.Start(ctx) }
@@ -188,6 +213,11 @@ func (r *Runtime) Close(ctx context.Context) error {
 	}
 	r.closeOnce.Do(func() {
 		var errs []error
+		if r.Studio != nil {
+			if err := r.Studio.Close(ctx); err != nil {
+				errs = append(errs, fmt.Errorf("stop studio: %w", err))
+			}
+		}
 		if r.Worker != nil {
 			if err := r.Worker.Stop(ctx); err != nil {
 				errs = append(errs, fmt.Errorf("stop worker: %w", err))
