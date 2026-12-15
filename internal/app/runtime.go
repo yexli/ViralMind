@@ -53,6 +53,7 @@ type Runtime struct {
 	Studio            *creative.Service
 	Analysis          *wiki.AnalysisService
 	Wiki              *wiki.Service
+	Reviews           *wiki.ReviewService
 	Instance          *platform.InstanceLock
 	MigrationsApplied int
 	SchemaVersion     int
@@ -146,6 +147,7 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 	studioSvc := creative.NewService(db, products, searchSvc, modelSvc)
 	analysisSvc := wiki.NewAnalysisService(db, modelSvc)
 	wikiSvc := wiki.NewService(db, modelSvc, searchSvc)
+	reviewSvc := wiki.NewReviewService(db, analysisSvc, modelSvc, store)
 	if interrupted, recErr := studioSvc.RecoverInterrupted(ctx); recErr != nil {
 		cleanupDB()
 		cleanupLogger()
@@ -200,7 +202,12 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 		cleanupLogger()
 		return fail(fmt.Errorf("register wiki worker: %w", err))
 	}
-	return &Runtime{Paths: paths, DB: db, Credentials: creds, Logger: logger, LogCloser: closer, Tasks: store, Worker: engine, Products: products, Cases: cases, Search: searchSvc, Vectors: vectorSvc, Models: modelSvc, Settings: settingsSvc, Studio: studioSvc, Analysis: analysisSvc, Wiki: wikiSvc, Instance: lock, MigrationsApplied: n, SchemaVersion: schema, OwnerID: owner}, nil
+	if err := engine.Register("review", func(jobCtx context.Context, job tasks.Job) error { return reviewSvc.HandleReviewJob(jobCtx, job) }); err != nil {
+		cleanupDB()
+		cleanupLogger()
+		return fail(fmt.Errorf("register review worker: %w", err))
+	}
+	return &Runtime{Paths: paths, DB: db, Credentials: creds, Logger: logger, LogCloser: closer, Tasks: store, Worker: engine, Products: products, Cases: cases, Search: searchSvc, Vectors: vectorSvc, Models: modelSvc, Settings: settingsSvc, Studio: studioSvc, Analysis: analysisSvc, Wiki: wikiSvc, Reviews: reviewSvc, Instance: lock, MigrationsApplied: n, SchemaVersion: schema, OwnerID: owner}, nil
 }
 
 func (r *Runtime) Start(ctx context.Context) error { return r.Worker.Start(ctx) }

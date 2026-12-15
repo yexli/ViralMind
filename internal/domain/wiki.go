@@ -133,3 +133,98 @@ type WikiDetail struct {
 	CreatedAt       string                `json:"createdAt"`
 	UpdatedAt       string                `json:"updatedAt"`
 }
+
+type ReviewScopeRequest struct {
+	ProductID   string   `json:"productId,omitempty"`
+	ProductTags []string `json:"productTags,omitempty"`
+	CaseTags    []string `json:"caseTags,omitempty"`
+	Title       string   `json:"title,omitempty"`
+}
+
+type ReviewSample struct {
+	CaseID       string `json:"caseId"`
+	CaseRevision int    `json:"caseRevision"`
+	Title        string `json:"title"`
+	ProductName  string `json:"productName"`
+}
+
+type ReviewPreview struct {
+	Total   int                `json:"total"`
+	Samples []ReviewSample     `json:"samples"`
+	Scope   ReviewScopeRequest `json:"scope"`
+}
+
+type ReviewCountItem struct {
+	Key   string  `json:"key"`
+	Label string  `json:"label"`
+	Count int     `json:"count"`
+	Share float64 `json:"share"`
+}
+
+type ReviewFinding struct {
+	CaseID    string `json:"caseId"`
+	CaseTitle string `json:"caseTitle"`
+	Text      string `json:"text"`
+}
+
+type ReviewFailure struct {
+	CaseID string `json:"caseId"`
+	Title  string `json:"title"`
+	State  string `json:"state"`
+	Error  string `json:"error"`
+}
+
+type ReviewReport struct {
+	GeneratedAt       string            `json:"generatedAt"`
+	Summary           string            `json:"summary"`
+	Total             int               `json:"total"`
+	Processed         int               `json:"processed"`
+	Failed            int               `json:"failed"`
+	Stale             int               `json:"stale"`
+	CoveragePercent   float64           `json:"coveragePercent"`
+	CategoryFrequency []ReviewCountItem `json:"categoryFrequency"`
+	UnclassifiedCount int               `json:"unclassifiedCount"`
+	CreativeTags      []ReviewCountItem `json:"creativeTags"`
+	TopHooks          []ReviewFinding   `json:"topHooks"`
+	TopStructures     []ReviewFinding   `json:"topStructures"`
+	Gaps              []ReviewCountItem `json:"gaps"`
+	Failures          []ReviewFailure   `json:"failures"`
+	Notes             []string          `json:"notes"`
+}
+
+type ReviewItemView struct {
+	Ordinal      int    `json:"ordinal"`
+	CaseID       string `json:"caseId"`
+	CaseRevision int    `json:"caseRevision"`
+	Title        string `json:"title"`
+	State        string `json:"state"`
+	Error        string `json:"error,omitempty"`
+	AnalysisID   string `json:"analysisId,omitempty"`
+	ProcessedAt  string `json:"processedAt,omitempty"`
+}
+
+type ReviewRunSummary struct {
+	ID              string             `json:"id"`
+	Title           string             `json:"title"`
+	State           string             `json:"state"`
+	Total           int                `json:"total"`
+	Processed       int                `json:"processed"`
+	Failed          int                `json:"failed"`
+	Stale           int                `json:"stale"`
+	Pending         int                `json:"pending"`
+	CoveragePercent float64            `json:"coveragePercent"`
+	Complete        bool               `json:"complete"`
+	IsStale         bool               `json:"isStale"`
+	Scope           ReviewScopeRequest `json:"scope"`
+	CreatedAt       string             `json:"createdAt"`
+	UpdatedAt       string             `json:"updatedAt"`
+	CompletedAt     string             `json:"completedAt,omitempty"`
+	StaleAt         string             `json:"staleAt,omitempty"`
+	Error           string             `json:"error,omitempty"`
+}
+
+type ReviewRunDetail struct {
+	Summary ReviewRunSummary `json:"summary"`
+	Report  *ReviewReport    `json:"report,omitempty"`
+	Items   []ReviewItemView `json:"items"`
+}

@@ -72,6 +72,38 @@ func (a *App) StudioChatRetry(turnID string) APIResult {
 	return apiOK(v)
 }
 
+func (a *App) StudioSetPins(sessionID string, pins []domain.PinInput) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	v, err := a.runtime.Studio.SetPins(ctx, sessionID, pins)
+	if err != nil {
+		return a.apiFail("StudioSetPins", err)
+	}
+	return apiOK(v)
+}
+
+func (a *App) StudioCreativeIterate(versionID, direction, instruction string) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	v, err := a.runtime.Studio.IterateCreative(ctx, versionID, direction, instruction)
+	if err != nil {
+		return a.apiFail("StudioCreativeIterate", err)
+	}
+	return apiOK(v)
+}
+
+func (a *App) StudioIterationDirections() APIResult { return apiOK(domain.CreativeIterationDirections) }
+
+func (a *App) StudioCreativeCompare(versionID string) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	v, err := a.runtime.Studio.CompareCreative(ctx, versionID)
+	if err != nil {
+		return a.apiFail("StudioCreativeCompare", err)
+	}
+	return apiOK(v)
+}
+
 func (a *App) StudioTurn(turnID string) APIResult {
 	ctx, cancel := a.requestContext()
 	defer cancel()
@@ -110,4 +142,33 @@ func (a *App) StudioCreativeSetSaved(id string, saved bool) APIResult {
 		return a.apiFail("StudioCreativeSetSaved", err)
 	}
 	return apiOK(v)
+}
+
+func (a *App) StudioCreativeFeedbackAdd(in domain.CreativeFeedbackInput) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	v, err := a.runtime.Studio.AddFeedback(ctx, in)
+	if err != nil {
+		return a.apiFail("StudioCreativeFeedbackAdd", err)
+	}
+	return apiOK(v)
+}
+
+func (a *App) StudioCreativeFeedbackList(versionID string) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	v, err := a.runtime.Studio.ListFeedback(ctx, versionID)
+	if err != nil {
+		return a.apiFail("StudioCreativeFeedbackList", err)
+	}
+	return apiOK(v)
+}
+
+func (a *App) StudioCreativeFeedbackDelete(id string) APIResult {
+	ctx, cancel := a.requestContext()
+	defer cancel()
+	if err := a.runtime.Studio.DeleteFeedback(ctx, id); err != nil {
+		return a.apiFail("StudioCreativeFeedbackDelete", err)
+	}
+	return apiOK(nil)
 }

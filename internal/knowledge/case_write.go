@@ -206,6 +206,9 @@ func (s *CaseService) Save(ctx context.Context, in domain.CaseSaveInput) (domain
 		if _, err := wiki.MarkCaseSourcesStaleTx(ctx, tx, c.ID, newRev); err != nil {
 			return err
 		}
+		if err := wiki.MarkReviewCasesStaleTx(ctx, tx, c.ID); err != nil {
+			return err
+		}
 		outID = c.ID
 		return nil
 	})
@@ -236,6 +239,9 @@ func (s *CaseService) Delete(ctx context.Context, id string, confirmed bool) err
 			return err
 		}
 		if _, err := wiki.MarkCaseSourcesStaleTx(ctx, tx, id, 0); err != nil {
+			return err
+		}
+		if err := wiki.MarkReviewCasesStaleTx(ctx, tx, id); err != nil {
 			return err
 		}
 		return nil

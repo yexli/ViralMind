@@ -19,6 +19,7 @@ type turnPrep struct {
 	TurnID, SessionID string
 	Req               domain.ChatRequest
 	Snapshot          domain.ProductSnapshot
+	Iteration         *iterationContext
 }
 
 type turnPlan struct {
@@ -155,8 +156,42 @@ func (s *Service) StartChat(ctx context.Context, in domain.ChatRequest) (domain.
 		return domain.ChatStartResult{}, domain.Err(domain.CodeCancelled, "应用正在关闭，无法开始生成。")
 	}
 	req := in
+	var iter *iterationContext
+	if strings.TrimSpace(req.ParentVersionID) != "" {
+		it, ierr := s.loadIterationBase(ctx, req.ParentVersionID)
+		if ierr != nil {
+			return domain.ChatStartResult{}, ierr
+		}
+		var baseSession, baseProduct string
+		if ierr = s.db.QueryRowContext(ctx, `SELECT session_id,product_id FROM creative_versions WHERE id=?`, req.ParentVersionID).Scan(&baseSession, &baseProduct); ierr != nil {
+			return domain.ChatStartResult{}, ierr
+		}
+		if req.SessionID == "" {
+			req.SessionID = baseSession
+		}
+		if req.ProductID == "" {
+			req.ProductID = baseProduct
+		}
+		if req.SessionID != baseSession || req.ProductID != baseProduct {
+			return domain.ChatStartResult{}, domain.Err(domain.CodeConflict, "迭代必须沿用父版的会话与产品。切换产品或会话会开启新创意，不会改写父版。")
+		}
+		if req.Count == 0 {
+			req.Count = 1
+		}
+		if req.Direction == "" {
+			return domain.ChatStartResult{}, domain.Err(domain.CodeInvalid, "迭代需要选择一个优化方向。")
+		}
+		req.Direction = strings.ToLower(strings.TrimSpace(req.Direction))
+		if !domain.ValidIterationDirection(req.Direction) {
+			return domain.ChatStartResult{}, domain.Err(domain.CodeInvalid, "请选择有效的优化方向。")
+		}
+		iter = it
+	}
 	if err := normalizeChatRequest(ctx, s.db.DB, &req); err != nil {
 		return domain.ChatStartResult{}, err
+	}
+	if iter != nil && req.Count != 1 {
+		return domain.ChatStartResult{}, domain.Err(domain.CodeInvalid, "一次创意迭代只生成 1 个新版本。")
 	}
 	sessionID := strings.TrimSpace(req.SessionID)
 	productID := strings.TrimSpace(req.ProductID)
@@ -186,6 +221,11 @@ func (s *Service) StartChat(ctx context.Context, in domain.ChatRequest) (domain.
 		return domain.ChatStartResult{}, domain.ErrWrap(domain.CodeInvalid, "无法读取产品档案。", err)
 	}
 	snap := productSnapshotFromProduct(p)
+	if iter != nil {
+		iter.CurrentProductRevision = snap.Revision
+		iter.ProductChanged = iter.PreviousProductRevision > 0 && iter.PreviousProductRevision != snap.Revision
+		iter.DirectionLabel = domain.IterationDirectionLabel(req.Direction)
+	}
 	factsJSON, _ := json.Marshal(snap)
 	briefJSON, _ := json.Marshal(req.Brief)
 	now := chatNow()
@@ -207,7 +247,7 @@ func (s *Service) StartChat(ctx context.Context, in domain.ChatRequest) (domain.
 		if active > 0 {
 			return domain.Err(domain.CodeConflict, "当前会话正在生成，请先取消或等待完成。")
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO turns(id,session_id,user_text,product_revision,facts_snapshot,brief_json,effective_scope,scope_requested,count_requested,strength_requested,strength_used,mode,state,error,error_code,retryable,model,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,'',?,'queued','','',0,'',?,?)`, turnID, sessionID, req.Message, snap.Revision, string(factsJSON), string(briefJSON), req.Scope, req.Scope, req.Count, req.Strength, req.Mode, now, now); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO turns(id,session_id,user_text,product_revision,facts_snapshot,brief_json,effective_scope,scope_requested,count_requested,strength_requested,strength_used,mode,state,error,error_code,retryable,model,parent_version_id,iteration_direction,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,'',?,'queued','','',0,'',?,?,?,?)`, turnID, sessionID, req.Message, snap.Revision, string(factsJSON), string(briefJSON), req.Scope, req.Scope, req.Count, req.Strength, req.Mode, req.ParentVersionID, req.Direction, now, now); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO messages(id,session_id,turn_id,role,content,state,created_at) VALUES(?,?,?,'user',?,'succeeded',?)`, uuid.NewString(), sessionID, turnID, req.Message, now); err != nil {
@@ -229,7 +269,7 @@ func (s *Service) StartChat(ctx context.Context, in domain.ChatRequest) (domain.
 		req.SessionID = sessionID
 		req.ProductID = productID
 	}
-	prep := turnPrep{TurnID: turnID, SessionID: sessionID, Req: req, Snapshot: snap}
+	prep := turnPrep{TurnID: turnID, SessionID: sessionID, Req: req, Snapshot: snap, Iteration: iter}
 	turnCtx, cancel := context.WithCancel(s.rootCtx)
 	s.mu.Lock()
 	if s.closing.Load() {
@@ -275,9 +315,9 @@ func (s *Service) CancelTurn(ctx context.Context, turnID string) error {
 }
 
 func (s *Service) RetryTurn(ctx context.Context, turnID string) (domain.ChatStartResult, error) {
-	var sid, msg, briefJSON, scopeReq, strengthReq, mode string
+	var sid, msg, briefJSON, scopeReq, strengthReq, mode, parentVersion, direction string
 	var countReq int
-	err := s.db.QueryRowContext(ctx, `SELECT session_id,user_text,brief_json,scope_requested,strength_requested,count_requested,mode FROM turns WHERE id=?`, turnID).Scan(&sid, &msg, &briefJSON, &scopeReq, &strengthReq, &countReq, &mode)
+	err := s.db.QueryRowContext(ctx, `SELECT session_id,user_text,brief_json,scope_requested,strength_requested,count_requested,mode,COALESCE(parent_version_id,''),COALESCE(iteration_direction,'') FROM turns WHERE id=?`, turnID).Scan(&sid, &msg, &briefJSON, &scopeReq, &strengthReq, &countReq, &mode, &parentVersion, &direction)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.ChatStartResult{}, domain.Err(domain.CodeNotFound, "对话轮次不存在。")
 	}
@@ -286,7 +326,7 @@ func (s *Service) RetryTurn(ctx context.Context, turnID string) (domain.ChatStar
 	}
 	var brief domain.CreativeBrief
 	_ = json.Unmarshal([]byte(briefJSON), &brief)
-	return s.StartChat(ctx, domain.ChatRequest{SessionID: sid, Message: msg, Mode: mode, Scope: scopeReq, Strength: strengthReq, Count: countReq, Brief: brief})
+	return s.StartChat(ctx, domain.ChatRequest{SessionID: sid, Message: msg, Mode: mode, Scope: scopeReq, Strength: strengthReq, Count: countReq, Brief: brief, ParentVersionID: parentVersion, Direction: direction})
 }
 
 func (s *Service) emitState(turnID, sessionID, state, message string) {
@@ -383,20 +423,110 @@ func (s *Service) loadExactEvidence(ctx context.Context, hits []domain.SearchHit
 func (s *Service) planTurn(ctx context.Context, prep turnPrep) (turnPlan, error) {
 	req := prep.Req
 	pl := turnPlan{Query: strings.TrimSpace(req.Message + " " + req.Brief.Notes + " " + strings.Join(req.Brief.Restrictions, " "))}
+	if prep.Iteration != nil {
+		o := prep.Iteration.ParentOutline
+		pl.Query = strings.TrimSpace(pl.Query + " " + o.Title + " " + o.Hook + " " + o.Development + " " + o.Ending + " " + strings.Join(o.Tags, " "))
+	}
 	scope := req.Scope
 	if scope == "smart" {
 		scope = "current"
 	}
 	pl.ScopeUsed = scope
-	f := domain.SearchFilter{Scope: scope}
-	if scope == "current" || scope == "similar" {
-		f.ProductID = prep.Snapshot.ID
-	}
-	resp, err := s.search.Search(ctx, domain.SearchRequest{Query: pl.Query, Filter: f, Limit: 8})
+	ev := make([]evidenceItem, 0, 8)
+	seen := map[string]bool{}
+	pins, err := s.GetPins(ctx, prep.SessionID)
 	if err != nil {
 		return pl, err
 	}
-	pl.Evidence = s.loadExactEvidence(ctx, resp.Hits)
+	for _, pin := range pins {
+		h, perr := s.resolvePinHit(ctx, pin, scope, prep.Snapshot.ID)
+		if perr != nil {
+			return pl, perr
+		}
+		key := h.SourceKind + "|" + h.SourceID
+		if seen[key] {
+			continue
+		}
+		i, ok := evidenceFromHit(ctx, s.db.DB, h)
+		if !ok {
+			return pl, domain.Err(domain.CodeConflict, "指定参考的证据当前不可读，请重新指定或移除。 ")
+		}
+		i.PromptID = fmt.Sprintf("E%d", len(ev)+1)
+		i.SourceRole = "manual"
+		i.Pinned = true
+		ev = append(ev, i)
+		seen[key] = true
+	}
+	if prep.Iteration != nil {
+		base, berr := s.GetVersion(ctx, prep.Iteration.BaseVersionID)
+		if berr == nil {
+			for _, pe := range base.Evidence {
+				if len(ev) >= 8 {
+					break
+				}
+				key := pe.EvidenceType + "|" + pe.SourceID
+				if seen[key] {
+					continue
+				}
+				h := domain.SearchHit{SourceKind: pe.EvidenceType, SourceID: pe.SourceID, Revision: pe.Revision, ChunkID: pe.ChunkID, Title: pe.SourceTitle, SourceURL: pe.SourceURL}
+				i, ok := evidenceFromHit(ctx, s.db.DB, h)
+				if !ok {
+					continue
+				}
+				i.PromptID = fmt.Sprintf("E%d", len(ev)+1)
+				i.SourceRole = "auto"
+				ev = append(ev, i)
+				seen[key] = true
+			}
+		}
+	}
+	if len(ev) < 8 {
+		f := domain.SearchFilter{Scope: scope}
+		if scope == "current" || scope == "similar" {
+			f.ProductID = prep.Snapshot.ID
+		}
+		resp, serr := s.search.Search(ctx, domain.SearchRequest{Query: pl.Query, Filter: f, Limit: 8 - len(ev)})
+		if serr != nil {
+			return pl, serr
+		}
+		for _, h := range resp.Hits {
+			if len(ev) >= 8 {
+				break
+			}
+			key := h.SourceKind + "|" + h.SourceID
+			if seen[key] {
+				continue
+			}
+			i, ok := evidenceFromHit(ctx, s.db.DB, h)
+			if !ok {
+				continue
+			}
+			i.PromptID = fmt.Sprintf("E%d", len(ev)+1)
+			i.SourceRole = "auto"
+			ev = append(ev, i)
+			seen[key] = true
+		}
+	}
+	if len(ev) < 8 {
+		for _, h := range searchWikiHits(ctx, s.db.DB, pl.Query, scope, prep.Snapshot.ID, 8-len(ev)) {
+			key := "wiki|" + h.SourceID
+			if seen[key] {
+				continue
+			}
+			i, ok := evidenceFromHit(ctx, s.db.DB, h)
+			if !ok {
+				continue
+			}
+			i.PromptID = fmt.Sprintf("E%d", len(ev)+1)
+			i.SourceRole = "auto"
+			ev = append(ev, i)
+			seen[key] = true
+			if len(ev) >= 8 {
+				break
+			}
+		}
+	}
+	pl.Evidence = ev
 	if req.Strength == "smart" {
 		if len(pl.Evidence) > 0 {
 			pl.StrengthUsed = "recombine"
@@ -457,6 +587,7 @@ func (s *Service) runTurn(ctx context.Context, prep turnPrep, cancel context.Can
 	client := model.NewClient(profile.BaseURL, key, profile.Model)
 	history := historyForPrompt(ctx, s.db.DB, prep.SessionID, prep.TurnID)
 	messages := buildMessages(prep.Snapshot, prep.Req, pl.ScopeUsed, pl.StrengthUsed, pl.Evidence, history)
+	messages = applyIterationContext(messages, prep.Iteration, prep.Req)
 	temp := 0.45
 	var streamed strings.Builder
 	lastEmit := time.Time{}
@@ -565,6 +696,9 @@ func (s *Service) commitSuccess(prep turnPrep, pl turnPlan, batch batchOutput, p
 		if reply == "" {
 			reply = "已生成创意大纲。"
 		}
+		if prep.Iteration != nil && prep.Iteration.ProductChanged {
+			reply = "产品档案已从 v" + intText(prep.Iteration.PreviousProductRevision) + " 更新到 v" + intText(prep.Iteration.CurrentProductRevision) + "；本版已按当前卖点与禁用说法复核。" + reply
+		}
 		if utf8.RuneCountInString(reply) > 1200 {
 			reply = string([]rune(reply)[:1200])
 		}
@@ -576,10 +710,23 @@ func (s *Service) commitSuccess(prep turnPrep, pl turnPlan, batch batchOutput, p
 		}
 		usedPrompt := map[string]bool{}
 		for i, outline := range batch.Creatives {
+			if prep.Iteration != nil && i > 0 {
+				break
+			}
 			cid := uuid.NewString()
 			vid := uuid.NewString()
-			if _, err := tx.ExecContext(ctx, `INSERT INTO creatives(id,product_id,session_id,created_at,updated_at) VALUES(?,?,?,?,?)`, cid, prep.Snapshot.ID, prep.SessionID, now, now); err != nil {
-				return err
+			parentID := ""
+			versionNo := 1
+			userInstruction := prep.Req.Message
+			if prep.Iteration != nil {
+				cid = prep.Iteration.BaseCreativeID
+				parentID = prep.Iteration.BaseVersionID
+				versionNo = prep.Iteration.BaseVersionNo + 1
+				userInstruction = "[" + domain.IterationDirectionLabel(prep.Req.Direction) + "] " + prep.Req.Message
+			} else {
+				if _, err := tx.ExecContext(ctx, `INSERT INTO creatives(id,product_id,session_id,created_at,updated_at) VALUES(?,?,?,?,?)`, cid, prep.Snapshot.ID, prep.SessionID, now, now); err != nil {
+					return err
+				}
 			}
 			mappedEvidenceIDs := []string{}
 			for _, pid := range outline.EvidenceIDs {
@@ -599,10 +746,14 @@ func (s *Service) commitSuccess(prep turnPrep, pl turnPlan, batch batchOutput, p
 			if err != nil {
 				return err
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO creative_versions(id,creative_id,parent_version_id,version_no,turn_id,product_id,session_id,outline_json,user_instruction,model,status,saved,saved_at,created_at) VALUES(?,?,NULL,1,?,?,?,?,?,?,'succeeded',0,'',?)`, vid, cid, prep.TurnID, prep.Snapshot.ID, prep.SessionID, string(outlineJSON), prep.Req.Message, modelLabel, now); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO creative_versions(id,creative_id,parent_version_id,version_no,turn_id,product_id,session_id,outline_json,user_instruction,model,status,saved,saved_at,created_at) VALUES(?,?,NULLIF(?,''),?,?,?,?,?,?,?,'succeeded',0,'',?)`, vid, cid, parentID, versionNo, prep.TurnID, prep.Snapshot.ID, prep.SessionID, string(outlineJSON), userInstruction, modelLabel, now); err != nil {
 				return err
 			}
-			_ = i
+			if prep.Iteration != nil {
+				if _, err := tx.ExecContext(ctx, `UPDATE creatives SET updated_at=? WHERE id=?`, now, cid); err != nil {
+					return err
+				}
+			}
 		}
 		for _, ev := range pl.Evidence {
 			used := usedPrompt[ev.PromptID]

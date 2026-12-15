@@ -184,7 +184,10 @@ func (s *Service) GetSession(ctx context.Context, id string) (domain.SessionDeta
 	if err := rows.Close(); err != nil {
 		return domain.SessionDetail{}, err
 	}
-	detail := domain.SessionDetail{Session: sum, Turns: []domain.TurnView{}}
+	detail := domain.SessionDetail{Session: sum, Turns: []domain.TurnView{}, Pins: []domain.SessionPinView{}}
+	if detail.Pins, err = s.GetPins(ctx, id); err != nil {
+		return domain.SessionDetail{}, err
+	}
 	for _, tid := range turnIDs {
 		tv, err := s.GetTurn(ctx, tid)
 		if err != nil {

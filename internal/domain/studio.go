@@ -117,24 +117,126 @@ type SessionSummary struct {
 }
 
 type SessionDetail struct {
-	Session SessionSummary `json:"session"`
-	Turns   []TurnView     `json:"turns"`
+	Session SessionSummary   `json:"session"`
+	Turns   []TurnView       `json:"turns"`
+	Pins    []SessionPinView `json:"pins"`
+}
+
+type PinInput struct {
+	SourceKind string `json:"sourceKind"` // case | wiki
+	SourceID   string `json:"sourceId"`
+}
+
+type SessionPinView struct {
+	SourceKind string `json:"sourceKind"`
+	SourceID   string `json:"sourceId"`
+	Revision   int    `json:"revision"`
+	Title      string `json:"title"`
 }
 
 type ChatRequest struct {
-	SessionID string        `json:"sessionId"`
-	ProductID string        `json:"productId"`
-	Message   string        `json:"message"`
-	Mode      string        `json:"mode"`
-	Scope     string        `json:"scope"`
-	Strength  string        `json:"strength"`
-	Count     int           `json:"count"`
-	Brief     CreativeBrief `json:"brief"`
+	SessionID       string        `json:"sessionId"`
+	ProductID       string        `json:"productId"`
+	Message         string        `json:"message"`
+	Mode            string        `json:"mode"`
+	Scope           string        `json:"scope"`
+	Strength        string        `json:"strength"`
+	Count           int           `json:"count"`
+	Brief           CreativeBrief `json:"brief"`
+	ParentVersionID string        `json:"parentVersionId,omitempty"`
+	Direction       string        `json:"direction,omitempty"`
+}
+
+type IterationDirection struct {
+	Code        string `json:"code"`
+	Label       string `json:"label"`
+	Instruction string `json:"instruction"`
+}
+
+var CreativeIterationDirections = []IterationDirection{
+	{Code: "sharpen_hook", Label: "强化开场钩子", Instruction: "只强化开场钩子的停留力，保持其余结构、时长和事实引用不变。"},
+	{Code: "tighten_pace", Label: "加快节奏", Instruction: "只精简铺垫、加快节奏，保留原有核心创意、时长上限和事实引用。"},
+	{Code: "boost_product", Label: "增强产品关联", Instruction: "只增强产品与使用场景的关联，保持原有故事线与事实依据。"},
+	{Code: "new_perspective", Label: "换一个视角", Instruction: "只改变叙事视角，保留原有目标、时长、产品事实和必要限制。"},
+	{Code: "increase_difference", Label: "提高差异化", Instruction: "只替换最相似的结构或表现手法以拉开差异，保留其余要求与已确认事实。"},
+	{Code: "tighten_ending", Label: "精炼收尾", Instruction: "只调整收尾的记忆点与产品落点，保留开场、中段、时长和事实依据。"},
+	{Code: "custom", Label: "自定义调整", Instruction: ""},
+}
+
+func ValidIterationDirection(code string) bool {
+	for _, d := range CreativeIterationDirections {
+		if d.Code == code {
+			return true
+		}
+	}
+	return false
+}
+func IterationDirectionLabel(code string) string {
+	for _, d := range CreativeIterationDirections {
+		if d.Code == code {
+			return d.Label
+		}
+	}
+	return "自定义调整"
+}
+func IterationDirectionInstruction(code string) string {
+	for _, d := range CreativeIterationDirections {
+		if d.Code == code {
+			return d.Instruction
+		}
+	}
+	return ""
 }
 
 type ChatStartResult struct {
 	TurnID    string `json:"turnId"`
 	SessionID string `json:"sessionId"`
+}
+
+type CompareDimension struct {
+	Key     string   `json:"key"`
+	Label   string   `json:"label"`
+	Level   string   `json:"level"` // high | medium | low | none
+	Matches []string `json:"matches"`
+}
+
+type CompareCandidate struct {
+	Kind       string             `json:"kind"` // case | creative
+	ID         string             `json:"id"`
+	Title      string             `json:"title"`
+	Group      string             `json:"group"` // same_batch | same_lineage | history | case
+	Excerpt    string             `json:"excerpt"`
+	Dimensions []CompareDimension `json:"dimensions"`
+	Overall    string             `json:"overall"`
+	Note       string             `json:"note"`
+}
+
+type CompareReport struct {
+	VersionID   string             `json:"versionId"`
+	Candidates  []CompareCandidate `json:"candidates"`
+	Method      string             `json:"method"`
+	Limitations string             `json:"limitations"`
+	GeneratedAt string             `json:"generatedAt"`
+	Counts      map[string]int     `json:"counts"`
+}
+
+type CreativeFeedbackInput struct {
+	VersionID    string  `json:"versionId"`
+	PublishedAt  *string `json:"publishedAt,omitempty"`
+	Views        *int    `json:"views,omitempty"`
+	Transactions *int    `json:"transactions,omitempty"`
+	Note         string  `json:"note,omitempty"`
+}
+
+type CreativeFeedback struct {
+	ID           string  `json:"id"`
+	VersionID    string  `json:"versionId"`
+	PublishedAt  *string `json:"publishedAt,omitempty"`
+	Views        *int    `json:"views,omitempty"`
+	Transactions *int    `json:"transactions,omitempty"`
+	Note         string  `json:"note"`
+	ObservedAt   string  `json:"observedAt"`
+	CreatedAt    string  `json:"createdAt"`
 }
 
 type CreativeListFilter struct {
