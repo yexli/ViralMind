@@ -1,0 +1,184 @@
+{
+  "capturedAt": "2026-12-15T18:13:31.835Z",
+  "script": "frontend/e2e/a23-ui-state-gap-static-bridge.cjs",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "fixture": "synthetic static bridge fixture (folded cup)",
+  "records": [
+    {
+      "state": "home",
+      "file": "a23-state-home.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "bodyScrollWidth": 1440,
+        "title": "创意工作台 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "products",
+      "file": "a23-state-products.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "bodyScrollWidth": 1440,
+        "title": "产品库 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "detail",
+      "file": "a23-state-detail.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1432,
+        "bodyScrollWidth": 1440,
+        "title": "折叠水杯 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "edit",
+      "file": "a23-state-edit-product.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1432,
+        "bodyScrollWidth": 1440,
+        "title": "折叠水杯 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "add",
+      "file": "a23-state-add-model.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1203,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "error",
+      "file": "a23-state-model-error.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1203,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "assign",
+      "file": "a23-state-assign.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1203,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "defaults",
+      "file": "a23-state-defaults.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "restore",
+      "file": "a23-state-restore.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1610,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    },
+    {
+      "state": "restore-pending",
+      "file": "a23-state-restore-pending.png",
+      "metric": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 1548,
+        "bodyScrollWidth": 1440,
+        "title": "系统设置 · ViralMind"
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}

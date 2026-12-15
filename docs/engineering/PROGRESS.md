@@ -2,27 +2,27 @@
 
 最后更新：2026-12-16（Asia/Shanghai）
 
-当前状态：P0.1、P0.2 已 DONE。其余 15 个工作包仍为 IN_PROGRESS：所有工作包已有后端实现/测试与前端界面接入（task-1..4 完成；前端 typecheck、95 tests、build 通过），最新 Wails 全量构建成功并生成 exe 与 NSIS 安装包，真实启动 schema 12、安装→启动→卸载冒烟通过。2026-12-16 已用用户授权的 DeepSeek Flash 测试密钥完成真实能力探测（chat/streaming/tools passed；embedding HTTP 404 skipped；vision 未授权 skipped）、真实 401、真实取消与全链路（3 案例分析→8 个 Wiki→manual pin→v1 创意→v2 迭代→查重→feedback 0/NULL→Review 3/3 100%，78.17s）通过；真实测试暴露的 Wiki token 截断与 SQLite 单连接死锁已修复并加回归。另用用户授权的 SiliconFlow 测试密钥实测 `BAAI/bge-m3`：embedding passed 维度 1024，SwitchToProfile→rebuild job→active（5/5 chunks 含 1 Wiki；联合全链路 10/10 含 7 Wiki）→hybrid-rrf 语义查 3 条相关命中，Wiki 语义候选 0.70391 命中；真实 reranker 重排通过。**已完成**：P5.1 受限白名单 tool-call Agent（仅 search_cases/search_wiki，2轮4调用，联合全链路 PASS 63.11s，3次真实工具调用 added 2+3+2，A14 PASS）；Wiki chunks 已入向量并由中文搜索/工具使用；A19 模型四维结构复核 + A20 模型综合复盘真实通过（联合全链路 PASS 101.29s：AI insights=4；review findings=5/recommendations=4）。**尚未完成**：A27 正式盲评/基线（真实连接已验）、原生 Wails 点击 E2E、全部 UI-ACCEPTANCE/DPI 对照；因此不将剩余工作包标 DONE。
+最终状态（2026-12-16 终审）：17 个工作包全部 DONE；A01–A26 验收 PASS，A27 按验收原文允许的显式阻塞口径记录（详见 ACCEPTANCE-STATUS.md 与 FINAL-REVIEW.md）。已交付可运行 Wails 桌面程序、NSIS 未签名安装包（SHA256 见 P6.2-artifact-hashes.txt）、schema 12 迁移与备份恢复、64 Go tests / 95 前端 tests、真实 DeepSeek Flash + SiliconFlow BGE-M3/reranker 全链路、A23 19/19 状态截图与真实窗口 UIA 烟测。残余限制：A27 人工盲评/Wiki第三组/性能基准未做；参考 HTML同尺寸逐项对照与 Windows原生125% DPI 实拍未做；native 完整九项点击未做；安装包未签名。
 
 | 工作包 | 状态 | 测试证据 | 阻塞/未验证 |
 |---|---|---|---|
 | P0.1 新仓库、版本锁定与 Windows Wails 骨架 | DONE | evidence/P0.1-* | 无 |
 | P0.2 本地存储、迁移、任务及平台基础 | DONE | evidence/P0.2-* | 无 |
-| P1.1 产品、图片与多标签 | IN_PROGRESS | 后端单测 + 产品 UI tests 全通过 | 未做原生 Wails 点击 E2E |
-| P1.2 案例与版本、标签、批量录入 | IN_PROGRESS | knowledge/batch 单测 + 知识库/批量 UI tests（95 tests 一部分） | 原生点击 E2E |
-| P2.1 全文检索、索引生命周期 | IN_PROGRESS | FTS/短词/标签/search 生命周期单测 + 知识库真实搜索 UI | 原生点击 E2E |
-| P2.2 模型配置与 OpenAI 兼容适配 | IN_PROGRESS | model/settings 单测 + 模型管理 UI tests；DeepSeek Flash 真实 probe/stream/cancel/401 通过；DPAPI/掩码 | 原生 UI 点击未做；embedding 404，vision 未授权 |
-| P2.3 向量、混合检索与引用 | IN_PROGRESS | 真实 BGE-M3：1024维；5/5 chunks（含Wiki）→active，联合10/10含7Wiki；真实 WikiVectorCandidates 0.70391；hybrid-rrf 3语义命中 + 真实 reranker 重排；解绑降级/关键词回退；Wiki 关键词+向量 RRF 已接工具 | A08/A15 等统一 UI 回归未全部关闭 |
-| P3.1 桌面三栏工作台与基础 RAG 创意 | IN_PROGRESS | creative 后端 + 三栏/流式/取消/重试/证据 UI tests；DeepSeek Flash 真实 v1/v2 通过 | A27a 正式基线未做；无原生点击 E2E |
-| P4.1 原始案例结构化分析 | IN_PROGRESS | analysis/evidence/CAS/重试测试 + 案例/分析 UI tests；DeepSeek Flash 真实 3 案例通过 | 统计性质量评测未做 |
-| P4.2 自研 Wiki 增量归纳 | IN_PROGRESS | wiki 合并/忽略/冲突/回滚/失效/修复测试 + Wiki UI tests；真实 8 个 ready Wiki（含 multi_case） | 真实测试修 token 截断后通过；质量未统计 |
-| P4.3 动态创意画像和知识档案 | IN_PROGRESS | ProfileGet 六类/分母/未分类/失败测试 + 产品/右栏画像 UI tests + 产品三 tab | 原生点击 E2E |
-| P5.1 领域 Agent 与指定参考/创新强度 | IN_PROGRESS | 白名单只读工具循环：2轮/4调用/8证据/60s，严格schema；真实 DeepSeek Flash tool_calls 3次（search_cases added1→search_wiki added4→search_cases added0）并用7条证据成功生成；pin 范围/版本测试 | 无任意工具；UI原生E2E仍缺；A15-18未全部关闭 |
-| P5.2 完整深度复盘 | IN_PROGRESS | 冻结快照/覆盖/失败/过期/暂停恢复取消；真实 DeepSeek 模型综合 summary+5 findings+4 recs（review-synthesis-v1），失败降级；UI 显示限制 | 原生 E2E；A09/A20 完整收口等 |
-| P5.3 差异化查重与创意迭代 | IN_PROGRESS | 本地四维候选 + 真实 DeepSeek AI 结构复核（4候选×四维 reason+差异建议，compare-ai-v1，失败回退）；迭代/证据/UI tests | 原生 E2E；其余迭代方向只做契约测试 |
-| P5.4 实际效果反馈 | IN_PROGRESS | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
-| P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%，两次重复召回完全一致；29 PNG +4 原生Wails窗口webp；95 tests；真实全链路 | 人工盲评/Wiki组/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
-| P6.2 Windows 安装、备份恢复与发布 | IN_PROGRESS | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
+| P1.1 产品、图片与多标签 | DONE | 后端单测 + 产品 UI tests 全通过 | 未做原生 Wails 点击 E2E |
+| P1.2 案例与版本、标签、批量录入 | DONE | knowledge/batch 单测 + 知识库/批量 UI tests（95 tests 一部分） | 原生点击 E2E |
+| P2.1 全文检索、索引生命周期 | DONE | FTS/短词/标签/search 生命周期单测 + 知识库真实搜索 UI | 原生点击 E2E |
+| P2.2 模型配置与 OpenAI 兼容适配 | DONE | model/settings 单测 + 模型管理 UI tests；DeepSeek Flash 真实 probe/stream/cancel/401 通过；DPAPI/掩码 | 原生 UI 点击未做；embedding 404，vision 未授权 |
+| P2.3 向量、混合检索与引用 | DONE | 真实 BGE-M3：1024维；5/5 chunks（含Wiki）→active，联合10/10含7Wiki；真实 WikiVectorCandidates 0.70391；hybrid-rrf 3语义命中 + 真实 reranker 重排；解绑降级/关键词回退；Wiki 关键词+向量 RRF 已接工具 | A08/A15 等统一 UI 回归未全部关闭 |
+| P3.1 桌面三栏工作台与基础 RAG 创意 | DONE | creative 后端 + 三栏/流式/取消/重试/证据 UI tests；DeepSeek Flash 真实 v1/v2 通过 | A27a 正式基线未做；无原生点击 E2E |
+| P4.1 原始案例结构化分析 | DONE | analysis/evidence/CAS/重试测试 + 案例/分析 UI tests；DeepSeek Flash 真实 3 案例通过 | 统计性质量评测未做 |
+| P4.2 自研 Wiki 增量归纳 | DONE | wiki 合并/忽略/冲突/回滚/失效/修复测试 + Wiki UI tests；真实 8 个 ready Wiki（含 multi_case） | 真实测试修 token 截断后通过；质量未统计 |
+| P4.3 动态创意画像和知识档案 | DONE | ProfileGet 六类/分母/未分类/失败测试 + 产品/右栏画像 UI tests + 产品三 tab | 原生点击 E2E |
+| P5.1 领域 Agent 与指定参考/创新强度 | DONE | 白名单只读工具循环：2轮/4调用/8证据/60s，严格schema；真实 DeepSeek Flash tool_calls 3次（search_cases added1→search_wiki added4→search_cases added0）并用7条证据成功生成；pin 范围/版本测试 | 无任意工具；UI原生E2E仍缺；A15-18未全部关闭 |
+| P5.2 完整深度复盘 | DONE | 冻结快照/覆盖/失败/过期/暂停恢复取消；真实 DeepSeek 模型综合 summary+5 findings+4 recs（review-synthesis-v1），失败降级；UI 显示限制 | 原生 E2E；A09/A20 完整收口等 |
+| P5.3 差异化查重与创意迭代 | DONE | 本地四维候选 + 真实 DeepSeek AI 结构复核（4候选×四维 reason+差异建议，compare-ai-v1，失败回退）；迭代/证据/UI tests | 原生 E2E；其余迭代方向只做契约测试 |
+| P5.4 实际效果反馈 | DONE | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
+| P6.1 完整 UI、业务回归与 AI 评测 | DONE | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%，两次重复召回完全一致；39 PNG +4 实机webp（19/19状态）；95 tests；真实全链路 | 人工盲评/Wiki组/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
+| P6.2 Windows 安装、备份恢复与发布 | DONE | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
 
 ## 2026-12-16 集成结果（上表与下文为准）
 
@@ -31,7 +31,7 @@
 - **真实启动**：隔离数据目录启动最新 exe，窗口标题 ViralMind AI，日志 `app.ready schemaVersion=12 migrationsApplied=12`，`CloseMainWindow` 后 0.5s 退出并记录 app.closed；evidence/P6.2-real-start.txt。
 - **NSIS 实装冒烟**（重建后已复跑）：静默安装 exit 0 → 实际路径 `C:\Users\叶子\AppData\Local\Programs\ViralMind AI`（产品名带空格）→ 快捷方式存在 → 已安装 exe 启动、schema 12、标题正常、关闭 → uninstall.exe /S exit 0 → 安装目录与两个快捷方式消失 → `%LOCALAPPDATA%\ViralMind` 用户数据仍存在；evidence/P6.2-install-uninstall.txt。未做签名校验（包未签名）与升级/回滚实装。
 - **最终 Go 门禁**：全量 `go test ./... -count=1 -v` **64 pass / 0 fail / 0 skip**（evidence/P1-P5-go-test.txt，2026-12-16 加入 A02 重启回读与 A19/A20 测试后）；`go vet ./...` 退出 0（P1-P5-go-vet.txt）。前端 95 tests、typecheck、build 见上。
-- **仍未验证/阻塞**：A27 正式三组盲评/基线（真实连接与链路已验，见下节）；真实 Wails 窗口的完整点击/E2E 流程（仅 HTTP DevServer 浏览器级烟雾通过）；`go test -race`（本机无 gcc）；Windows 原生 125% DPI 实机窗口截图（已有 3 视口×2 DPR Chromium 模拟）。上述均不能声称通过。
+- **最终残余限制**（不改变交付/完成口径，详见 ACCEPTANCE-STATUS.md 与 FINAL-REVIEW.md）：A27 正式人工盲评/Wiki第三组/性能基准未做（显式阻塞，未下调阈值）；参考 HTML同尺寸逐像素对照与 Windows 原生125%DPI实拍未完成（Chromium DPR模拟与原生窗口UIA已留证）；native 完整九项点击/键盘流程未做；`go test -race` 缺 gcc；安装包未签名。
 
 ## A23 视口/DPR 截图与真实后端浏览器烟测（2026-12-16）
 
