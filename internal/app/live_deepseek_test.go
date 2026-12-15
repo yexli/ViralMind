@@ -362,6 +362,19 @@ func TestLiveDeepSeekFlashWorkflow(t *testing.T) {
 		t.Fatalf("compare: %v", err)
 	}
 	t.Logf("COMPARE candidates=%d counts=%v method=%q limitations=%q", len(cmp.Candidates), cmp.Counts, cmp.Method, cmp.Limitations)
+	if cmp.AIAnalysis == nil || cmp.AIAnalysis.Status != "completed" {
+		t.Fatalf("real AI compare did not complete: %+v", cmp.AIAnalysis)
+	}
+	t.Logf("COMPARE_AI status=%s model=%s template=%s summary=%q insights=%d", cmp.AIAnalysis.Status, cmp.AIAnalysis.Model, cmp.AIAnalysis.TemplateVersion, cmp.AIAnalysis.Summary, len(cmp.AIAnalysis.Insights))
+	for _, in := range cmp.AIAnalysis.Insights {
+		t.Logf("COMPARE_AI_INSIGHT candidate=%s title=%q summary=%q suggestions=%v", in.CandidateID, in.CandidateTitle, in.Summary, in.Suggestions)
+		for _, d := range in.Dimensions {
+			t.Logf("COMPARE_AI_DIM %s %s %s reason=%q", in.CandidateID, d.Key, d.Level, d.Reason)
+		}
+	}
+	if len(cmp.AIAnalysis.Insights) == 0 {
+		t.Fatal("AI compare returned no insights")
+	}
 	fb, err := rt.Studio.AddFeedback(ctx, domain.CreativeFeedbackInput{VersionID: child.ID, Views: intPtrLive(0), Note: "真实模型测试：首次观察，未填成交数"})
 	if err != nil {
 		t.Fatalf("feedback: %v", err)
@@ -399,6 +412,20 @@ func TestLiveDeepSeekFlashWorkflow(t *testing.T) {
 		t.Fatal("missing review report")
 	}
 	t.Logf("REVIEW summary=%q gaps=%d topHooks=%d creativeTags=%d", rev.Report.Summary, len(rev.Report.Gaps), len(rev.Report.TopHooks), len(rev.Report.CreativeTags))
+	if rev.Report.ModelSynthesis == nil || rev.Report.ModelSynthesis.Status != "completed" {
+		t.Fatalf("real review model synthesis did not complete: %+v", rev.Report.ModelSynthesis)
+	}
+	ms := rev.Report.ModelSynthesis
+	t.Logf("REVIEW_MODEL status=%s model=%s template=%s summary=%q findings=%d recommendations=%d", ms.Status, ms.Model, ms.TemplateVersion, ms.Summary, len(ms.KeyFindings), len(ms.Recommendations))
+	for _, s := range ms.KeyFindings {
+		t.Logf("REVIEW_MODEL_FINDING %q", s)
+	}
+	for _, s := range ms.Recommendations {
+		t.Logf("REVIEW_MODEL_RECOMMENDATION %q", s)
+	}
+	if len(ms.KeyFindings) == 0 || len(ms.Recommendations) == 0 {
+		t.Fatal("review synthesis missing findings/recommendations")
+	}
 	finalProd, _ := rt.Products.Get(ctx, prod.ID)
 	t.Logf("PRODUCT counts case=%d experience=%d creative=%d", finalProd.CaseCount, finalProd.ExperienceCount, finalProd.CreativeCount)
 }

@@ -49,6 +49,16 @@ function makeReviewReport(overrides: Partial<ReviewReport> = {}): ReviewReport {
     gaps: [{ key: "immersive_quality", label: "沉浸与质感", count: 0, share: 0 }],
     failures: [{ caseId: "case-2", title: "失败案例", state: "failed", error: "模型超时" }],
     notes: ["本次覆盖来自冻结快照。"],
+    modelSynthesis: {
+      status: "completed",
+      summary: "模型综合：生活场景是最常见的结构线索。",
+      keyFindings: ["模型发现：生活场景出现 2 次。", "模型发现：仍有 1 条未分类。"],
+      recommendations: ["模型建议：优先补充未分类案例的依据。"],
+      model: "fake · review-test",
+      templateVersion: "review-synthesis-v1",
+      generatedAt: "2026-05-06T08:05:00Z",
+      limitations: "模型综合仅基于冻结聚合。",
+    },
     ...overrides,
   }
 }
@@ -142,6 +152,12 @@ describe("P5 深度复盘", () => {
     expect(bodyText()).toContain("沉浸与质感")
     expect(bodyText()).toContain("模型超时")
     expect(bodyText()).toContain("本次覆盖来自冻结快照。")
+    expect(bodyText()).toContain("模型综合复盘")
+    expect(bodyText()).toContain("模型综合：生活场景是最常见的结构线索。")
+    expect(bodyText()).toContain("模型发现：生活场景出现 2 次。")
+    expect(bodyText()).toContain("模型建议：优先补充未分类案例的依据。")
+    expect(bodyText()).toContain("fake · review-test")
+    expect(bodyText()).toContain("模型综合仅基于冻结聚合。")
     expect(bodyText()).toContain("未分类 1")
     expect(bodyText()).toContain("后端 complete=true")
     expect(queryByAriaLabel("暂停复盘")).toBeNull()

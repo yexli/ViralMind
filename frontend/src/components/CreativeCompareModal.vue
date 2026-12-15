@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue"
 import AppModal from "./AppModal.vue"
 import { api, errorMessage } from "../services/api"
-import type { CompareCandidate, CompareReport, CreativeVersionView } from "../types"
+import type { CompareAIInsight, CompareCandidate, CompareReport, CreativeVersionView } from "../types"
 import { formatDateTime } from "../utils/format"
 
 const props = defineProps<{ creative: CreativeVersionView }>()
@@ -51,6 +51,13 @@ const countEntries = computed(() => {
   return Object.entries(counts).map(([key, count]) => ({ key, label: groupLabel(key), count }))
 })
 
+const aiAnalysis = computed(() => report.value?.aiAnalysis ?? null)
+const aiCompleted = computed(() => aiAnalysis.value?.status === "completed")
+
+function aiInsightFor(candidate: CompareCandidate): CompareAIInsight | null {
+  return aiAnalysis.value?.insights?.find((item) => item.candidateId === candidate.id) ?? null
+}
+
 async function load(): Promise<void> {
   loading.value = true
   error.value = ""
@@ -72,10 +79,16 @@ onMounted(() => {
   <AppModal title="查重 · 本地结构特征比较" :wide="true" @close="emit('close')">
     <div class="stack compare-modal">
       <div class="compare-disclaimer">
-        <b>本地结构特征，不调用外部模型，不输出百分比。</b>
+        <b>{{ aiCompleted ? "本地结构特征 + AI 结构复核，不输出百分比。" : aiAnalysis ? "本地结构特征（本次未取得 AI 结构复核），不输出百分比。" : "本地结构特征，不调用外部模型，不输出百分比。" }}</b>
         <p v-if="report"><span class="sub">方法：</span>{{ report.method }}</p>
         <p v-if="report"><span class="sub">局限：</span>{{ report.limitations }}</p>
         <p v-if="report" class="sub">以下是四维结构命中等级与匹配片段，不是分数换算，也不称作重复率。</p>
+      </div>
+      <div v-if="aiAnalysis" class="compare-ai-summary" aria-label="AI 结构复核">
+        <b>{{ aiCompleted ? "AI 结构复核" : aiAnalysis.status === "unavailable" ? "AI 结构复核未运行" : "AI 结构复核未通过" }}</b>
+        <p v-if="aiCompleted">{{ aiAnalysis.summary }}</p>
+        <p v-else>{{ aiAnalysis.error || aiAnalysis.limitations }}</p>
+        <p v-if="aiCompleted" class="sub">模型：{{ aiAnalysis.model }} · {{ aiAnalysis.templateVersion }}。{{ aiAnalysis.limitations }}</p>
       </div>
 
       <div v-if="loading" class="state-inline" role="status">正在比较本地结构特征…</div>
@@ -123,6 +136,19 @@ onMounted(() => {
               </div>
             </div>
             <small v-if="candidate.note" class="compare-note">{{ candidate.note }}</small>
+            <div v-if="aiInsightFor(candidate)" class="compare-ai-insight">
+              <b>AI 结构复核 · 四维差异</b>
+              <p>{{ aiInsightFor(candidate)?.summary }}</p>
+              <div class="compare-dims">
+                <div v-for="dim in aiInsightFor(candidate)?.dimensions ?? []" :key="dim.key" class="compare-dim">
+                  <div class="between wrap"><b>{{ dim.label }}</b><span class="badge" :class="'level-' + dim.level">{{ levelLabel(dim.level) }}</span></div>
+                  <p class="compare-ai-reason">{{ dim.reason }}</p>
+                </div>
+              </div>
+              <ul v-if="aiInsightFor(candidate)?.suggestions?.length" class="compare-matches">
+                <li v-for="(suggestion, index) in aiInsightFor(candidate)?.suggestions ?? []" :key="index">{{ suggestion }}</li>
+              </ul>
+            </div>
           </article>
         </section>
       </template>

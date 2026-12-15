@@ -1,5 +1,5 @@
-dataDir=C:\temp\vm-wiki-smoke-bb530e35
+dataDir=C:\temp\vm-ai-compare-review-smoke-8c800b7a
 alive=True windowTitle=ViralMind AI
-{"time":"2026-12-16T01:49:28.7135417+08:00","level":"INFO","msg":"app.ready","version":"1.3.1","schemaVersion":12,"migrationsApplied":12}
+{"time":"2026-12-16T02:02:26.9087287+08:00","level":"INFO","msg":"app.ready","version":"1.3.1","schemaVersion":12,"migrationsApplied":12}
 exited=True
-{"time":"2026-12-16T01:49:34.5923199+08:00","level":"INFO","msg":"app.closed"}
+{"time":"2026-12-16T02:02:32.7962504+08:00","level":"INFO","msg":"app.closed"}

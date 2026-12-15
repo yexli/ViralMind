@@ -35,11 +35,13 @@ func validAnalysisJSON() string {
 }
 
 type analysisFake struct {
-	srv       *httptest.Server
-	mu        sync.Mutex
-	queue     []string
-	taskCalls int
-	hook      func()
+	srv          *httptest.Server
+	mu           sync.Mutex
+	queue        []string
+	synthReplies []string
+	taskCalls    int
+	synthCalls   int
+	hook         func()
 }
 
 func newAnalysisFake(t *testing.T) *analysisFake {
@@ -61,6 +63,12 @@ func newAnalysisFake(t *testing.T) *analysisFake {
 		f.mu.Lock()
 		var reply string
 		var hook func()
+		synthReply := ""
+		if strings.Contains(body, "复盘综合员") && len(f.synthReplies) > 0 {
+			synthReply = f.synthReplies[0]
+			f.synthReplies = f.synthReplies[1:]
+			f.synthCalls++
+		}
 		if isTask {
 			f.taskCalls++
 			if len(f.queue) > 0 {
@@ -72,6 +80,11 @@ func newAnalysisFake(t *testing.T) *analysisFake {
 			hook = f.hook
 		}
 		f.mu.Unlock()
+		if synthReply != "" {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"role": "assistant", "content": synthReply}, "finish_reason": "stop"}}})
+			return
+		}
 		if hook != nil {
 			hook()
 		}
@@ -107,6 +120,12 @@ func (f *analysisFake) setQueue(items ...string) {
 	f.taskCalls = 0
 }
 func (f *analysisFake) setHook(h func()) { f.mu.Lock(); defer f.mu.Unlock(); f.hook = h }
+
+func (f *analysisFake) setSynthReplies(items ...string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.synthReplies = append(f.synthReplies[:0], items...)
+}
 
 type analysisEnv struct {
 	ctx        context.Context

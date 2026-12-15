@@ -360,7 +360,11 @@ func (s *ReviewService) buildReviewReport(ctx context.Context, id string, total,
 		completeWord = "完整"
 	}
 	rep.Summary = fmt.Sprintf("冻结快照共 %d 条有效案例；已处理 %d 条（覆盖率 %.1f%%），失败 %d 条，陈旧 %d 条，本次覆盖%s。", total, processed, rep.CoveragePercent, failed, stale, completeWord)
-	rep.Notes = append(rep.Notes, "频次为多选：同一有效分析在每个类别只计一次，类别频次合计可超过已处理案例数。", "零观测类别仅表示当前快照缺口，不代表该方向无价值。", "失败或陈旧项目未计入频次；报告是当前快照的聚合，不是 Top-K 假称全库。", "活跃画像由实际当前案例分析计算；本报告不调用外部模型，不回写 Wiki。")
+	rep.Notes = append(rep.Notes, "频次为多选：同一有效分析在每个类别只计一次，类别频次合计可超过已处理案例数。", "零观测类别仅表示当前快照缺口，不代表该方向无价值。", "失败或陈旧项目未计入频次；报告是当前快照的聚合，不是 Top-K 假称全库。", "活跃画像由实际当前案例分析计算；模型综合（若 completed）仅基于该冻结聚合且不回写 Wiki。")
+	rep.ModelSynthesis = s.reviewModelSynthesis(ctx, rep)
+	if ctx.Err() != nil {
+		return rep, ctx.Err()
+	}
 	return rep, nil
 }
 

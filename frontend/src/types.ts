@@ -764,6 +764,33 @@ export interface CompareCandidate {
   note: string
 }
 
+export interface CompareAIDimension {
+  key: string
+  label: string
+  level: string
+  reason: string
+}
+
+export interface CompareAIInsight {
+  candidateId: string
+  candidateKind: string
+  candidateTitle: string
+  dimensions: CompareAIDimension[]
+  summary: string
+  suggestions: string[]
+}
+
+export interface CompareAIAnalysis {
+  status: "completed" | "unavailable" | "failed" | string
+  summary?: string
+  insights?: CompareAIInsight[]
+  model?: string
+  templateVersion?: string
+  generatedAt?: string
+  limitations?: string
+  error?: string
+}
+
 export interface CompareReport {
   versionId: string
   candidates: CompareCandidate[]
@@ -771,6 +798,7 @@ export interface CompareReport {
   limitations: string
   generatedAt: string
   counts: Record<string, number>
+  aiAnalysis?: CompareAIAnalysis
 }
 
 export interface CreativeFeedbackInput {
@@ -832,6 +860,18 @@ export interface ReviewFailure {
   error: string
 }
 
+export interface ReviewModelSynthesis {
+  status: "completed" | "unavailable" | "failed" | string
+  summary?: string
+  keyFindings?: string[]
+  recommendations?: string[]
+  model?: string
+  templateVersion?: string
+  generatedAt?: string
+  limitations?: string
+  error?: string
+}
+
 export interface ReviewReport {
   generatedAt: string
   summary: string
@@ -848,6 +888,7 @@ export interface ReviewReport {
   gaps: ReviewCountItem[]
   failures: ReviewFailure[]
   notes: string[]
+  modelSynthesis?: ReviewModelSynthesis
 }
 
 export interface ReviewItemView {

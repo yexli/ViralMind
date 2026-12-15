@@ -31,6 +31,7 @@ type chatFake struct {
 	mu           sync.Mutex
 	queue        []string
 	agentReplies []string
+	aiReplies    []string
 	calls        int
 	taskCalls    int
 	agentCalls   int
@@ -72,7 +73,17 @@ func newChatFake(t *testing.T) *chatFake {
 			f.agentReplies = f.agentReplies[1:]
 			f.agentCalls++
 		}
+		aiReply := ""
+		if !isTask && strings.Contains(body, "短视频创意结构复核员") && len(f.aiReplies) > 0 {
+			aiReply = f.aiReplies[0]
+			f.aiReplies = f.aiReplies[1:]
+		}
 		f.mu.Unlock()
+		if aiReply != "" {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"role": "assistant", "content": aiReply}, "finish_reason": "stop"}}})
+			return
+		}
 		if agentReply != "" {
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = io.WriteString(w, agentReply)
@@ -142,6 +153,12 @@ func (f *chatFake) setAgentReplies(items ...string) {
 	defer f.mu.Unlock()
 	f.agentReplies = append(f.agentReplies[:0], items...)
 	f.agentCalls = 0
+}
+
+func (f *chatFake) setAICompareReplies(items ...string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.aiReplies = append(f.aiReplies[:0], items...)
 }
 
 func (f *chatFake) agentCallCount() int {

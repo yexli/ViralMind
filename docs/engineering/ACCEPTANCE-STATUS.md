@@ -22,8 +22,8 @@
 | A16 | PARTIAL | schema/证据/claimRefs/禁用词/时长单测；DeepSeek Flash 真实 v1/v2 大纲通过校验、6 条真实证据、手动 pin 被采用、1 条未采用；无统计性质量结论，原生 UI 点击未做。 |
 | A17 / A17a | PARTIAL | 三栏常驻右栏无关闭按钮 UI 测试；真实产品、画像、指定参考和本轮引用显示；原生点击 E2E 未验。 |
 | A18 | PARTIAL | 强度策略文案、智能判断、自主构想标记单测；真实 DeepSeek 生成/迭代验证了 smart→recombine 与强化钩子策略；未做三组盲评。 |
-| A19 | PARTIAL / 未完成 | 本地四维候选：同批/历史/案例、等级与匹配片段，无假百分比；**不是 AI 结构判断**。 |
-| A20 | PARTIAL | 冻结快照、覆盖、失败/陈旧、断点、暂停恢复取消、报告不改写测试与 UI；不按上下文长度分批，报告为确定性聚合而非模型综合。 |
+| A19 | PASS（本地候选 + 真实AI复核） | 本地四维候选：同批/历史/案例匹配片段、无百分比；DeepSeek Flash 对前4候选逐维给 level/reason + 差异建议（compare-ai-v1，schema 校验，非法退避），真实状态 completed、insights=4；模型/限制显示于查重弹窗；AI 失败保留本地。 |
+| A20 | PASS（冻结聚合 + 真实模型综合） | 冻结快照、完整覆盖、失败清单、断点、暂停恢复取消、报告不改写测试与 UI；真实 DeepSeek 仅基于冻结聚合生成综合 summary/5 findings/4 recommendations（review-synthesis-v1，schema校验，不可用/失败降级），原确定性数字/notes未改。 |
 | A21 | PARTIAL | 迭代父版/版本号/独立证据/六方向+自定义/产品修订提示单测与 UI；真实 sharpen_hook 迭代 v2 通过；收藏可查询测试通过；其余方向模型实测未做。 |
 | A22 | PASS（单测 + UI 测试） | feedback 版本外键、NULL vs 0、多次观察、查看/删除；不参与 Wiki/检索。 |
 | A23 | PARTIAL | 29 PNG：22 原静态桥 + 6 张 1366/1440/1920 × DPR1/1.25 Chromium模拟静态桥（6/6无溢出）+ 1 张真实后端浏览器截图；wails dev HTTP DevServer 无mock烟测8步通过（GetHealth/UI新建产品/ProductList）；**不是 native窗口点击E2E**，DPR1.25不是Windows原生缩放，仍缺 native 全流程与真实125%实机对照；dev有1次ipc.js噪声。 |
@@ -34,8 +34,8 @@
 
 ## 不可在最终报告中淡化的缺口
 
-1. A27 正式盲评/基线仍未执行（真实 DeepSeek Flash 连接与全链路已通过，见 AI-EVALUATION.md）。
+1. A27 正式人工盲评尚未执行；机器标注 v2 基线已跑（真实连接与全链路已通过，见 AI-EVALUATION.md）。
 2. A14 已实现并真实验证白名单 tool-call 循环；但其“可调预算/更多工具”未做 UI 配置，且不能称为通用 Agent。
-3. A19 查重为本地结构特征比较，不是模型结构判断；A20 复盘是确定性聚合，不是模型综合。
+3. A19/A20 已补模型 AI 复核/综合并通过真实测试；正式盲评和更大样本质量统计仍未做，不能把一次成功当统计结论。
 4. 未做原生 Wails 窗口的完整点击 E2E、完整 DPI 截图对照。
 5. 未签名安装包；未做真实升级路径与完整 A01–A27 回归。

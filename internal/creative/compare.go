@@ -249,6 +249,20 @@ func (s *Service) CompareCreative(ctx context.Context, versionID string) (domain
 	if rep.Counts == nil {
 		rep.Counts = map[string]int{}
 	}
+	// Optional AI structural review of the top local candidates (max 4). The
+	// candidate recall above stays local and deterministic; AI failure is shown
+	// as a label and never turns the report into a false duplicate verdict.
+	aiN := len(rep.Candidates)
+	if aiN > 4 {
+		aiN = 4
+	}
+	if aiN > 0 {
+		inputs := make([]aiCompareCandidate, 0, aiN)
+		for i := 0; i < aiN; i++ {
+			inputs = append(inputs, aiCompareCandidate{ID: raw[i].cand.ID, Kind: raw[i].cand.Kind, Title: raw[i].cand.Title, BaseDims: bd, CandidateDims: raw[i].dims})
+		}
+		rep.AIAnalysis = s.compareWithModel(ctx, base, inputs)
+	}
 	return rep, nil
 }
 

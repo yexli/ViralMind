@@ -56,6 +56,10 @@ fieldset.iterate-directions { border: 0; padding: 0; margin: 0; display: grid; g
 .compare-dim b { font-size: 11.5px; }
 .compare-matches { margin: 0; padding-left: 16px; display: grid; gap: 2px; font-size: 11.5px; line-height: 1.55; color: #42536d; }
 .compare-note { font-size: 11px; color: var(--sub); }
+.compare-ai-summary, .compare-ai-insight { border: 1px solid #d7e2f5; background: #f8fbff; border-radius: 9px; padding: 8px 10px; display: grid; gap: 4px; }
+.compare-ai-summary b, .compare-ai-insight > b { font-size: 12px; color: #2d4978; }
+.compare-ai-summary p, .compare-ai-insight p { margin: 0; font-size: 12px; line-height: 1.65; color: #3d5272; white-space: pre-wrap; }
+.compare-ai-reason { font-size: 11.5px !important; line-height: 1.55 !important; color: #42536d !important; }
 .level-high { background: #fff0f3 !important; color: #b23e57 !important; }
 .level-medium { background: #fff4df !important; color: #a36712 !important; }
 .level-low { background: #eaf8f2 !important; color: #167658 !important; }
@@ -104,6 +108,9 @@ fieldset.iterate-directions { border: 0; padding: 0; margin: 0; display: grid; g
 .review-report h3 { font-size: 16px; margin: 0; }
 .review-report h4 { margin: 5px 0 0; font-size: 12.5px; color: #2d4568; }
 .review-report p { margin: 0; font-size: 12.5px; line-height: 1.7; }
+.review-ai-synthesis { border: 1px solid #d7e2f5; background: #f8fbff; border-radius: 9px; padding: 9px 11px; display: grid; gap: 5px; }
+.review-ai-synthesis > .between b { font-size: 12.5px; color: #2d4978; }
+.review-ai-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 12px; line-height: 1.65; color: #3d5272; }
 .review-freq-list { display: grid; gap: 6px; }
 .review-freq-row { display: grid; gap: 3px; font-size: 12px; }
 .review-freq-bar { height: 6px; border-radius: 99px; background: #e9eff8; overflow: hidden; }

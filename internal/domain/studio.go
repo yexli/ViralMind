@@ -218,6 +218,39 @@ type CompareReport struct {
 	Limitations string             `json:"limitations"`
 	GeneratedAt string             `json:"generatedAt"`
 	Counts      map[string]int     `json:"counts"`
+	AIAnalysis  *CompareAIAnalysis `json:"aiAnalysis,omitempty"`
+}
+
+// CompareAIDimension is a model-assessed structural similarity verdict for one
+// of the four dimensions. It is qualitative and never a duplicate percentage.
+type CompareAIDimension struct {
+	Key    string `json:"key"`
+	Label  string `json:"label"`
+	Level  string `json:"level"` // high | medium | low | none
+	Reason string `json:"reason"`
+}
+
+type CompareAIInsight struct {
+	CandidateID    string               `json:"candidateId"`
+	CandidateKind  string               `json:"candidateKind"`
+	CandidateTitle string               `json:"candidateTitle"`
+	Dimensions     []CompareAIDimension `json:"dimensions"`
+	Summary        string               `json:"summary"`
+	Suggestions    []string             `json:"suggestions"`
+}
+
+// CompareAIAnalysis is optional, explicitly model-generated structural advice.
+// Status is completed | unavailable | failed. Local candidates remain valid even
+// when this is absent or failed.
+type CompareAIAnalysis struct {
+	Status          string             `json:"status"`
+	Summary         string             `json:"summary,omitempty"`
+	Insights        []CompareAIInsight `json:"insights,omitempty"`
+	Model           string             `json:"model,omitempty"`
+	TemplateVersion string             `json:"templateVersion,omitempty"`
+	GeneratedAt     string             `json:"generatedAt,omitempty"`
+	Limitations     string             `json:"limitations,omitempty"`
+	Error           string             `json:"error,omitempty"`
 }
 
 type CreativeFeedbackInput struct {

@@ -373,6 +373,46 @@ describe("P4.3 创意版本：继续优化 / 查重 / 效果反馈", () => {
     await vi.waitFor(() => expect(bodyText()).not.toContain("旧观察"))
     expect(document.querySelectorAll(".feedback-item").length).toBe(2)
   })
+
+  it("查重：展示 AI 结构复核四维理由/建议/模型限制，不再显示不调用模型声明", async () => {
+    const report: CompareReport = {
+      versionId: "creative-1",
+      candidates: [{
+        kind: "creative", id: "creative-2", title: "同批候选创意", group: "same_batch", excerpt: "同批候选摘要",
+        dimensions: [
+          { key: "hook", label: "开场", level: "high", matches: ["本地匹配片段"] },
+          { key: "structure", label: "结构", level: "medium", matches: [] },
+          { key: "visual", label: "画面", level: "low", matches: [] },
+          { key: "marketing", label: "营销", level: "none", matches: [] },
+        ],
+        overall: "high", note: "本地比较注释",
+      }],
+      method: "本地结构特征与证据候选。", limitations: "本地词形局限说明。", generatedAt: "2026-05-06T08:00:00Z", counts: { same_batch: 1 },
+      aiAnalysis: {
+        status: "completed", summary: "AI 总述：开场相近，结构可拉开差异。", model: "fake · chat-test", templateVersion: "compare-ai-v1", generatedAt: "2026-05-06T08:00:00Z", limitations: "AI 限制：不是重复率结论。",
+        insights: [{
+          candidateId: "creative-2", candidateKind: "creative", candidateTitle: "同批候选创意", summary: "AI 候选总结：结构可更大胆。", suggestions: ["AI 差异建议：把折叠动作放到结尾。"],
+          dimensions: [
+            { key: "hook", label: "开场", level: "high", reason: "AI 理由：两者都让纸带先动。" },
+            { key: "structure", label: "结构", level: "medium", reason: "AI 理由：基准先演示折叠。" },
+            { key: "visual", label: "画面", level: "low", reason: "AI 理由：候选缺少镜头细节。" },
+            { key: "marketing", label: "营销", level: "low", reason: "AI 理由：候选未展开桌面放置。" },
+          ],
+        }],
+      },
+    }
+    const compare = vi.fn().mockReturnValue(ok(report))
+    await openSession(detailWithCreative(), { StudioCreativeCompare: compare })
+    await clickAria("查重：先让结果出现")
+    await vi.waitFor(() => expect(bodyText()).toContain("AI 结构复核"))
+    expect(bodyText()).toContain("AI 总述：开场相近，结构可拉开差异。")
+    expect(bodyText()).toContain("AI 理由：两者都让纸带先动。")
+    expect(bodyText()).toContain("AI 差异建议：把折叠动作放到结尾。")
+    expect(bodyText()).toContain("fake · chat-test")
+    expect(bodyText()).toContain("AI 限制：不是重复率结论。")
+    expect(bodyText()).not.toContain("本地结构特征，不调用外部模型，不输出百分比。")
+    expect(bodyText()).not.toMatch(/\d+\s*%/)
+  })
 })
 
 function makeCaseListItemForPin() {

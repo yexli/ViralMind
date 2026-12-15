@@ -499,6 +499,28 @@ onBeforeUnmount(() => {
               <small class="sub">生成于 {{ formatDateTime(report.generatedAt) }}</small>
             </div>
 
+            <div v-if="report.modelSynthesis" class="review-ai-synthesis" aria-label="模型综合复盘">
+              <div class="between wrap">
+                <b>模型综合复盘</b>
+                <span class="badge" :class="report.modelSynthesis.status === 'completed' ? 'green' : report.modelSynthesis.status === 'failed' ? 'rose' : 'neutral'">
+                  {{ report.modelSynthesis.status === "completed" ? "已完成" : report.modelSynthesis.status === "unavailable" ? "未运行" : "未通过" }}
+                </span>
+              </div>
+              <template v-if="report.modelSynthesis.status === 'completed'">
+                <p>{{ report.modelSynthesis.summary }}</p>
+                <h4>关键发现</h4>
+                <ul v-if="report.modelSynthesis.keyFindings?.length" class="review-ai-list">
+                  <li v-for="(item, index) in report.modelSynthesis.keyFindings" :key="index">{{ item }}</li>
+                </ul>
+                <h4>建议</h4>
+                <ul v-if="report.modelSynthesis.recommendations?.length" class="review-ai-list">
+                  <li v-for="(item, index) in report.modelSynthesis.recommendations" :key="index">{{ item }}</li>
+                </ul>
+                <p class="sub">模型：{{ report.modelSynthesis.model }} · {{ report.modelSynthesis.templateVersion }}。{{ report.modelSynthesis.limitations }}</p>
+              </template>
+              <p v-else class="sub">{{ report.modelSynthesis.error || report.modelSynthesis.limitations }}</p>
+            </div>
+
             <div class="row wrap review-counts">
               <span class="chip">总数 {{ report.total }}</span>
               <span class="chip">已处理 {{ report.processed }}</span>

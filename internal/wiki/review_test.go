@@ -60,6 +60,7 @@ func TestReviewFrozenSnapshotCoverageReportStaleAndControls(t *testing.T) {
 	}
 	unclass := strings.Replace(validAnalysisJSON(), `"categories":["real_life","story_twist"]`, `"categories":[]`, 1)
 	e.fake.setQueue(validAnalysisJSON(), unclass)
+	e.fake.setSynthReplies(validReviewSynthJSON())
 	payload, _ := json.Marshal(map[string]string{"reviewId": detail.Summary.ID})
 	if err := rs.HandleReviewJob(ctx, tasks.Job{PayloadJSON: string(payload)}); err != nil {
 		t.Fatalf("review job: %v", err)
@@ -95,6 +96,15 @@ func TestReviewFrozenSnapshotCoverageReportStaleAndControls(t *testing.T) {
 	}
 	if len(r.TopHooks) == 0 || len(r.TopStructures) == 0 || len(r.CreativeTags) == 0 || len(r.Notes) == 0 {
 		t.Fatalf("aggregate sections missing: %+v", r)
+	}
+	if r.ModelSynthesis == nil || r.ModelSynthesis.Status != "completed" {
+		t.Fatalf("model synthesis missing: %+v", r.ModelSynthesis)
+	}
+	if r.ModelSynthesis.Summary == "" || len(r.ModelSynthesis.KeyFindings) == 0 || len(r.ModelSynthesis.Recommendations) == 0 || r.ModelSynthesis.TemplateVersion != "review-synthesis-v1" {
+		t.Fatalf("model synthesis fields: %+v", r.ModelSynthesis)
+	}
+	if e.fake.synthCalls < 1 {
+		t.Fatal("review synthesis was not actually called")
 	}
 	var reportBefore string
 	_ = e.db.QueryRowContext(ctx, `SELECT report_json FROM review_runs WHERE id=?`, detail.Summary.ID).Scan(&reportBefore)
@@ -145,4 +155,8 @@ func TestReviewFrozenSnapshotCoverageReportStaleAndControls(t *testing.T) {
 	if err != nil || len(list) != 2 {
 		t.Fatalf("review list=%d err=%v", len(list), err)
 	}
+}
+
+func validReviewSynthJSON() string {
+	return `{"summary":"冻结快照共3条案例，已处理3条，覆盖率100%。生活场景与故事反转各出现2次，未分类1条仍需补充分类依据。","keyFindings":["生活场景类出现2次，故事反转出现2次，是最常见的两类结构。","未分类1条，说明部分案例目前缺少足够分类依据。"],"recommendations":["复核未分类案例并补充可验证的分类依据。","针对零观测方向补充真实案例，避免把当前快照缺口当作无价值。"]}`
 }

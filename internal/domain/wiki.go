@@ -174,22 +174,37 @@ type ReviewFailure struct {
 	Error  string `json:"error"`
 }
 
+// ReviewModelSynthesis is an optional, labelled model narrative built only from
+// the deterministic frozen report aggregate. Status: completed | unavailable | failed.
+type ReviewModelSynthesis struct {
+	Status          string   `json:"status"`
+	Summary         string   `json:"summary,omitempty"`
+	KeyFindings     []string `json:"keyFindings,omitempty"`
+	Recommendations []string `json:"recommendations,omitempty"`
+	Model           string   `json:"model,omitempty"`
+	TemplateVersion string   `json:"templateVersion,omitempty"`
+	GeneratedAt     string   `json:"generatedAt,omitempty"`
+	Limitations     string   `json:"limitations,omitempty"`
+	Error           string   `json:"error,omitempty"`
+}
+
 type ReviewReport struct {
-	GeneratedAt       string            `json:"generatedAt"`
-	Summary           string            `json:"summary"`
-	Total             int               `json:"total"`
-	Processed         int               `json:"processed"`
-	Failed            int               `json:"failed"`
-	Stale             int               `json:"stale"`
-	CoveragePercent   float64           `json:"coveragePercent"`
-	CategoryFrequency []ReviewCountItem `json:"categoryFrequency"`
-	UnclassifiedCount int               `json:"unclassifiedCount"`
-	CreativeTags      []ReviewCountItem `json:"creativeTags"`
-	TopHooks          []ReviewFinding   `json:"topHooks"`
-	TopStructures     []ReviewFinding   `json:"topStructures"`
-	Gaps              []ReviewCountItem `json:"gaps"`
-	Failures          []ReviewFailure   `json:"failures"`
-	Notes             []string          `json:"notes"`
+	GeneratedAt       string                `json:"generatedAt"`
+	Summary           string                `json:"summary"`
+	Total             int                   `json:"total"`
+	Processed         int                   `json:"processed"`
+	Failed            int                   `json:"failed"`
+	Stale             int                   `json:"stale"`
+	CoveragePercent   float64               `json:"coveragePercent"`
+	CategoryFrequency []ReviewCountItem     `json:"categoryFrequency"`
+	UnclassifiedCount int                   `json:"unclassifiedCount"`
+	CreativeTags      []ReviewCountItem     `json:"creativeTags"`
+	TopHooks          []ReviewFinding       `json:"topHooks"`
+	TopStructures     []ReviewFinding       `json:"topStructures"`
+	Gaps              []ReviewCountItem     `json:"gaps"`
+	Failures          []ReviewFailure       `json:"failures"`
+	Notes             []string              `json:"notes"`
+	ModelSynthesis    *ReviewModelSynthesis `json:"modelSynthesis,omitempty"`
 }
 
 type ReviewItemView struct {

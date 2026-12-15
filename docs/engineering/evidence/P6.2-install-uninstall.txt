@@ -3,7 +3,7 @@ installed=True
 desktopShortcut=True
 startMenuShortcut=True
 installed_alive=True windowTitle=ViralMind AI
-{"time":"2026-12-16T01:49:40.4706726+08:00","level":"INFO","msg":"app.ready","version":"1.3.1","schemaVersion":12,"migrationsApplied":12}
+{"time":"2026-12-16T02:02:42.8467039+08:00","level":"INFO","msg":"app.ready","version":"1.3.1","schemaVersion":12,"migrationsApplied":12}
 installed_closed=True
 uninstaller_exit=0
 installDirAfter=False
