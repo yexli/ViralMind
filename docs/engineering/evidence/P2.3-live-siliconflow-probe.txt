@@ -1,0 +1,8 @@
+=== RUN   TestLiveSiliconFlowBGEM3Probe
+    live_siliconflow_test.go:34: CHECK chat status=skipped latencyMs=234 detail=服务未提供该能力（HTTP 400）
+    live_siliconflow_test.go:34: CHECK embedding status=passed latencyMs=140 detail=可用，维度 1024
+    live_siliconflow_test.go:35: EMBED_REPORT ok=true errorCode= errorMessage= capabilities={Chat:false Streaming:false Tools:false Vision:false Embedding:true Rerank:false} dimension=1024
+    live_siliconflow_test.go:40: EMBED_PROFILE dimension=1024 capabilities={Chat:false Streaming:false Tools:false Vision:false Embedding:true Rerank:false} verifiedAt=2026-12-15T17:24:01.4752902Z credentialMask=••••••••••••
+--- PASS: TestLiveSiliconFlowBGEM3Probe (0.43s)
+PASS
+ok  	viralmind/internal/model	1.296s

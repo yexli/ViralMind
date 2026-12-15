@@ -10,7 +10,7 @@
 | A04 | PARTIAL | 案例修订/保真/恢复/标签来源单测 + 案例 UI 测试；原生 E2E 未做。 |
 | A05 | PARTIAL | 批量预览/提交/重试/本地文件文本 UI + 后端单测；原生 E2E 未做。 |
 | A06 | PASS（单测） | FTS 中英/短词/instr 回退/注入/范围/标签单测全部通过；知识库 UI 测试。 |
-| A07 | PARTIAL | 向量代际/RRF/rerank 假 provider 单测通过；无真实外部 embedding 调用，Wiki 未入向量。 |
+| A07 | PARTIAL（真实 case 向量通过，Wiki 向量未做） | SiliconFlow BAAI/bge-m3 真实 1024 维 embedding、4/4 case chunks 建代际→active、hybrid-rrf 3 语义命中；真实 BAAI/bge-reranker-v2-m3 → hybrid-rrf+rerank 重排通过；解绑降级/关键词回退通过；Wiki chunks 仍未入向量。 |
 | A08 | PARTIAL | 编辑/删除失效、旧 analyze supersede、wiki stale、review stale 测试；统一 UI/实机回归未完成。 |
 | A09 / A09a / A09b / A09c | PARTIAL | P0.2 任务租约测试；模型 401/429/超时/取消假服务；真实 401→UNAUTHORIZED 与真实取消→creatives=0 通过；分析任务重试/supersede 测试；A09 完整端到端回归未做。 |
 | A10 | PASS（契约 + 真实实测） | schema/enum/证据逐字匹配/模板/单当前指针/一次修复单测；DeepSeek Flash 真实 3 条分析通过（evidence/P2-P5-live-deepseek-workflow.txt）；未做质量统计。 |
@@ -30,7 +30,7 @@
 | A24 / A24a | PARTIAL | 备份创建/哈希/恶意归档拒绝/恢复清单/启动交换与旧数据保留单测 + UI；未做真实 Wails 备份按钮点击；升级回滚只到迁移备份逻辑。 |
 | A25 | PARTIAL | NSIS 安装→启动→卸载→快捷方式消失→用户数据保留实测；单实例有单测；未单独验证无 WebView2 机器的系统依赖（当前随包嵌入）。安装包未签名。 |
 | A26 / A26a / A26b | PARTIAL | DPAPI、日志脱敏、密钥不回传/地址变化不复用/失败不覆盖测试；依赖许可证在 DEPENDENCIES；未做真实第三方渗透/全量依赖审计。 |
-| A27 / A27a | PARTIAL / NOT_RUN | 用户已授权并完成 DeepSeek Flash 真实连接/全链路实测（AI-EVALUATION.md），但**未执行**正式 ≥30 案例/20 任务的三组盲评、人工 4/5 评分、Recall@10、波动重复与性能基准；未下调阈值。 |
+| A27 / A27a | PARTIAL | 已有 LLM 生成 v2：30 案例/3 产品/20 查询/3 直接生成；真实 FTS Recall@10 61.84% vs BGE-M3 hybrid 96.93%（机器标注非人工金标准；全局同值；零相关 1 条 hybrid 误引 1/1、FTS 0/1）；直接生成 3/3 已保存。仍缺人工盲评、Wiki 组、第二次重复、性能基准；未下调阈值。 |
 
 ## 不可在最终报告中淡化的缺口
 
