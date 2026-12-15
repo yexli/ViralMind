@@ -22,6 +22,9 @@ const emit = defineEmits<{
   (e: "open-outline", creative: CreativeVersionView): void
   (e: "open-evidence", creative: CreativeVersionView): void
   (e: "toggle-saved", creative: CreativeVersionView): void
+  (e: "open-iterate", creative: CreativeVersionView): void
+  (e: "open-compare", creative: CreativeVersionView): void
+  (e: "open-feedback", creative: CreativeVersionView): void
   (e: "cancel", turnId: string): void
   (e: "retry", turnId: string): void
   (e: "go-settings"): void
@@ -103,9 +106,13 @@ const problemMessage = computed(() => {
           :creative="creative"
           :index="creativeIndex + 1"
           :saved-busy="savingIds.includes(creative.id)"
+          :actions-disabled="actionsDisabled"
           @open-outline="emit('open-outline', creative)"
           @open-evidence="emit('open-evidence', creative)"
           @toggle-saved="emit('toggle-saved', creative)"
+          @open-iterate="emit('open-iterate', creative)"
+          @open-compare="emit('open-compare', creative)"
+          @open-feedback="emit('open-feedback', creative)"
         />
       </div>
       <div v-else class="notice">本轮没有生成可展示的创意版本。</div>

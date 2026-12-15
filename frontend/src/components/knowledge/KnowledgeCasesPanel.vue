@@ -13,7 +13,8 @@ import type { AnalysisCategory, CaseDetail, CaseListItem } from "../../types"
 import { caseStatusLabel, caseStatusTone, emptyCaseFilter } from "../../utils/knowledge"
 import { formatDateTime } from "../../utils/format"
 
-const props = defineProps<{ query: string; analysisCategories: AnalysisCategory[] }>()
+const props = defineProps<{ query: string; analysisCategories: AnalysisCategory[]; initialCaseId?: string }>()
+const emit = defineEmits<{ (e: "consume-initial"): void }>()
 
 const products = useProductsStore()
 const ui = useUiStore()
@@ -23,7 +24,7 @@ const loaded = ref(false)
 const error = ref("")
 const knownCaseTags = ref<string[]>([])
 const filters = reactive({ productId: "", productTag: "", caseTag: "", status: "" })
-const selectedCaseId = ref<string | null>(null)
+const selectedCaseId = ref<string | null>(props.initialCaseId || null)
 const formOpen = ref(false)
 const editingDetail = ref<CaseDetail | null>(null)
 const batchOpen = ref(false)
@@ -79,6 +80,7 @@ watch(
 
 onMounted(() => {
   if (!products.loaded && !products.loading) void products.load()
+  if (props.initialCaseId) emit("consume-initial")
 })
 
 function clearFilters(): void {

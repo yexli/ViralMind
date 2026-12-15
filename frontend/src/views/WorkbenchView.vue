@@ -13,6 +13,9 @@ import BriefModal from "../components/BriefModal.vue"
 import CreativeOutlineModal from "../components/CreativeOutlineModal.vue"
 import EvidenceModal from "../components/EvidenceModal.vue"
 import ReferenceQuoteModal from "../components/ReferenceQuoteModal.vue"
+import CreativeIterateModal from "../components/CreativeIterateModal.vue"
+import CreativeCompareModal from "../components/CreativeCompareModal.vue"
+import CreativeFeedbackModal from "../components/CreativeFeedbackModal.vue"
 import EmptyState from "../components/EmptyState.vue"
 import { ApiError, errorMessage } from "../services/api"
 import { useProductsStore } from "../stores/products"
@@ -89,6 +92,9 @@ const sendError = ref<ComposerError | null>(null)
 const outlineTarget = ref<{ creative: CreativeVersionView; facts: ProductFact[] } | null>(null)
 const evidenceTarget = ref<CreativeVersionView | null>(null)
 const referenceTarget = ref<TurnReferenceView | null>(null)
+const iterateTarget = ref<CreativeVersionView | null>(null)
+const compareTarget = ref<CreativeVersionView | null>(null)
+const feedbackTarget = ref<CreativeVersionView | null>(null)
 
 const hasProducts = computed(() => products.items.length > 0)
 const isChat = computed(() => Boolean(studio.currentSessionId))
@@ -140,6 +146,9 @@ watch(
   () => studio.currentSessionId,
   () => {
     sendError.value = null
+    iterateTarget.value = null
+    compareTarget.value = null
+    feedbackTarget.value = null
   },
 )
 
@@ -320,6 +329,21 @@ function openReferenceDetail(reference: TurnReferenceView): void {
   referenceTarget.value = reference
 }
 
+function openIterate(creative: CreativeVersionView): void {
+  if (busy.value) return
+  iterateTarget.value = creative
+}
+
+function openCompare(creative: CreativeVersionView): void {
+  if (busy.value) return
+  compareTarget.value = creative
+}
+
+function openFeedback(creative: CreativeVersionView): void {
+  if (busy.value) return
+  feedbackTarget.value = creative
+}
+
 function retryLoadSession(): void {
   if (studio.currentSessionId) void studio.openSession(studio.currentSessionId)
 }
@@ -392,6 +416,9 @@ function goSettings(): void {
               @open-outline="openOutline"
               @open-evidence="openEvidence"
               @toggle-saved="toggleSaved"
+              @open-iterate="openIterate"
+              @open-compare="openCompare"
+              @open-feedback="openFeedback"
               @cancel="cancelGeneration"
               @retry="retryGeneration"
               @go-settings="goSettings"
@@ -485,4 +512,12 @@ function goSettings(): void {
   />
   <EvidenceModal v-if="evidenceTarget" :creative="evidenceTarget" @close="evidenceTarget = null" />
   <ReferenceQuoteModal v-if="referenceTarget" :reference="referenceTarget" @close="referenceTarget = null" />
+  <CreativeIterateModal
+    v-if="iterateTarget"
+    :creative="iterateTarget"
+    :actions-disabled="busy"
+    @close="iterateTarget = null"
+  />
+  <CreativeCompareModal v-if="compareTarget" :creative="compareTarget" @close="compareTarget = null" />
+  <CreativeFeedbackModal v-if="feedbackTarget" :creative="feedbackTarget" @close="feedbackTarget = null" />
 </template>

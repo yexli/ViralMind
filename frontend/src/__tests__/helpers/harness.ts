@@ -14,6 +14,7 @@ import type {
   CaseListItem,
   CreativeBrief,
   CreativeOutline,
+  CreativeProfile,
   CreativeVersionView,
   EmbeddingGeneration,
   EvidenceRef,
@@ -43,6 +44,16 @@ export const TEST_ANALYSIS_CATEGORIES = [
   { code: "story_twist", label: "故事与反转" },
   { code: "challenge_experiment", label: "挑战与实验" },
   { code: "humor_persona", label: "幽默与拟人" },
+]
+
+export const TEST_ITERATION_DIRECTIONS = [
+  { code: "sharpen_hook", label: "强化开场钩子", instruction: "只强化开场钩子的停留力，保持其余结构、时长和事实引用不变。" },
+  { code: "tighten_pace", label: "加快节奏", instruction: "只精简铺垫、加快节奏，保留原有核心创意、时长上限和事实引用。" },
+  { code: "boost_product", label: "增强产品关联", instruction: "只增强产品与使用场景的关联，保持原有故事线与事实依据。" },
+  { code: "new_perspective", label: "换一个视角", instruction: "只改变叙事视角，保留原有目标、时长、产品事实和必要限制。" },
+  { code: "increase_difference", label: "提高差异化", instruction: "只替换最相似的结构或表现手法以拉开差异，保留其余要求与已确认事实。" },
+  { code: "tighten_ending", label: "精炼收尾", instruction: "只调整收尾的记忆点与产品落点，保留开场、中段、时长和事实依据。" },
+  { code: "custom", label: "自定义调整", instruction: "" },
 ]
 
 export const TEST_WIKI_CATEGORIES = [
@@ -109,7 +120,32 @@ export function installBridge(overrides: Bridge = {}): Bridge {
     WikiCategories: () => ok(TEST_WIKI_CATEGORIES),
     Search: () => ok({ query: "", terms: [], mode: "keyword", usedShortWords: false, vectorUsed: false, reranked: false, degraded: false, hits: [], total: 0 }),
     SearchRebuild: () => ok(0),
-    ProfileGet: () => fail("测试未提供 ProfileGet 响应。"),
+    ProfileGet: (productId: string) => ok(makeCreativeProfile({ productId, productName: "" })),
+    StudioSetPins: () => ok([]),
+    StudioIterationDirections: () => ok(TEST_ITERATION_DIRECTIONS),
+    StudioCreativeIterate: () => fail("测试未提供 StudioCreativeIterate 响应。"),
+    StudioCreativeCompare: () => fail("测试未提供 StudioCreativeCompare 响应。"),
+    StudioCreativeFeedbackAdd: () => fail("测试未提供 StudioCreativeFeedbackAdd 响应。"),
+    StudioCreativeFeedbackList: () => ok([]),
+    StudioCreativeFeedbackDelete: () => ok(null),
+    ReviewPreview: () => ok({ total: 0, samples: [], scope: {} }),
+    ReviewStart: () => fail("测试未提供 ReviewStart 响应。"),
+    ReviewList: () => ok([]),
+    ReviewGet: () => fail("复盘不存在。", "NOT_FOUND"),
+    ReviewPause: () => ok(null),
+    ReviewResume: () => ok(null),
+    ReviewCancel: () => ok(null),
+    ReviewRetryFailed: () => fail("测试未提供 ReviewRetryFailed 响应。"),
+    TaskList: () => ok([]),
+    TaskPause: () => ok(null),
+    TaskResume: () => ok(null),
+    TaskCancel: () => ok(null),
+    TaskRetry: () => ok(null),
+    BackupCreate: () => fail("测试未提供 BackupCreate 响应。"),
+    BackupList: () => ok([]),
+    BackupInspect: () => fail("测试未提供 BackupInspect 响应。"),
+    BackupPrepareRestore: () => fail("测试未提供 BackupPrepareRestore 响应。"),
+    BackupPending: () => ok({ pending: false }),
     ModelList: () => ok([]),
     ModelTest: () => fail("测试未提供 ModelTest 响应。"),
     ModelSave: () => fail("测试未提供 ModelSave 响应。"),
@@ -375,6 +411,7 @@ export function makeDetail(overrides: Partial<SessionDetail> = {}): SessionDetai
   return {
     session: makeSession(),
     turns: [makeTurn()],
+    pins: [],
     ...overrides,
   }
 }
@@ -503,6 +540,33 @@ export function makeWikiListItem(overrides: Partial<WikiListItem> = {}): WikiLis
     confidenceKind: detail.confidenceKind,
     createdAt: detail.createdAt,
     updatedAt: detail.updatedAt,
+    ...overrides,
+  }
+}
+
+export function makeCreativeProfile(overrides: Partial<CreativeProfile> = {}): CreativeProfile {
+  const axes = TEST_ANALYSIS_CATEGORIES.map((category) => ({
+    code: category.code,
+    label: category.label,
+    count: 0,
+    share: 0,
+    isGap: true,
+  }))
+  return {
+    productId: "product-1",
+    productName: "测试产品",
+    dictionaryVersion: "v1",
+    totalCases: 0,
+    analyzedCases: 0,
+    pendingCases: 0,
+    failedCases: 0,
+    unclassifiedCases: 0,
+    otherCases: 0,
+    coveragePercent: 0,
+    scaleMax: 0,
+    axes,
+    gaps: axes,
+    computedAt: "2026-05-05T08:00:00Z",
     ...overrides,
   }
 }

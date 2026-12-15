@@ -3,6 +3,10 @@ import type {
   APIResult,
   AppSettings,
   Asset,
+  BackupFile,
+  BackupManifest,
+  BackupPending,
+  BackupResult,
   BatchCommitRequest,
   BatchCommitResult,
   BatchPreview,
@@ -15,6 +19,9 @@ import type {
   CaseSaveInput,
   ChatRequest,
   ChatStartResult,
+  CompareReport,
+  CreativeFeedback,
+  CreativeFeedbackInput,
   CreativeListFilter,
   CreativeProfile,
   CreativeVersionView,
@@ -22,17 +29,25 @@ import type {
   EmbeddingSwitchResult,
   ExperienceCategory,
   HealthInfo,
+  IterationDirection,
   ModelAssignments,
   ModelProfile,
   ModelProfileInput,
   ModelTestReport,
   Product,
   ProductDeleteImpact,
+  PinInput,
   ProductInput,
+  ReviewPreview,
+  ReviewRunDetail,
+  ReviewRunSummary,
+  ReviewScopeRequest,
   SearchRequest,
   SearchResponse,
   SessionDetail,
+  SessionPinView,
   SessionSummary,
+  TaskView,
   TurnView,
   WikiDetail,
   WikiFilter,
@@ -51,6 +66,12 @@ export class ApiError extends Error {
     this.code = code
     this.retryable = retryable
   }
+}
+
+function asArray<T>(value: unknown, label: string): T[] {
+  if (value === null || value === undefined) return []
+  if (!Array.isArray(value)) throw new ApiError(label + "返回格式异常。", "INVALID_RESPONSE", true)
+  return value as T[]
 }
 
 /** Turns any thrown value into the message that should be shown to the user. */
@@ -358,7 +379,116 @@ export const api = {
 
   async embeddingGenerations(): Promise<EmbeddingGeneration[]> {
     const data = await callResult<unknown>("EmbeddingGenerations")
-    if (!Array.isArray(data)) throw new ApiError("向量索引代际返回格式异常。", "INVALID_RESPONSE", true)
-    return data as EmbeddingGeneration[]
+    return asArray<EmbeddingGeneration>(data, "向量索引代际")
+  },
+
+  // ---------- P4.3: pins, iteration, comparison, feedback ----------
+  async studioSetPins(sessionId: string, pins: PinInput[]): Promise<SessionPinView[]> {
+    const data = await callResult<unknown>("StudioSetPins", sessionId, pins)
+    return asArray<SessionPinView>(data, "指定参考")
+  },
+
+  async studioIterationDirections(): Promise<IterationDirection[]> {
+    const data = await callResult<unknown>("StudioIterationDirections")
+    return asArray<IterationDirection>(data, "迭代方向")
+  },
+
+  async studioCreativeIterate(versionId: string, direction: string, instruction: string): Promise<ChatStartResult> {
+    return callResult<ChatStartResult>("StudioCreativeIterate", versionId, direction, instruction)
+  },
+
+  async studioCreativeCompare(versionId: string): Promise<CompareReport> {
+    return callResult<CompareReport>("StudioCreativeCompare", versionId)
+  },
+
+  async studioCreativeFeedbackAdd(input: CreativeFeedbackInput): Promise<CreativeFeedback> {
+    return callResult<CreativeFeedback>("StudioCreativeFeedbackAdd", input)
+  },
+
+  async studioCreativeFeedbackList(versionId: string): Promise<CreativeFeedback[]> {
+    const data = await callResult<unknown>("StudioCreativeFeedbackList", versionId)
+    return asArray<CreativeFeedback>(data, "效果反馈")
+  },
+
+  async studioCreativeFeedbackDelete(id: string): Promise<void> {
+    await callResult<unknown>("StudioCreativeFeedbackDelete", id)
+  },
+
+  // ---------- P5: deep review ----------
+  async reviewPreview(scope: ReviewScopeRequest): Promise<ReviewPreview> {
+    return callResult<ReviewPreview>("ReviewPreview", scope)
+  },
+
+  async reviewStart(scope: ReviewScopeRequest): Promise<ReviewRunDetail> {
+    return callResult<ReviewRunDetail>("ReviewStart", scope)
+  },
+
+  async reviewList(limit = 50): Promise<ReviewRunSummary[]> {
+    const data = await callResult<unknown>("ReviewList", limit)
+    return asArray<ReviewRunSummary>(data, "复盘列表")
+  },
+
+  async reviewGet(id: string): Promise<ReviewRunDetail> {
+    return callResult<ReviewRunDetail>("ReviewGet", id)
+  },
+
+  async reviewPause(id: string): Promise<void> {
+    await callResult<unknown>("ReviewPause", id)
+  },
+
+  async reviewResume(id: string): Promise<void> {
+    await callResult<unknown>("ReviewResume", id)
+  },
+
+  async reviewCancel(id: string): Promise<void> {
+    await callResult<unknown>("ReviewCancel", id)
+  },
+
+  async reviewRetryFailed(id: string): Promise<ReviewRunDetail> {
+    return callResult<ReviewRunDetail>("ReviewRetryFailed", id)
+  },
+
+  // ---------- P6.2: knowledge tasks ----------
+  async taskList(limit = 100): Promise<TaskView[]> {
+    const data = await callResult<unknown>("TaskList", limit)
+    return asArray<TaskView>(data, "知识任务")
+  },
+
+  async taskPause(id: string): Promise<void> {
+    await callResult<unknown>("TaskPause", id)
+  },
+
+  async taskResume(id: string): Promise<void> {
+    await callResult<unknown>("TaskResume", id)
+  },
+
+  async taskCancel(id: string): Promise<void> {
+    await callResult<unknown>("TaskCancel", id)
+  },
+
+  async taskRetry(id: string): Promise<void> {
+    await callResult<unknown>("TaskRetry", id)
+  },
+
+  // ---------- P6.2: validated backups ----------
+  async backupCreate(destination = ""): Promise<BackupResult> {
+    return callResult<BackupResult>("BackupCreate", destination)
+  },
+
+  async backupList(): Promise<BackupFile[]> {
+    const data = await callResult<unknown>("BackupList")
+    return asArray<BackupFile>(data, "备份列表")
+  },
+
+  async backupInspect(path: string): Promise<BackupManifest> {
+    return callResult<BackupManifest>("BackupInspect", path)
+  },
+
+  async backupPrepareRestore(path: string): Promise<BackupManifest> {
+    return callResult<BackupManifest>("BackupPrepareRestore", path)
+  },
+
+  async backupPending(): Promise<BackupPending> {
+    return callResult<BackupPending>("BackupPending")
   },
 }

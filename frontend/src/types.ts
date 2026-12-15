@@ -215,9 +215,22 @@ export interface SessionSummary {
   updatedAt: string
 }
 
+export interface SessionPinView {
+  sourceKind: "case" | "wiki" | string
+  sourceId: string
+  revision: number
+  title: string
+}
+
+export interface PinInput {
+  sourceKind: "case" | "wiki" | string
+  sourceId: string
+}
+
 export interface SessionDetail {
   session: SessionSummary
   turns: TurnView[]
+  pins?: SessionPinView[]
 }
 
 export interface ChatRequest {
@@ -229,6 +242,8 @@ export interface ChatRequest {
   strength: StudioStrength | string
   count: number
   brief: CreativeBrief
+  parentVersionId?: string
+  direction?: string
 }
 
 export interface ChatStartResult {
@@ -722,3 +737,203 @@ declare global {
 }
 
 export {}
+
+// ---------- P4.3 / P5 / P6.2: iteration, comparison, feedback, review, tasks, backup ----------
+
+export interface IterationDirection {
+  code: string
+  label: string
+  instruction: string
+}
+
+export interface CompareDimension {
+  key: "hook" | "structure" | "visual" | "marketing" | string
+  label: string
+  level: "high" | "medium" | "low" | "none" | string
+  matches: string[]
+}
+
+export interface CompareCandidate {
+  kind: "case" | "creative" | string
+  id: string
+  title: string
+  group: "same_batch" | "same_lineage" | "history" | "case" | string
+  excerpt: string
+  dimensions: CompareDimension[]
+  overall: "high" | "medium" | "low" | "none" | string
+  note: string
+}
+
+export interface CompareReport {
+  versionId: string
+  candidates: CompareCandidate[]
+  method: string
+  limitations: string
+  generatedAt: string
+  counts: Record<string, number>
+}
+
+export interface CreativeFeedbackInput {
+  versionId: string
+  publishedAt?: string
+  views?: number
+  transactions?: number
+  note?: string
+}
+
+export interface CreativeFeedback {
+  id: string
+  versionId: string
+  publishedAt?: string
+  views?: number
+  transactions?: number
+  note: string
+  observedAt: string
+  createdAt: string
+}
+
+export interface ReviewScopeRequest {
+  productId?: string
+  productTags?: string[]
+  caseTags?: string[]
+  title?: string
+}
+
+export interface ReviewSample {
+  caseId: string
+  caseRevision: number
+  title: string
+  productName: string
+}
+
+export interface ReviewPreview {
+  total: number
+  samples: ReviewSample[]
+  scope: ReviewScopeRequest
+}
+
+export interface ReviewCountItem {
+  key: string
+  label: string
+  count: number
+  share: number
+}
+
+export interface ReviewFinding {
+  caseId: string
+  caseTitle: string
+  text: string
+}
+
+export interface ReviewFailure {
+  caseId: string
+  title: string
+  state: string
+  error: string
+}
+
+export interface ReviewReport {
+  generatedAt: string
+  summary: string
+  total: number
+  processed: number
+  failed: number
+  stale: number
+  coveragePercent: number
+  categoryFrequency: ReviewCountItem[]
+  unclassifiedCount: number
+  creativeTags: ReviewCountItem[]
+  topHooks: ReviewFinding[]
+  topStructures: ReviewFinding[]
+  gaps: ReviewCountItem[]
+  failures: ReviewFailure[]
+  notes: string[]
+}
+
+export interface ReviewItemView {
+  ordinal: number
+  caseId: string
+  caseRevision: number
+  title: string
+  state: string
+  error?: string
+  analysisId?: string
+  processedAt?: string
+}
+
+export type ReviewState = "running" | "paused" | "completed" | "partial" | "cancelled" | "failed"
+
+export interface ReviewRunSummary {
+  id: string
+  title: string
+  state: ReviewState | string
+  total: number
+  processed: number
+  failed: number
+  stale: number
+  pending: number
+  coveragePercent: number
+  complete: boolean
+  isStale: boolean
+  scope: ReviewScopeRequest
+  createdAt: string
+  updatedAt: string
+  completedAt?: string
+  staleAt?: string
+  error?: string
+}
+
+export interface ReviewRunDetail {
+  summary: ReviewRunSummary
+  report?: ReviewReport
+  items: ReviewItemView[]
+}
+
+export interface TaskView {
+  id: string
+  kind: string
+  state: string
+  attempts: number
+  maxAttempts: number
+  nextRun: string
+  lastError?: string
+  paused: boolean
+  pauseReason?: string
+  cancelRequested: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface BackupResult {
+  path: string
+  size: number
+  sha256: string
+  fileCount: number
+  schemaVersion: number
+  createdAt: string
+}
+
+export interface BackupFile {
+  path: string
+  size: number
+  modifiedAt: string
+}
+
+export interface BackupFileRecord {
+  path: string
+  size: number
+  sha256: string
+}
+
+export interface BackupManifest {
+  format: string
+  formatVersion: number
+  appVersion?: string
+  schemaVersion: number
+  createdAt: string
+  files: BackupFileRecord[]
+}
+
+export interface BackupPending {
+  pending: boolean
+}

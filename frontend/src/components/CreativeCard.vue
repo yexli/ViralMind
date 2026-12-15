@@ -3,11 +3,14 @@ import { computed } from "vue"
 import { Bookmark, ListVideo, Quote, RefreshCw, ScanSearch, ChartNoAxesColumn } from "@lucide/vue"
 import type { CreativeVersionView } from "../types"
 
-const props = defineProps<{ creative: CreativeVersionView; index: number; savedBusy?: boolean }>()
+const props = defineProps<{ creative: CreativeVersionView; index: number; savedBusy?: boolean; actionsDisabled?: boolean }>()
 const emit = defineEmits<{
   (e: "open-outline"): void
   (e: "open-evidence"): void
   (e: "toggle-saved"): void
+  (e: "open-iterate"): void
+  (e: "open-compare"): void
+  (e: "open-feedback"): void
 }>()
 
 const outline = computed(() => props.creative.outline)
@@ -50,10 +53,10 @@ const numberText = computed(() => String(props.index).padStart(2, "0"))
       </button>
       <button
         type="button"
-        class="link action-link is-disabled"
-        disabled
-        aria-label="继续优化（下一阶段接入）"
-        title="下一阶段接入"
+        class="link action-link"
+        :disabled="actionsDisabled"
+        :aria-label="'继续优化：' + title"
+        @click="emit('open-iterate')"
       >
         <RefreshCw :size="15" aria-hidden="true" />继续优化
       </button>
@@ -62,23 +65,22 @@ const numberText = computed(() => String(props.index).padStart(2, "0"))
       </button>
       <button
         type="button"
-        class="link action-link is-disabled"
-        disabled
-        aria-label="查重（下一阶段接入）"
-        title="下一阶段接入"
+        class="link action-link"
+        :disabled="actionsDisabled"
+        :aria-label="'查重：' + title"
+        @click="emit('open-compare')"
       >
         <ScanSearch :size="15" aria-hidden="true" />查重
       </button>
       <button
         type="button"
-        class="link action-link is-disabled"
-        disabled
-        aria-label="效果反馈（下一阶段接入）"
-        title="下一阶段接入"
+        class="link action-link"
+        :disabled="actionsDisabled"
+        :aria-label="'效果反馈：' + title"
+        @click="emit('open-feedback')"
       >
         <ChartNoAxesColumn :size="15" aria-hidden="true" />效果反馈
       </button>
     </div>
-    <small class="next-stage-note">继续优化、查重与效果反馈将在下一阶段接入。</small>
   </article>
 </template>

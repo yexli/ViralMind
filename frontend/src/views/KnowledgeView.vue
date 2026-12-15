@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { Search, X } from "@lucide/vue"
+import { ClipboardList, Search, X } from "@lucide/vue"
 import PageHead from "../components/PageHead.vue"
+import ReviewCenterModal from "../components/ReviewCenterModal.vue"
 import KnowledgeCasesPanel from "../components/knowledge/KnowledgeCasesPanel.vue"
 import KnowledgeWikiPanel from "../components/knowledge/KnowledgeWikiPanel.vue"
 import { api, errorMessage } from "../services/api"
@@ -23,6 +24,9 @@ const products = useProductsStore()
 const activeTab = computed<KnowledgeTab>(() => (route.query.tab === "wiki" ? "wiki" : "cases"))
 const appliedQuery = computed(() => (typeof route.query.q === "string" ? route.query.q.trim() : ""))
 const searchDraft = ref(appliedQuery.value)
+const reviewOpen = ref(false)
+const initialCaseId = ref(typeof route.query.case === "string" ? route.query.case : "")
+const initialWikiId = ref(typeof route.query.wiki === "string" ? route.query.wiki : "")
 
 const analysisCategories = ref<AnalysisCategory[]>([])
 const wikiCategories = ref<ExperienceCategory[]>([])
@@ -71,7 +75,13 @@ onMounted(() => {
 
 <template>
   <div class="page knowledge-page">
-    <PageHead title="创意知识库" subtitle="保留案例原文，按来源整理可以迁移的创作经验。" />
+    <PageHead title="创意知识库" subtitle="保留案例原文，按来源整理可以迁移的创作经验。">
+      <template #actions>
+        <button type="button" class="btn" aria-label="深度复盘" @click="reviewOpen = true">
+          <ClipboardList :size="16" aria-hidden="true" />深度复盘
+        </button>
+      </template>
+    </PageHead>
 
     <form class="knowledge-search" role="search" @submit.prevent="submitSearch">
       <div class="knowledge-search-input">
@@ -126,8 +136,18 @@ onMounted(() => {
         v-if="activeTab === 'cases'"
         :query="appliedQuery"
         :analysis-categories="analysisCategories"
+        :initial-case-id="initialCaseId || undefined"
+        @consume-initial="initialCaseId = ''"
       />
-      <KnowledgeWikiPanel v-else :query="appliedQuery" :categories="wikiCategories" />
+      <KnowledgeWikiPanel
+        v-else
+        :query="appliedQuery"
+        :categories="wikiCategories"
+        :initial-wiki-id="initialWikiId || undefined"
+        @consume-initial="initialWikiId = ''"
+      />
     </section>
+
+    <ReviewCenterModal v-if="reviewOpen" @close="reviewOpen = false" />
   </div>
 </template>

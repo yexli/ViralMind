@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref, watch } from "vue"
 import { RouterLink } from "vue-router"
-import { BookOpen, FileText, Package, Plus, ScanSearch } from "@lucide/vue"
+import { BookOpen, FileText, Package, Plus, ScanSearch, X } from "@lucide/vue"
+import CreativeProfileRail from "./CreativeProfileRail.vue"
+import PinPickerModal from "./PinPickerModal.vue"
+import { errorMessage } from "../services/api"
 import { useProductsStore } from "../stores/products"
 import { useStudioStore } from "../stores/studio"
 import { sourceKindLabel, sourceRoleLabel } from "../utils/labels"
 import ProductImage from "./ProductImage.vue"
-import type { TurnReferenceView } from "../types"
+import type { SessionPinView, TurnReferenceView } from "../types"
 
 withDefaults(defineProps<{ showTitle?: boolean }>(), { showTitle: true })
 const emit = defineEmits<{
@@ -38,6 +41,40 @@ const referenceTurn = computed<{ number: number; references: TurnReferenceView[]
 })
 const references = computed<TurnReferenceView[]>(() => referenceTurn.value?.references ?? [])
 const usedCount = computed(() => references.value.filter((item) => item.used).length)
+
+const pinPickerOpen = ref(false)
+const pinError = ref("")
+
+watch(
+  () => studio.currentSessionId,
+  () => {
+    pinError.value = ""
+    pinPickerOpen.value = false
+  },
+)
+
+function samePin(a: SessionPinView, b: SessionPinView): boolean {
+  return a.sourceKind === b.sourceKind && a.sourceId === b.sourceId
+}
+
+async function removePin(pin: SessionPinView): Promise<void> {
+  if (studio.pinsBusy) return
+  pinError.value = ""
+  try {
+    await studio.setPins(
+      studio.pins
+        .filter((item) => !samePin(item, pin))
+        .map((item) => ({ sourceKind: item.sourceKind, sourceId: item.sourceId })),
+    )
+  } catch (cause) {
+    pinError.value = errorMessage(cause, "移除指定参考失败。")
+  }
+}
+
+function onPinsSaved(): void {
+  pinPickerOpen.value = false
+  pinError.value = ""
+}
 
 function retryLoad(): void {
   void products.load()
@@ -108,11 +145,49 @@ function retryLoad(): void {
 
       <div class="hr"></div>
       <div class="between"><b>历史创意画像</b></div>
-      <div class="rail-empty">
-        <div class="rail-empty-icon" aria-hidden="true"><ScanSearch :size="20" /></div>
-        <p>暂无有效分析</p>
-        <small>完成案例录入与分析后，这里会显示六类画像统计。</small>
+      <CreativeProfileRail :product-id="product.id" />
+
+      <div class="hr"></div>
+      <div class="between">
+        <b>指定参考</b>
+        <span class="badge neutral">{{ studio.pins.length }} / 6</span>
       </div>
+      <p class="sub pin-hint">manual（手动指定）参考会带入之后每一轮；是否被采用看下方「本轮参考」。</p>
+      <div v-if="pinError" class="notice rose" role="alert">{{ pinError }}</div>
+      <div v-if="studio.pins.length" class="pin-list">
+        <div v-for="pin in studio.pins" :key="pin.sourceKind + ':' + pin.sourceId" class="pin-row">
+          <span class="grow pin-copy">
+            <b class="ellipsis">{{ pin.title || pin.sourceId }}</b>
+            <small>{{ sourceKindLabel(pin.sourceKind) }} · 修订 v{{ pin.revision }} · manual</small>
+          </span>
+          <button
+            type="button"
+            class="tool pin-remove"
+            :disabled="studio.pinsBusy"
+            :aria-label="'移除指定参考：' + (pin.title || pin.sourceId)"
+            @click="removePin(pin)"
+          >
+            <X :size="14" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div v-else-if="studio.currentSessionId" class="rail-empty">
+        <p>还没有指定参考</p>
+        <small>可为当前会话手动指定案例或 ready 的创作经验。</small>
+      </div>
+      <div v-else class="rail-empty">
+        <p>发送首轮消息后，可为该会话指定参考。</p>
+      </div>
+      <button
+        v-if="studio.currentSessionId"
+        type="button"
+        class="btn"
+        :disabled="studio.pinsBusy"
+        aria-label="添加指定参考"
+        @click="pinPickerOpen = true; pinError = ''"
+      >
+        <Plus :size="15" aria-hidden="true" />添加指定参考
+      </button>
 
       <div class="hr"></div>
       <div class="between">
@@ -142,7 +217,7 @@ function retryLoad(): void {
                 <span class="badge" :class="reference.used ? 'green' : 'neutral'">
                   {{ reference.used ? "已采用" : "未采用" }}
                 </span>
-                <span class="badge neutral">{{ sourceRoleLabel(reference.sourceRole) }}</span>
+                <span class="badge neutral">{{ sourceRoleLabel(reference.sourceRole) }}<template v-if="reference.sourceRole === 'manual'"> · manual</template></span>
               </span>
               <small v-if="!reference.used && reference.unusedReason" class="ref-unused">
                 {{ reference.unusedReason }}
@@ -158,5 +233,13 @@ function retryLoad(): void {
         <small v-else>发送创作后，本轮采用的案例与经验会显示在这里。</small>
       </div>
     </template>
+
+    <PinPickerModal
+      v-if="pinPickerOpen && studio.currentSessionId && product"
+      :product-id="product.id"
+      :current-pins="studio.pins"
+      @close="pinPickerOpen = false"
+      @saved="onPinsSaved"
+    />
   </div>
 </template>

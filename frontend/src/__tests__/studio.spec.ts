@@ -167,9 +167,11 @@ describe("P3.1 历史会话恢复与真实来源", () => {
     expect(evidenceText).toContain("开场借鉴")
     await clickAria("关闭来源与借鉴依据")
 
-    // 下一阶段功能明确禁用
-    const optimize = findByAriaLabel("继续优化（下一阶段接入）") as HTMLButtonElement
-    expect(optimize.disabled).toBe(true)
+    // P4.3：继续优化、查重与效果反馈已从占位变为真实入口
+    const optimize = findByAriaLabel("继续优化：先让结果出现") as HTMLButtonElement
+    expect(optimize.disabled).toBe(false)
+    expect(findByAriaLabel("查重：先让结果出现")).toBeTruthy()
+    expect(findByAriaLabel("效果反馈：先让结果出现")).toBeTruthy()
 
     // 收藏调用 StudioCreativeSetSaved 并用真实返回更新
     await clickAria("收藏：先让结果出现")

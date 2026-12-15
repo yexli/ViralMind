@@ -8,7 +8,9 @@ import type {
   ChatStatePayload,
   CreativeVersionView,
   Product,
+  PinInput,
   SessionDetail,
+  SessionPinView,
   SessionSummary,
   TurnState,
   TurnView,
@@ -38,6 +40,8 @@ interface StudioState {
   currentSessionId: string | null
   session: SessionSummary | null
   turns: TurnView[]
+  pins: SessionPinView[]
+  pinsBusy: boolean
   sessionLoading: boolean
   sessionError: string | null
 
@@ -59,10 +63,11 @@ interface StudioState {
   _unbindEvents: (() => void) | null
 }
 
-function copyDetail(detail: SessionDetail): { session: SessionSummary; turns: TurnView[] } {
+function copyDetail(detail: SessionDetail): { session: SessionSummary; turns: TurnView[]; pins: SessionPinView[] } {
   return {
     session: detail.session,
     turns: Array.isArray(detail.turns) ? detail.turns : [],
+    pins: Array.isArray(detail.pins) ? detail.pins : [],
   }
 }
 
@@ -76,6 +81,8 @@ export const useStudioStore = defineStore("studio", {
     currentSessionId: null,
     session: null,
     turns: [],
+    pins: [],
+    pinsBusy: false,
     sessionLoading: false,
     sessionError: null,
 
@@ -219,6 +226,7 @@ export const useStudioStore = defineStore("studio", {
         const next = copyDetail(detail)
         this.session = next.session
         this.turns = next.turns
+        this.pins = next.pins
         this.sessionError = null
         return true
       } catch (error) {
@@ -262,6 +270,7 @@ export const useStudioStore = defineStore("studio", {
       this.currentSessionId = id
       this.session = null
       this.turns = []
+      this.pins = []
       this.sessionProduct = null
       this.sessionProductLoading = false
       this.sessionError = null
@@ -274,6 +283,7 @@ export const useStudioStore = defineStore("studio", {
         const next = copyDetail(detail)
         this.session = next.session
         this.turns = next.turns
+        this.pins = next.pins
         products.selectProduct(next.session.productId)
         workspace.applySessionEcho(next.turns, settings.current)
         void this.loadSessionProduct(next.session.productId)
@@ -319,6 +329,7 @@ export const useStudioStore = defineStore("studio", {
       this.currentSessionId = null
       this.session = null
       this.turns = []
+      this.pins = []
       this.sessionLoading = false
       this.sessionError = null
       this.activeTurnId = null
@@ -361,6 +372,7 @@ export const useStudioStore = defineStore("studio", {
         if (sessionChanged) {
           this.session = null
           this.turns = []
+          this.pins = []
           this.sessionProduct = null
         }
         await this.reloadDetail(result.sessionId)
@@ -410,6 +422,49 @@ export const useStudioStore = defineStore("studio", {
         return result
       } finally {
         this.retryingTurnId = null
+      }
+    },
+
+    async setPins(pins: PinInput[]): Promise<SessionPinView[]> {
+      const sessionId = this.currentSessionId
+      if (!sessionId) throw new Error("尚未打开会话，不能指定参考。")
+      if (this.pinsBusy) throw new Error("正在保存指定参考，请稍候。")
+      this.pinsBusy = true
+      try {
+        const next = await api.studioSetPins(
+          sessionId,
+          pins.map((pin) => ({ sourceKind: pin.sourceKind, sourceId: pin.sourceId })),
+        )
+        if (this.currentSessionId === sessionId) this.pins = next
+        return next
+      } finally {
+        this.pinsBusy = false
+      }
+    },
+
+    async iterateCreative(versionId: string, direction: string, instruction: string): Promise<ChatStartResult> {
+      if (this.sending || this.activeTurnId) throw new Error("当前会话正在生成，请先等待完成。")
+      this.sending = true
+      try {
+        const result = await api.studioCreativeIterate(versionId, direction, instruction)
+        this.stopPolling()
+        this._finishingTurnId = null
+        this.receivedLength = 0
+        this.stageMessage = ""
+        this.cancelling = false
+        this.activeTurnId = null
+        this.currentSessionId = result.sessionId
+        this.sessionError = null
+        await this.reloadDetail(result.sessionId)
+        const turn = this.turns.find((item) => item.id === result.turnId)
+        if (!turn || !isTerminalTurnState(turn.state)) {
+          this.activeTurnId = result.turnId
+          this.startPolling(result.turnId, result.sessionId)
+        }
+        void this.loadSessions()
+        return result
+      } finally {
+        this.sending = false
       }
     },
 

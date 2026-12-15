@@ -9,7 +9,8 @@ import type { ExperienceCategory, WikiListItem } from "../../types"
 import { confidenceLabel, emptyWikiFilter, wikiStateLabel, wikiStateTone } from "../../utils/knowledge"
 import { formatDateTime } from "../../utils/format"
 
-const props = defineProps<{ query: string; categories: ExperienceCategory[] }>()
+const props = defineProps<{ query: string; categories: ExperienceCategory[]; initialWikiId?: string }>()
+const emit = defineEmits<{ (e: "consume-initial"): void }>()
 
 const products = useProductsStore()
 const items = ref<WikiListItem[]>([])
@@ -17,7 +18,7 @@ const loading = ref(false)
 const loaded = ref(false)
 const error = ref("")
 const filters = reactive({ category: "", state: "", productId: "" })
-const selectedWikiId = ref<string | null>(null)
+const selectedWikiId = ref<string | null>(props.initialWikiId || null)
 const actionBusy = ref<"repair" | "merge" | null>(null)
 const actionNotice = ref("")
 const actionError = ref("")
@@ -58,6 +59,7 @@ watch(
 
 onMounted(() => {
   if (!products.loaded && !products.loading) void products.load()
+  if (props.initialWikiId) emit("consume-initial")
 })
 
 function clearFilters(): void {

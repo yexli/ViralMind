@@ -22,9 +22,25 @@ import DeleteProductDialog from "../components/DeleteProductDialog.vue"
 import EmptyState from "../components/EmptyState.vue"
 import { api, errorMessage } from "../services/api"
 import { useProductsStore } from "../stores/products"
+import { useStudioStore } from "../stores/studio"
 import { useUiStore } from "../stores/ui"
-import type { CreativeProfile, Product, ProductDeleteImpact } from "../types"
+import type {
+  CaseListItem,
+  CreativeProfile,
+  CreativeVersionView,
+  Product,
+  ProductDeleteImpact,
+  WikiListItem,
+} from "../types"
 import { formatDateTime } from "../utils/format"
+import {
+  caseStatusLabel,
+  caseStatusTone,
+  confidenceLabel,
+  emptyCaseFilter,
+  wikiStateLabel,
+  wikiStateTone,
+} from "../utils/knowledge"
 
 type DetailTab = "overview" | "cases" | "experience" | "creative"
 
@@ -38,6 +54,7 @@ const tabDefs: { key: DetailTab; label: string }[] = [
 const route = useRoute()
 const router = useRouter()
 const products = useProductsStore()
+const studio = useStudioStore()
 const ui = useUiStore()
 
 const product = ref<Product | null>(null)
@@ -71,27 +88,15 @@ const profileGaps = computed(() => profile.value?.gaps ?? [])
 const confirmedFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "confirmed"))
 const forbiddenFacts = computed(() => (product.value?.facts ?? []).filter((fact) => fact.kind === "forbidden"))
 
-const emptyInfo = computed<{ icon: Component; title: string; description: string }>(() => {
-  if (activeTab.value === "cases") {
-    return {
-      icon: FileText,
-      title: "还没有历史提示词数据",
-      description: "与这个产品关联的原始案例会显示在这里。案例录入功能尚未接入。",
-    }
-  }
-  if (activeTab.value === "experience") {
-    return {
-      icon: BookOpen,
-      title: "还没有相关经验数据",
-      description: "从有效案例中归纳出的创作经验会显示在这里。经验归纳功能尚未接入。",
-    }
-  }
-  return {
-    icon: MessageSquare,
-    title: "还没有创作记录数据",
-    description: "用这个产品生成的创意大纲和版本会显示在这里。创意生成功能尚未接入。",
-  }
-})
+const caseItems = ref<CaseListItem[]>([])
+const wikiItems = ref<WikiListItem[]>([])
+const creativeItems = ref<CreativeVersionView[]>([])
+const casesLoaded = ref(false)
+const wikiLoaded = ref(false)
+const creativesLoaded = ref(false)
+const tabLoading = ref<DetailTab | null>(null)
+const tabError = ref("")
+let tabSeq = 0
 
 function tabCount(key: DetailTab): number {
   const current = product.value
@@ -148,13 +153,91 @@ onMounted(() => {
   void load()
 })
 
+function resetTabData(): void {
+  tabSeq += 1
+  caseItems.value = []
+  wikiItems.value = []
+  creativeItems.value = []
+  casesLoaded.value = false
+  wikiLoaded.value = false
+  creativesLoaded.value = false
+  tabLoading.value = null
+  tabError.value = ""
+}
+
 watch(productId, () => {
   activeTab.value = "overview"
+  resetTabData()
   void load()
 })
 
+async function loadTab(key: DetailTab, force = false): Promise<void> {
+  if (key === "overview" || !product.value) return
+  if (key === "cases" && casesLoaded.value && !force) return
+  if (key === "experience" && wikiLoaded.value && !force) return
+  if (key === "creative" && creativesLoaded.value && !force) return
+  const seq = ++tabSeq
+  tabLoading.value = key
+  tabError.value = ""
+  try {
+    if (key === "cases") {
+      const filter = emptyCaseFilter()
+      filter.productId = productId.value
+      const list = await api.caseList(filter)
+      if (seq !== tabSeq) return
+      caseItems.value = list
+      casesLoaded.value = true
+    } else if (key === "experience") {
+      const list = await api.wikiList({ productId: productId.value, limit: 100, offset: 0 })
+      if (seq !== tabSeq) return
+      wikiItems.value = list
+      wikiLoaded.value = true
+    } else {
+      const list = await api.studioCreativeVersions({ productId: productId.value, sessionId: "", savedOnly: false, query: "" })
+      if (seq !== tabSeq) return
+      creativeItems.value = list
+      creativesLoaded.value = true
+    }
+  } catch (cause) {
+    if (seq === tabSeq) {
+      const label = key === "cases" ? "历史提示词" : key === "experience" ? "相关经验" : "创作记录"
+      tabError.value = errorMessage(cause, "无法读取" + label + "。")
+    }
+  } finally {
+    if (seq === tabSeq) tabLoading.value = null
+  }
+}
+
 function selectTab(key: DetailTab): void {
   activeTab.value = key
+  tabError.value = ""
+  if (key !== "overview") void loadTab(key)
+}
+
+function openCase(item: CaseListItem): void {
+  void router.push({ name: "knowledge", query: { tab: "cases", case: item.id } })
+}
+
+function openWiki(item: WikiListItem): void {
+  void router.push({ name: "knowledge", query: { tab: "wiki", wiki: item.id } })
+}
+
+async function openCreative(item: CreativeVersionView): Promise<void> {
+  if (!item.sessionId) {
+    startCreative()
+    return
+  }
+  try {
+    await studio.openSession(item.sessionId)
+  } catch (cause) {
+    tabError.value = errorMessage(cause, "无法打开这条创作记录的会话。")
+    return
+  }
+  if (studio.sessionError || studio.currentSessionId !== item.sessionId) {
+    tabError.value = studio.sessionError || "无法打开这条创作记录的会话。"
+    return
+  }
+  void router.push({ name: "workbench" })
 }
 
 function startCreative(): void {
@@ -408,8 +491,139 @@ function viewCases(): void {
           </section>
         </div>
 
-        <div v-else class="panel tab-empty-panel">
-          <EmptyState :icon="emptyInfo.icon" :title="emptyInfo.title" :description="emptyInfo.description" />
+        <div v-else-if="activeTab === 'cases'" class="stack product-tab-panel">
+          <div class="between wrap">
+            <div>
+              <h3>历史提示词</h3>
+              <p>来自 CaseList 的真实原始案例（productId={{ product.id }}）。</p>
+            </div>
+            <span class="badge neutral">共 {{ caseItems.length }} 条</span>
+          </div>
+          <div v-if="tabLoading === 'cases' && !caseItems.length" class="state-inline" role="status">正在读取历史提示词…</div>
+          <template v-else>
+            <div v-if="tabError" class="notice rose" role="alert">
+              <span class="grow">{{ tabError }}</span>
+              <button type="button" class="link" aria-label="重试读取历史提示词" @click="loadTab('cases', true)">重试</button>
+            </div>
+            <div v-if="caseItems.length" class="product-tab-list">
+              <button
+                v-for="item in caseItems"
+                :key="item.id"
+                type="button"
+                class="product-tab-row"
+                :aria-label="'打开案例：' + (item.title || '未命名案例')"
+                @click="openCase(item)"
+              >
+                <span class="grow product-tab-copy">
+                  <span class="row wrap">
+                    <b>{{ item.title || "未命名案例" }}</b>
+                    <span class="badge neutral">修订 v{{ item.revision }}</span>
+                    <span class="badge" :class="caseStatusTone(item.analysisStatus)">{{ caseStatusLabel(item.analysisStatus) }}</span>
+                  </span>
+                  <small>{{ item.rawPreview || "（无原文摘要）" }}</small>
+                  <small>更新于 {{ formatDateTime(item.updatedAt) }}</small>
+                </span>
+                <span class="link">查看案例</span>
+              </button>
+            </div>
+            <div v-else-if="!tabError" class="panel state-panel">
+              <EmptyState title="还没有历史提示词" description="这个产品还没有关联案例。可到创意知识库录入原文并开始分析。">
+                <RouterLink class="btn primary" :to="{ name: 'knowledge', query: { tab: 'cases' } }" aria-label="去知识库录入案例">
+                  去知识库录入案例
+                </RouterLink>
+              </EmptyState>
+            </div>
+          </template>
+        </div>
+
+        <div v-else-if="activeTab === 'experience'" class="stack product-tab-panel">
+          <div class="between wrap">
+            <div>
+              <h3>相关经验</h3>
+              <p>来自 WikiList 的创作经验（productId={{ product.id }}）。</p>
+            </div>
+            <span class="badge neutral">共 {{ wikiItems.length }} 条</span>
+          </div>
+          <div v-if="tabLoading === 'experience' && !wikiItems.length" class="state-inline" role="status">正在读取相关经验…</div>
+          <template v-else>
+            <div v-if="tabError" class="notice rose" role="alert">
+              <span class="grow">{{ tabError }}</span>
+              <button type="button" class="link" aria-label="重试读取相关经验" @click="loadTab('experience', true)">重试</button>
+            </div>
+            <div v-if="wikiItems.length" class="product-tab-list">
+              <button
+                v-for="item in wikiItems"
+                :key="item.id"
+                type="button"
+                class="product-tab-row"
+                :aria-label="'打开创作经验：' + (item.title || '未命名经验')"
+                @click="openWiki(item)"
+              >
+                <span class="grow product-tab-copy">
+                  <span class="row wrap">
+                    <b>{{ item.title || "未命名经验" }}</b>
+                    <span class="badge" :class="wikiStateTone(item.state)">{{ wikiStateLabel(item.state) }}</span>
+                    <span class="chip neutral">{{ item.categoryLabel || item.category }}</span>
+                    <span class="badge neutral">{{ confidenceLabel(item.confidenceKind) }}</span>
+                    <span class="badge neutral">v{{ item.currentRevision }}</span>
+                  </span>
+                  <small>{{ item.preview || item.method || "（无摘要）" }}</small>
+                  <small>更新于 {{ formatDateTime(item.updatedAt) }}</small>
+                </span>
+                <span class="link">查看经验</span>
+              </button>
+            </div>
+            <div v-else-if="!tabError" class="panel state-panel">
+              <EmptyState title="还没有相关创作经验" description="只有当这个产品的有效案例归纳出创作经验后，这里才会出现记录。">
+                <RouterLink class="btn" :to="{ name: 'knowledge', query: { tab: 'wiki' } }" aria-label="去知识库查看创作经验">
+                  去知识库查看创作经验
+                </RouterLink>
+              </EmptyState>
+            </div>
+          </template>
+        </div>
+
+        <div v-else class="stack product-tab-panel">
+          <div class="between wrap">
+            <div>
+              <h3>创作记录</h3>
+              <p>来自 StudioCreativeVersions 的真实创意版本（productId={{ product.id }}）。</p>
+            </div>
+            <span class="badge neutral">共 {{ creativeItems.length }} 条</span>
+          </div>
+          <div v-if="tabLoading === 'creative' && !creativeItems.length" class="state-inline" role="status">正在读取创作记录…</div>
+          <template v-else>
+            <div v-if="tabError" class="notice rose" role="alert">
+              <span class="grow">{{ tabError }}</span>
+              <button type="button" class="link" aria-label="重试读取创作记录" @click="loadTab('creative', true)">重试</button>
+            </div>
+            <div v-if="creativeItems.length" class="product-tab-list">
+              <button
+                v-for="item in creativeItems"
+                :key="item.id"
+                type="button"
+                class="product-tab-row"
+                :aria-label="'打开创作记录：' + (item.outline?.title || '未命名创意')"
+                @click="openCreative(item)"
+              >
+                <span class="grow product-tab-copy">
+                  <span class="row wrap">
+                    <b>{{ item.outline?.title || "未命名创意" }}</b>
+                    <span class="badge neutral">V{{ item.versionNo }}</span>
+                    <span v-if="item.saved" class="badge green">已收藏</span>
+                  </span>
+                  <small>{{ item.outline?.hook || item.outline?.development || "（无简述）" }}</small>
+                  <small>创建于 {{ formatDateTime(item.createdAt) }}<template v-if="item.model"> · {{ item.model }}</template></small>
+                </span>
+                <span class="link">打开创作记录</span>
+              </button>
+            </div>
+            <div v-else-if="!tabError" class="panel state-panel">
+              <EmptyState title="还没有创作记录" description="用这个产品生成创意后，各版本会显示在这里。">
+                <button type="button" class="btn primary" aria-label="用这个产品开始创意" @click="startCreative">开始创意</button>
+              </EmptyState>
+            </div>
+          </template>
         </div>
       </section>
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue"
-import type { Component } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { ListChecks, RefreshCw } from "@lucide/vue"
+import { RefreshCw } from "@lucide/vue"
 import PageHead from "../components/PageHead.vue"
 import ModelManagement from "../components/settings/ModelManagement.vue"
+import KnowledgeTasksPanel from "../components/settings/KnowledgeTasksPanel.vue"
+import BackupRestorePanel from "../components/settings/BackupRestorePanel.vue"
 import { errorMessage } from "../services/api"
 import { useHealthStore } from "../stores/health"
 import { useSettingsStore } from "../stores/settings"
@@ -14,30 +15,12 @@ import { MODE_OPTIONS, QUANTITY_OPTIONS, SCOPE_OPTIONS, STRENGTH_OPTIONS } from 
 
 type SettingsTab = "models" | "defaults" | "tasks" | "data"
 
-interface StubMeta {
-  icon: Component
-  title: string
-  description: string
-  note: string
-}
-
 const tabDefs: { id: SettingsTab; label: string }[] = [
   { id: "models", label: "模型管理" },
   { id: "defaults", label: "创作默认项" },
   { id: "tasks", label: "知识任务" },
   { id: "data", label: "数据安全" },
 ]
-
-type StubTab = "tasks"
-
-const stubMeta: Record<StubTab, StubMeta> = {
-  tasks: {
-    icon: ListChecks,
-    title: "知识任务",
-    description: "全文索引、向量索引与分析任务的进度、失败原因和重试尚未接入。",
-    note: "后续可在这里查看索引与知识任务的运行状态。",
-  },
-}
 
 const route = useRoute()
 const router = useRouter()
@@ -52,10 +35,6 @@ const activeTab = computed<SettingsTab>(() => {
   const value = route.query.tab
   return tabDefs.some((tab) => tab.id === value) ? (value as SettingsTab) : "models"
 })
-
-const currentStub = computed<StubMeta | null>(() =>
-  activeTab.value === "tasks" ? stubMeta.tasks : null,
-)
 
 watch(
   () => settings.values,
@@ -175,13 +154,7 @@ watch(activeTab, (tab) => {
           <p v-if="health.info?.error" class="notice amber mt" role="alert">{{ health.info.error }}</p>
         </section>
 
-        <section class="panel" aria-label="数据安全">
-          <div class="row wrap">
-            <h3>数据安全</h3>
-            <span class="badge amber">尚未接入</span>
-          </div>
-          <p>备份、恢复、导出与图片上传授权尚未接入。</p>
-        </section>
+        <BackupRestorePanel />
       </div>
 
       <div v-else-if="activeTab === 'defaults'" class="stack">
@@ -277,22 +250,7 @@ watch(activeTab, (tab) => {
 
       <ModelManagement v-else-if="activeTab === 'models'" />
 
-      <section v-else-if="currentStub" class="panel stub-panel">
-        <div class="row stub-head">
-          <span class="mark violet" aria-hidden="true">
-            <component :is="currentStub.icon" :size="20" />
-          </span>
-          <div class="grow">
-            <div class="row wrap">
-              <h2>{{ currentStub.title }}</h2>
-              <span class="badge amber">尚未接入</span>
-            </div>
-            <p>{{ currentStub.description }}</p>
-          </div>
-        </div>
-        <div class="hr"></div>
-        <p class="sub">{{ currentStub.note }}</p>
-      </section>
+      <KnowledgeTasksPanel v-else-if="activeTab === 'tasks'" />
     </section>
   </div>
 </template>

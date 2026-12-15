@@ -1,5 +1,8 @@
 import type { CapabilitySet, CaseFilter, WikiFilter } from "../types"
 
+export const REVIEW_POLL_MS = 1200
+export const TASK_AUTO_REFRESH_MS = 5000
+
 export const MODEL_ROLE_ORDER = ["chat", "embedding", "vision", "rerank"] as const
 export type ModelRole = (typeof MODEL_ROLE_ORDER)[number]
 
