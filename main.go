@@ -1,19 +1,38 @@
 package main
 
 import (
+	"context"
 	"embed"
+	"errors"
+	"os"
+	"time"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+
+	appPkg "viralmind/internal/app"
+	"viralmind/internal/platform"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
 
 func main() {
-	app := NewApp()
-	err := wails.Run(&options.App{
+	rt, err := appPkg.Open(context.Background(), appPkg.Options{
+		DataDir:     os.Getenv("VIRALMIND_DATA_DIR"),
+		AcquireLock: true,
+	})
+	if err != nil {
+		if errors.Is(err, platform.ErrAlreadyRunning) {
+			platform.ShowMessage("ViralMind AI", "ViralMind AI 已在运行。请切换到已打开的窗口。", false)
+		} else {
+			platform.ShowMessage("ViralMind AI 启动失败", "无法初始化本地数据目录：\n"+err.Error(), true)
+		}
+		os.Exit(1)
+	}
+	app := NewApp(rt)
+	runErr := wails.Run(&options.App{
 		Title:            "ViralMind AI",
 		Width:            1440,
 		Height:           900,
@@ -25,7 +44,9 @@ func main() {
 		OnShutdown:       app.shutdown,
 		Bind:             []interface{}{app},
 	})
-	if err != nil {
-		println("Error:", err.Error())
+	_ = rt.CloseWithTimeout(5 * time.Second)
+	if runErr != nil {
+		platform.ShowMessage("ViralMind AI 运行失败", runErr.Error(), true)
+		os.Exit(1)
 	}
 }

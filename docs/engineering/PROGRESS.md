@@ -2,13 +2,13 @@
 
 最后更新：2026-12-15（Asia/Shanghai）
 
-当前状态：P0.1 已通过工程门禁并记为 DONE；P0.2 进行中。真实外部模型、实机安装与最终发布验收仍待后续工作包。所有结论只对应实际运行过的命令与产物。
+当前状态：P0.1、P0.2 已通过工程门禁并记为 DONE；P1.1 进行中。真实外部模型、实机安装与最终发布验收仍待后续工作包。所有结论只对应实际运行过的命令与产物。
 
 | 工作包 | 状态 | 测试证据 | 阻塞 |
 |---|---|---|---|
 | P0.1 新仓库、版本锁定与 Windows Wails 骨架 | DONE | `docs/engineering/evidence/P0.1-*`；SQLite 测试、npm build/test、wails doctor、Wails x64 + NSIS 构建、真实启动重启 | 无 |
-| P0.2 本地存储、迁移、任务及平台基础 | IN_PROGRESS | 待追加 | — |
-| P1.1 产品、图片与多标签 | NOT_STARTED | — | — |
+| P0.2 本地存储、迁移、任务及平台基础 | DONE | `P0.2-go-test.txt`、`P0.2-go-vet.txt`、`P0.2-evidence.md`；迁移/备份/DPAPI/日志脱敏/租约 worker/恢复通过 | 无 |
+| P1.1 产品、图片与多标签 | IN_PROGRESS | 待追加 | — |
 | P1.2 案例与版本、标签、批量录入 | NOT_STARTED | — | — |
 | P2.1 全文检索、索引生命周期 | NOT_STARTED | — | — |
 | P2.2 模型配置与 OpenAI 兼容适配 | NOT_STARTED | — | — |
@@ -40,7 +40,21 @@
 
 ## 下一步
 
-P0.2：编号 SQL 迁移、数据库连接与事务、单实例、本地目录、图片基础、任务队列（lease/暂停/取消/重试/恢复）、凭据抽象（DPAPI 保护测试）、脱敏日志；补 A09a/A26a 证据后继续 P1.1。
+P1.1：产品图片真实验证/存储、产品档案 CRUD 与多标签、已确认卖点/禁用条目/产品修订、关联依赖删除保护、产品库和编辑弹窗真实 UI；通过 A03 后继续 P1.2。
+
+## P0.2 完成记录（2026-12-15）
+
+- **范围**：编号 SQL 迁移器（`0001_foundation.sql`）、SQLite 独占连接/写事务/备份、路径布局与 `WithinRoot`、Windows named mutex 单实例、DPAPI 凭据存储、脱敏轮转 JSON 日志、持久任务 store + worker。
+- **主要文件**：`internal/store/sqlite/{migrations.go,migrations/*.sql,db.go}`、`internal/tasks/{store.go,worker.go,store_test.go,worker_test.go}`、`internal/platform/{paths.go,singleinstance_windows.go,messagebox_windows.go,*_test.go}`、`internal/platform/credentials/{store.go,dpapi_windows.go,credential_test.go}`、`internal/platform/logging/{logging.go,logging_test.go}`、`internal/app/{runtime.go,runtime_test.go}`、`app.go`、`main.go`、`docs/architecture/ADR-002-local-platform.md`。
+- **迁移**：`schema_migrations` 记录版本；首个迁移含 settings 默认值（default.mode/scope/strength/quantity、auto.analyze、auto.wiki、vision.upload_enabled）与 jobs/job_items 表。已有库存在待迁移项时先 `VACUUM INTO` 快照，失败即中止。重复执行应用 0 条。
+- **命令与结果**：
+  - `go test ./... -count=1 -v` → 退出码 0；详见 `docs/engineering/evidence/P0.2-go-test.txt`（sqlite 4、tasks 9、platform 3、credentials 1、logging 4、app 2 项）。
+  - `go vet ./...` → 退出码 0；`docs/engineering/evidence/P0.2-go-vet.txt`。
+  - 前端 `npm test`、`npm run build` → 退出码 0（`P0.2-frontend-test.txt` / `P0.2-frontend-build.txt`）。
+  - 真实启动测试（隔离临时数据目录）：启动窗口标题 `ViralMind AI`，日志 `app.ready` 记录 `schemaVersion=1, migrationsApplied=1`；窗口关闭退出码 0，日志 `app.closed`；关闭后 `db/viralmind.sqlite` 49152 bytes、WAL 已合并。详见 `P0.2-evidence.md`。
+- **验收**：A09a PASS（领取/过期租约/取消/暂停/幂等/重启恢复/原子完成/并发上限，无长事务；内存假实现未进入生产）；A26a PASS（凭据端口 + DPAPI 加密不落明文 + ref 校验 + 日志脱敏 + 数据目录边界；单实例真实主进程链路已接线，单元实测互斥）。
+- **未验证/限制**：未执行 `go test -race`（本机无 gcc，Windows race 需 CGO），将补入最终验收风险；真实模型、安装包实装仍待后续。DPAPI 为当前 Windows 用户范围，更换 Windows 用户需重配凭据。
+
 
 ## v1.3.1 设计交付
 

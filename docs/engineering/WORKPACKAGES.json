@@ -26,7 +26,7 @@
         "A26a"
       ],
       "deliverable": "实际 SQLite schema 迁移、单实例、目录、worker/lease、凭据抽象；重启与故障测试",
-      "status": "IN_PROGRESS"
+      "status": "DONE"
     },
     {
       "id": "P1.1",
@@ -38,7 +38,7 @@
         "A03"
       ],
       "deliverable": "本地图片验证、真实 CRUD、UI、关系和删除保护；商品事实、禁用条目与产品修订",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P1.2",

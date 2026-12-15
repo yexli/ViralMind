@@ -1,0 +1,60 @@
+?   	viralmind	[no test files]
+=== RUN   TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples
+--- PASS: TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples (0.10s)
+=== RUN   TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore
+--- PASS: TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore (0.03s)
+PASS
+ok  	viralmind/internal/app	0.218s
+=== RUN   TestResolvePathsCreatesOnlyDirectoryLayout
+--- PASS: TestResolvePathsCreatesOnlyDirectoryLayout (0.02s)
+=== RUN   TestDefaultRootUsesLocalAppData
+--- PASS: TestDefaultRootUsesLocalAppData (0.01s)
+=== RUN   TestInstanceLockIsExclusive
+--- PASS: TestInstanceLockIsExclusive (0.00s)
+PASS
+ok  	viralmind/internal/platform	0.092s
+=== RUN   TestDPAPIRoundTripAndNoPlaintextOnDisk
+--- PASS: TestDPAPIRoundTripAndNoPlaintextOnDisk (0.02s)
+PASS
+ok  	viralmind/internal/platform/credentials	0.074s
+=== RUN   TestRedactionAndStructuredLogger
+--- PASS: TestRedactionAndStructuredLogger (0.05s)
+=== RUN   TestRedactCommonShapes
+--- PASS: TestRedactCommonShapes (0.00s)
+=== RUN   TestRotatingWriterBoundsFiles
+--- PASS: TestRotatingWriterBoundsFiles (0.03s)
+=== RUN   TestRedactingHandlerAttrsAfterWith
+--- PASS: TestRedactingHandlerAttrsAfterWith (0.00s)
+PASS
+ok  	viralmind/internal/platform/logging	0.130s
+=== RUN   TestSQLiteCapabilitiesAndBackup
+    db_test.go:19: sqlite_version=3.54.1
+--- PASS: TestSQLiteCapabilitiesAndBackup (0.04s)
+=== RUN   TestFreshDatabaseIsEmptyAndSurvivesReopen
+--- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.02s)
+=== RUN   TestMigrationsApplyOnceAndSeedDefaults
+--- PASS: TestMigrationsApplyOnceAndSeedDefaults (0.03s)
+=== RUN   TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration
+--- PASS: TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration (0.03s)
+PASS
+ok  	viralmind/internal/store/sqlite	0.200s
+=== RUN   TestClaimLeaseExpiryCompleteAndIdempotency
+--- PASS: TestClaimLeaseExpiryCompleteAndIdempotency (0.02s)
+=== RUN   TestPauseResumeCancelAndRetry
+--- PASS: TestPauseResumeCancelAndRetry (0.02s)
+=== RUN   TestRetryBackoffAuthPauseAndTerminalFailure
+--- PASS: TestRetryBackoffAuthPauseAndTerminalFailure (0.03s)
+=== RUN   TestRecoverOnStartupAndAtomicCompletion
+--- PASS: TestRecoverOnStartupAndAtomicCompletion (0.02s)
+=== RUN   TestJobItemsCheckpoint
+--- PASS: TestJobItemsCheckpoint (0.02s)
+=== RUN   TestWorkerRetriesThenSucceeds
+--- PASS: TestWorkerRetriesThenSucceeds (0.05s)
+=== RUN   TestWorkerCancelAndPauseInterruptActiveHandler
+--- PASS: TestWorkerCancelAndPauseInterruptActiveHandler (0.04s)
+=== RUN   TestWorkerShutdownRequeuesAndSecondEngineResumes
+--- PASS: TestWorkerShutdownRequeuesAndSecondEngineResumes (0.02s)
+=== RUN   TestWorkerConcurrencyLimit
+--- PASS: TestWorkerConcurrencyLimit (0.15s)
+PASS
+ok  	viralmind/internal/tasks	0.445s
