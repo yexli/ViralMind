@@ -30,7 +30,7 @@
 - **Wails 全量构建**：`wails build -platform windows/amd64 -clean -nsis -installscope user -webview2 embed` exit 0；生成包含 P5.1 Agent、Wiki 向量、A19 AI 查重与 A20 模型综合的最终重建版 `build/bin/ViralMind.exe` 19,902,464 bytes (SHA256 6d7cbeb2…1206) 与 `build/bin/ViralMind-amd64-installer.exe` 10,880,050 bytes (SHA256 1d91ab65…4eeb)；此前重建修复了真实模型暴露的 Wiki token 截断与 SQLite 死锁；本次加入 A19/A20 并复跑真实启动/安装卸载；重新生成 `frontend/wailsjs`（包含 StudioSetPins、StudioCreativeIterate、ReviewStart、BackupCreate、TaskList、ProfileGet 等）；日志 evidence/P6.2-wails-build.txt。
 - **真实启动**：隔离数据目录启动最新 exe，窗口标题 ViralMind AI，日志 `app.ready schemaVersion=12 migrationsApplied=12`，`CloseMainWindow` 后 0.5s 退出并记录 app.closed；evidence/P6.2-real-start.txt。
 - **NSIS 实装冒烟**（重建后已复跑）：静默安装 exit 0 → 实际路径 `C:\Users\叶子\AppData\Local\Programs\ViralMind AI`（产品名带空格）→ 快捷方式存在 → 已安装 exe 启动、schema 12、标题正常、关闭 → uninstall.exe /S exit 0 → 安装目录与两个快捷方式消失 → `%LOCALAPPDATA%\ViralMind` 用户数据仍存在；evidence/P6.2-install-uninstall.txt。未做签名校验（包未签名）与升级/回滚实装。
-- **最终 Go 门禁**：全量 `go test ./... -count=1 -v` **63 pass / 0 fail / 0 skip**（evidence/P1-P5-go-test.txt，2026-12-16 加入 A19/A20 测试后）；`go vet ./...` 退出 0（P1-P5-go-vet.txt）。前端 95 tests、typecheck、build 见上。
+- **最终 Go 门禁**：全量 `go test ./... -count=1 -v` **64 pass / 0 fail / 0 skip**（evidence/P1-P5-go-test.txt，2026-12-16 加入 A02 重启回读与 A19/A20 测试后）；`go vet ./...` 退出 0（P1-P5-go-vet.txt）。前端 95 tests、typecheck、build 见上。
 - **仍未验证/阻塞**：A27 正式三组盲评/基线（真实连接与链路已验，见下节）；真实 Wails 窗口的完整点击/E2E 流程（仅 HTTP DevServer 浏览器级烟雾通过）；`go test -race`（本机无 gcc）；Windows 原生 125% DPI 实机窗口截图（已有 3 视口×2 DPR Chromium 模拟）。上述均不能声称通过。
 
 ## A23 视口/DPR 截图与真实后端浏览器烟测（2026-12-16）
@@ -95,7 +95,7 @@
 - **P5.3 迭代/查重**：六种方向+自定义；新版本同一 creative 家族、parent_version_id、新 version_no、独立 evidence_refs，保留父版；继承 brief，按当前产品修订提示并复核；查重为本地四维（开场/结构/视觉/营销）候选比较，分组 same_batch/same_lineage/history/case，只返回等级与匹配片段，不输出假重复率；2026-12-16 另加可选 DeepSeek AI 结构复核（前4候选×四维 level/reason+差异建议，compare-ai-v1，schema 校验，AI 失败退回本地）。
 - **P5.4 反馈**：`creative_feedback` 与版本外键关联，published_at/views/transactions 可 NULL，0 与未填独立；多次观察只追加；不参与 Wiki/检索。
 - **P6.2 备份**：`backup` 包 VACUUM INTO 数据库快照 + assets + manifest；拒绝路径穿越/符号链接/重复项/大小上限/哈希/integrity/schema 不匹配；`PrepareRestore` 只登记，下次 `Runtime.Open` 在开库前原子替换并保留 `backups/prerestore-*`。UI 已接（BackupRestorePanel）；实装冒烟见 P6.2-install-uninstall.txt。
-- **证据文件**：`docs/engineering/evidence/P1-P5-go-test.txt`（63 pass / 0 fail / 0 skip）、`P1-P5-go-vet.txt`、真实模型 `P2-P5-live-deepseek*`、P5.1 工具 Agent `P5.1-live-tool-agent.txt`、A19/A20 `P5.2-P5.3-live-ai-compare-review.txt`、Wails 构建/启动/安装/卸载 `P6.2-*`、29 PNG `docs/engineering/screenshots/`（其中 A23 6 DPI 静态桥 + 1 真实后端浏览器）。
+- **证据文件**：`docs/engineering/evidence/P1-P5-go-test.txt`（64 pass / 0 fail / 0 skip）、`P1-P5-go-vet.txt`、真实模型 `P2-P5-live-deepseek*`、P5.1 工具 Agent `P5.1-live-tool-agent.txt`、A19/A20 `P5.2-P5.3-live-ai-compare-review.txt`、Wails 构建/启动/安装/卸载 `P6.2-*`、29 PNG `docs/engineering/screenshots/`（其中 A23 6 DPI 静态桥 + 1 真实后端浏览器）。
 
 ## 当前未验证/阻塞（不得当作通过）
 

@@ -1,158 +1,160 @@
 ?   	viralmind	[no test files]
 === RUN   TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples
---- PASS: TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples (0.19s)
+--- PASS: TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples (0.34s)
 === RUN   TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore
---- PASS: TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore (0.08s)
+--- PASS: TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore (0.15s)
+=== RUN   TestRuntimePersistsProductAndCaseAcrossReopen
+--- PASS: TestRuntimePersistsProductAndCaseAcrossReopen (0.24s)
 PASS
-ok  	viralmind/internal/app	1.332s
+ok  	viralmind/internal/app	0.851s
 === RUN   TestBackupCreateValidateTamperAndTraversal
---- PASS: TestBackupCreateValidateTamperAndTraversal (0.20s)
+--- PASS: TestBackupCreateValidateTamperAndTraversal (0.41s)
 === RUN   TestPrepareRestoreAppliesOnNextStartAndKeepsRollback
---- PASS: TestPrepareRestoreAppliesOnNextStartAndKeepsRollback (0.80s)
+--- PASS: TestPrepareRestoreAppliesOnNextStartAndKeepsRollback (0.38s)
 PASS
-ok  	viralmind/internal/backup	1.105s
+ok  	viralmind/internal/backup	0.914s
 === RUN   TestAgentRetrieveUsesWhitelistedSearchAndStops
---- PASS: TestAgentRetrieveUsesWhitelistedSearchAndStops (0.13s)
+--- PASS: TestAgentRetrieveUsesWhitelistedSearchAndStops (0.22s)
 === RUN   TestAgentToolWhitelistStrictArgsAndCallBudget
---- PASS: TestAgentToolWhitelistStrictArgsAndCallBudget (0.13s)
+--- PASS: TestAgentToolWhitelistStrictArgsAndCallBudget (0.21s)
 === RUN   TestChatStartUsesSnapshotEvidenceAndCommitsVersion
---- PASS: TestChatStartUsesSnapshotEvidenceAndCommitsVersion (0.12s)
+--- PASS: TestChatStartUsesSnapshotEvidenceAndCommitsVersion (0.23s)
 === RUN   TestChatAutonomousAndRepairAndInvalidNoVersion
---- PASS: TestChatAutonomousAndRepairAndInvalidNoVersion (0.13s)
+--- PASS: TestChatAutonomousAndRepairAndInvalidNoVersion (0.22s)
 === RUN   TestValidateBatchRules
 --- PASS: TestValidateBatchRules (0.00s)
 === RUN   TestCompareCreativeIncludesValidatedAIAnalysis
---- PASS: TestCompareCreativeIncludesValidatedAIAnalysis (0.12s)
+--- PASS: TestCompareCreativeIncludesValidatedAIAnalysis (0.17s)
 === RUN   TestCompareCreativeAIFallbackOnInvalidOutput
---- PASS: TestCompareCreativeAIFallbackOnInvalidOutput (0.13s)
+--- PASS: TestCompareCreativeAIFallbackOnInvalidOutput (0.14s)
 === RUN   TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent
---- PASS: TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent (0.11s)
+--- PASS: TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent (0.12s)
 === RUN   TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations
---- PASS: TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations (0.12s)
+--- PASS: TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations (0.09s)
 === RUN   TestIterationPreservesParentInheritsBriefAndNotesProductRevision
---- PASS: TestIterationPreservesParentInheritsBriefAndNotesProductRevision (0.13s)
+--- PASS: TestIterationPreservesParentInheritsBriefAndNotesProductRevision (0.12s)
 === RUN   TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks
---- PASS: TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks (0.16s)
+--- PASS: TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks (0.14s)
 === RUN   TestWikiEvidenceSearchDoesNotDeadlockWithScopeLookup
 --- PASS: TestWikiEvidenceSearchDoesNotDeadlockWithScopeLookup (0.09s)
 PASS
-ok  	viralmind/internal/creative	2.107s
+ok  	viralmind/internal/creative	1.894s
 ?   	viralmind/internal/domain	[no test files]
 === RUN   TestSplitBatchTextModesAndWhitespace
 --- PASS: TestSplitBatchTextModesAndWhitespace (0.00s)
 === RUN   TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates
---- PASS: TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates (0.08s)
+--- PASS: TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates (0.18s)
 === RUN   TestBatchValidationSameSourceAndRetryFailedItem
---- PASS: TestBatchValidationSameSourceAndRetryFailedItem (0.10s)
+--- PASS: TestBatchValidationSameSourceAndRetryFailedItem (0.23s)
 === RUN   TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore
---- PASS: TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore (0.09s)
+--- PASS: TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore (0.23s)
 === RUN   TestCaseValidationAndConcurrentAppend
---- PASS: TestCaseValidationAndConcurrentAppend (0.08s)
+--- PASS: TestCaseValidationAndConcurrentAppend (0.14s)
 PASS
-ok  	viralmind/internal/knowledge	2.047s
+ok  	viralmind/internal/knowledge	0.902s
 === RUN   TestClientStreamingToolCallAccumulationAndIncompleteStream
---- PASS: TestClientStreamingToolCallAccumulationAndIncompleteStream (0.01s)
+--- PASS: TestClientStreamingToolCallAccumulationAndIncompleteStream (0.02s)
 === RUN   TestProbeAllCapabilitiesAndVisionAuthorization
---- PASS: TestProbeAllCapabilitiesAndVisionAuthorization (0.01s)
+--- PASS: TestProbeAllCapabilitiesAndVisionAuthorization (0.02s)
 === RUN   TestProbe401429TimeoutCancelAndRetryAdvice
---- PASS: TestProbe401429TimeoutCancelAndRetryAdvice (1.00s)
+--- PASS: TestProbe401429TimeoutCancelAndRetryAdvice (1.01s)
 === RUN   TestModelServiceSaveVerifyAssignAndCredentialSafety
---- PASS: TestModelServiceSaveVerifyAssignAndCredentialSafety (0.09s)
+--- PASS: TestModelServiceSaveVerifyAssignAndCredentialSafety (0.12s)
 PASS
-ok  	viralmind/internal/model	2.818s
+ok  	viralmind/internal/model	1.319s
 === RUN   TestResolvePathsCreatesOnlyDirectoryLayout
 --- PASS: TestResolvePathsCreatesOnlyDirectoryLayout (0.03s)
 === RUN   TestDefaultRootUsesLocalAppData
---- PASS: TestDefaultRootUsesLocalAppData (0.02s)
+--- PASS: TestDefaultRootUsesLocalAppData (0.06s)
 === RUN   TestInstanceLockIsExclusive
 --- PASS: TestInstanceLockIsExclusive (0.00s)
 PASS
-ok  	viralmind/internal/platform	0.115s
+ok  	viralmind/internal/platform	0.170s
 === RUN   TestDPAPIRoundTripAndNoPlaintextOnDisk
---- PASS: TestDPAPIRoundTripAndNoPlaintextOnDisk (0.04s)
+--- PASS: TestDPAPIRoundTripAndNoPlaintextOnDisk (0.03s)
 PASS
-ok  	viralmind/internal/platform/credentials	0.102s
+ok  	viralmind/internal/platform/credentials	0.128s
 === RUN   TestRedactionAndStructuredLogger
---- PASS: TestRedactionAndStructuredLogger (0.08s)
+--- PASS: TestRedactionAndStructuredLogger (0.09s)
 === RUN   TestRedactCommonShapes
 --- PASS: TestRedactCommonShapes (0.00s)
 === RUN   TestRotatingWriterBoundsFiles
---- PASS: TestRotatingWriterBoundsFiles (0.05s)
+--- PASS: TestRotatingWriterBoundsFiles (0.09s)
 === RUN   TestRedactingHandlerAttrsAfterWith
 --- PASS: TestRedactingHandlerAttrsAfterWith (0.00s)
 PASS
-ok  	viralmind/internal/platform/logging	0.192s
+ok  	viralmind/internal/platform/logging	0.268s
 === RUN   TestValidateImageByContent
---- PASS: TestValidateImageByContent (0.01s)
+--- PASS: TestValidateImageByContent (0.02s)
 === RUN   TestProductLifecycleImageRevisionAndDeleteProtection
---- PASS: TestProductLifecycleImageRevisionAndDeleteProtection (0.12s)
+--- PASS: TestProductLifecycleImageRevisionAndDeleteProtection (0.21s)
 === RUN   TestSharedTagAndSharedAssetAreNotDestroyed
---- PASS: TestSharedTagAndSharedAssetAreNotDestroyed (0.09s)
+--- PASS: TestSharedTagAndSharedAssetAreNotDestroyed (0.16s)
 PASS
-ok  	viralmind/internal/product	0.317s
+ok  	viralmind/internal/product	0.528s
 === RUN   TestChunkTextPreservesExactRuneOffsets
 --- PASS: TestChunkTextPreservesExactRuneOffsets (0.00s)
 === RUN   TestFTSChineseEnglishShortWordAndSafeInjection
---- PASS: TestFTSChineseEnglishShortWordAndSafeInjection (0.09s)
+--- PASS: TestFTSChineseEnglishShortWordAndSafeInjection (0.16s)
 === RUN   TestFTSScopeTagFiltersSimilarProductAndLimits
---- PASS: TestFTSScopeTagFiltersSimilarProductAndLimits (0.08s)
+--- PASS: TestFTSScopeTagFiltersSimilarProductAndLimits (0.16s)
 === RUN   TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild
---- PASS: TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild (0.09s)
+--- PASS: TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild (0.18s)
 === RUN   TestVectorHybridSearchGenerationIsolationAndRerank
---- PASS: TestVectorHybridSearchGenerationIsolationAndRerank (0.18s)
+--- PASS: TestVectorHybridSearchGenerationIsolationAndRerank (0.25s)
 === RUN   TestWikiChunksJoinVectorGenerationAndSemanticCandidates
     wiki_vector_test.go:67: WIKI_VECTOR_COVERAGE embedded=2/2
---- PASS: TestWikiChunksJoinVectorGenerationAndSemanticCandidates (0.11s)
+--- PASS: TestWikiChunksJoinVectorGenerationAndSemanticCandidates (0.15s)
 PASS
-ok  	viralmind/internal/retrieval	2.594s
+ok  	viralmind/internal/retrieval	1.047s
 === RUN   TestSettingsDefaultsRoundTripAndValidation
---- PASS: TestSettingsDefaultsRoundTripAndValidation (0.07s)
+--- PASS: TestSettingsDefaultsRoundTripAndValidation (0.11s)
 PASS
-ok  	viralmind/internal/settings	0.152s
+ok  	viralmind/internal/settings	0.223s
 === RUN   TestSQLiteCapabilitiesAndBackup
     db_test.go:23: sqlite_version=3.54.1
---- PASS: TestSQLiteCapabilitiesAndBackup (0.10s)
+--- PASS: TestSQLiteCapabilitiesAndBackup (0.14s)
 === RUN   TestFreshDatabaseIsEmptyAndSurvivesReopen
---- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.04s)
+--- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.05s)
 === RUN   TestMigrationsApplyOnceAndSeedDefaults
---- PASS: TestMigrationsApplyOnceAndSeedDefaults (0.09s)
+--- PASS: TestMigrationsApplyOnceAndSeedDefaults (0.14s)
 === RUN   TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration
---- PASS: TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration (0.10s)
+--- PASS: TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration (0.14s)
 PASS
-ok  	viralmind/internal/store/sqlite	0.396s
+ok  	viralmind/internal/store/sqlite	0.568s
 === RUN   TestClaimLeaseExpiryCompleteAndIdempotency
---- PASS: TestClaimLeaseExpiryCompleteAndIdempotency (0.07s)
+--- PASS: TestClaimLeaseExpiryCompleteAndIdempotency (0.14s)
 === RUN   TestPauseResumeCancelAndRetry
---- PASS: TestPauseResumeCancelAndRetry (0.07s)
+--- PASS: TestPauseResumeCancelAndRetry (0.09s)
 === RUN   TestRetryBackoffAuthPauseAndTerminalFailure
---- PASS: TestRetryBackoffAuthPauseAndTerminalFailure (0.06s)
+--- PASS: TestRetryBackoffAuthPauseAndTerminalFailure (0.13s)
 === RUN   TestRecoverOnStartupAndAtomicCompletion
---- PASS: TestRecoverOnStartupAndAtomicCompletion (0.06s)
+--- PASS: TestRecoverOnStartupAndAtomicCompletion (0.09s)
 === RUN   TestJobItemsCheckpoint
---- PASS: TestJobItemsCheckpoint (0.06s)
+--- PASS: TestJobItemsCheckpoint (0.09s)
 === RUN   TestWorkerRetriesThenSucceeds
---- PASS: TestWorkerRetriesThenSucceeds (0.08s)
+--- PASS: TestWorkerRetriesThenSucceeds (0.11s)
 === RUN   TestWorkerCancelAndPauseInterruptActiveHandler
---- PASS: TestWorkerCancelAndPauseInterruptActiveHandler (0.08s)
+--- PASS: TestWorkerCancelAndPauseInterruptActiveHandler (0.10s)
 === RUN   TestWorkerShutdownRequeuesAndSecondEngineResumes
---- PASS: TestWorkerShutdownRequeuesAndSecondEngineResumes (0.06s)
+--- PASS: TestWorkerShutdownRequeuesAndSecondEngineResumes (0.09s)
 === RUN   TestWorkerConcurrencyLimit
---- PASS: TestWorkerConcurrencyLimit (0.20s)
+--- PASS: TestWorkerConcurrencyLimit (0.21s)
 PASS
-ok  	viralmind/internal/tasks	0.829s
+ok  	viralmind/internal/tasks	1.174s
 === RUN   TestAnalysisValidationEvidenceAxesAndCurrentPointer
---- PASS: TestAnalysisValidationEvidenceAxesAndCurrentPointer (0.12s)
+--- PASS: TestAnalysisValidationEvidenceAxesAndCurrentPointer (0.19s)
 === RUN   TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision
---- PASS: TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision (0.10s)
+--- PASS: TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision (0.18s)
 === RUN   TestAutoAnalyzeJobRetriesThenPublishes
---- PASS: TestAutoAnalyzeJobRetriesThenPublishes (1.12s)
+--- PASS: TestAutoAnalyzeJobRetriesThenPublishes (1.18s)
 === RUN   TestProfileCountsDenominatorUnclassifiedFailedAndGaps
 --- PASS: TestProfileCountsDenominatorUnclassifiedFailedAndGaps (0.10s)
 === RUN   TestReviewFrozenSnapshotCoverageReportStaleAndControls
 --- PASS: TestReviewFrozenSnapshotCoverageReportStaleAndControls (0.11s)
 === RUN   TestWikiInductionMergeConflictRollbackInvalidationAndRepair
---- PASS: TestWikiInductionMergeConflictRollbackInvalidationAndRepair (0.15s)
+--- PASS: TestWikiInductionMergeConflictRollbackInvalidationAndRepair (0.11s)
 === RUN   TestWikiIngestSkipsAlreadyProcessedAndStalePlan
 --- PASS: TestWikiIngestSkipsAlreadyProcessedAndStalePlan (0.10s)
 PASS
-ok  	viralmind/internal/wiki	1.920s
+ok  	viralmind/internal/wiki	2.108s

@@ -5,7 +5,7 @@
 | 验收 | 当前状态 | 证据 / 缺口 |
 |---|---|---|
 | A01 | PASS | Wails 全量构建 exit 0；隔离目录真实启动 ViralMind AI，app.ready schema12；SQLite WAL/FTS5 单测；无外部业务依赖（evidence/P6.2-*）。 |
-| A02 / A02a | PARTIAL | A02a P0.1/P0.2 真实启动/重开已过；案例落库真实重启仅由临时 DB 单测覆盖，未在 Wails UI 重启回读。 |
+| A02 / A02a | PASS | A02a 空库真实启动/重开通过；新增 TestRuntimePersistsProductAndCaseAcrossReopen：真实 app.Open→保存产品/案例→Close→再 Open→Get 回读原文/版本，持久化且仅1产品1案例无样例。 |
 | A03 | PARTIAL | product 单测 + 前端产品表单/删除测试；未做原生 Wails 点击 E2E。 |
 | A04 | PARTIAL | 案例修订/保真/恢复/标签来源单测 + 案例 UI 测试；原生 E2E 未做。 |
 | A05 | PARTIAL | 批量预览/提交/重试/本地文件文本 UI + 后端单测；原生 E2E 未做。 |
