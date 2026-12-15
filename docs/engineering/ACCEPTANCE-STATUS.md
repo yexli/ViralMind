@@ -26,7 +26,7 @@
 | A20 | PASS（冻结聚合 + 真实模型综合） | 冻结快照、完整覆盖、失败清单、断点、暂停恢复取消、报告不改写测试与 UI；真实 DeepSeek 仅基于冻结聚合生成综合 summary/5 findings/4 recommendations（review-synthesis-v1，schema校验，不可用/失败降级），原确定性数字/notes未改。 |
 | A21 | PARTIAL | 迭代父版/版本号/独立证据/六方向+自定义/产品修订提示单测与 UI；真实 sharpen_hook 迭代 v2 通过；收藏可查询测试通过；其余方向模型实测未做。 |
 | A22 | PASS（单测 + UI 测试） | feedback 版本外键、NULL vs 0、多次观察、查看/删除；不参与 Wiki/检索。 |
-| A23 | PARTIAL | 29 PNG：22 原静态桥 + 6 张 1366/1440/1920 × DPR1/1.25 Chromium模拟静态桥（6/6无溢出）+ 1 张真实后端浏览器截图；wails dev HTTP DevServer 无mock烟测8步通过（GetHealth/UI新建产品/ProductList）；**不是 native窗口点击E2E**，DPR1.25不是Windows原生缩放，仍缺 native 全流程与真实125%实机对照；dev有1次ipc.js噪声。 |
+| A23 | PARTIAL（实机截图已补） | 29 PNG（22 原静态桥+6 DPR模拟静态桥+1真实后端浏览器）+4张真实Wails窗口webp：原生 UIA 三页导航/产品表单必填校验/关闭成功（A23-native-window-uia.md）；wails dev真实后端烟测8步通过。仍缺 native 文件选择+保存全流程、真实Windows125%DPI对照与九项native E2E；dev有1次ipc.js噪声。 |
 | A24 / A24a | PARTIAL | 备份创建/哈希/恶意归档拒绝/恢复清单/启动交换与旧数据保留单测 + UI；未做真实 Wails 备份按钮点击；升级回滚只到迁移备份逻辑。 |
 | A25 | PARTIAL | NSIS 安装→启动→卸载→快捷方式消失→用户数据保留实测；单实例有单测；未单独验证无 WebView2 机器的系统依赖（当前随包嵌入）。安装包未签名。 |
 | A26 / A26a / A26b | PARTIAL | DPAPI、日志脱敏、密钥不回传/地址变化不复用/失败不覆盖测试；依赖许可证在 DEPENDENCIES；未做真实第三方渗透/全量依赖审计。 |

@@ -21,7 +21,7 @@
 | P5.2 完整深度复盘 | IN_PROGRESS | 冻结快照/覆盖/失败/过期/暂停恢复取消；真实 DeepSeek 模型综合 summary+5 findings+4 recs（review-synthesis-v1），失败降级；UI 显示限制 | 原生 E2E；A09/A20 完整收口等 |
 | P5.3 差异化查重与创意迭代 | IN_PROGRESS | 本地四维候选 + 真实 DeepSeek AI 结构复核（4候选×四维 reason+差异建议，compare-ai-v1，失败回退）；迭代/证据/UI tests | 原生 E2E；其余迭代方向只做契约测试 |
 | P5.4 实际效果反馈 | IN_PROGRESS | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
-| P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%（机器标注）；29 PNG（22 原 + 6 DPI 静态桥 + 1 真实后端浏览器）；95 tests；真实全链路 | 人工盲评/Wiki组/第二轮/性能基准未做；hybrid 对1条零相关误引1/1；native点击E2E与真实Windows 125%DPI未做 |
+| P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%；29 PNG +4 原生Wails窗口webp（UIA三页导航+产品表单校验）；95 tests；真实全链路 | 人工盲评/Wiki组/第二轮/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
 | P6.2 Windows 安装、备份恢复与发布 | IN_PROGRESS | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
 
 ## 2026-12-16 集成结果（上表与下文为准）
@@ -37,6 +37,7 @@
 
 - 新增 `frontend/e2e/a23-dpi-static-bridge.cjs`：1366×768、1440×900、1920×1080 × DPR 1/1.25（Chromium deviceScaleFactor 模拟）共 6 张工作台截图；6/6 issues=[]、consoleErrors=[]；三栏 280 / 动态 / 350，无 overflow/overlap。证据 `docs/engineering/screenshots/a23-workspace-*.png`、`docs/engineering/evidence/A23-dpi-measurements.json`、A23-dpi-screenshots.md。
 - 尝试对真实 exe 的 WebView2 挂 CDP 失败（9333 ECONNREFUSED；环境变量被 webviewloader 重写，不修改生产代码）。改用 `wails dev` HTTP DevServer（localhost:34115）无 mock bridge 的 Playwright 浏览器烟测：真实 GetHealth ready/schema12，经 UI 新建产品并 ProductList 回读（8 步通过），另 1 张截图。*不是* native 窗口点击 E2E。
+- 后续 CUA 真实窗口 UIA 验证补 4 张实机 webp（`a23-native-window-*.webp`）：Invoke 产品库→新增产品→setValue 名称/标签→Toggle 确认→保存出现必填错误「请先选择产品白底图」→取消→知识库/设置→回工作台→原生关闭按钮退出。证据 `A23-native-window-uia.md`。仍非完整九项 native 流程。
 - dev 模式出现 1 次 pageerror（/wails/ipc.js nodes null）及 host reject/runtime:ready unknown message 告警；后续 UI 操作成功。仍缺 native 窗口完整点击、真实 Windows 125% 缩放实机截图，A23 仍 PARTIAL。
 
 ## A19/A20 模型查重复核与模型综合复盘（2026-12-16）
