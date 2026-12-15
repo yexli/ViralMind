@@ -1,0 +1,2717 @@
+{
+  "dataset": "docs/engineering/eval/testset-v2.json",
+  "generatedAt": "2026-12-15T17:31:24Z",
+  "fts": {
+    "name": "FTS",
+    "label": "keyword-only baseline (no embedding assigned, declared scopes)",
+    "queries": [
+      {
+        "id": "q01",
+        "kind": "near_expression",
+        "query": "早高峰站台闷热，想让脸保持干爽的随身小物",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-01",
+          "fan-04"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q02",
+        "kind": "normal",
+        "query": "手持风扇三档风力，放口袋会不会硌",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-05",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-01",
+          "fan-05"
+        ],
+        "hitTitles": [
+          "地铁口排队五分钟，妆花了",
+          "买之前先看这三个劝退点"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q03",
+        "kind": "near_expression",
+        "query": "办公室午后手边送风，能收进柜子的便携设备",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-06",
+          "fan-02"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q04",
+        "kind": "two_char",
+        "query": "桌搭 桌面小风扇怎么摆更稳",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-02",
+          "fan-06",
+          "fan-07",
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-07",
+          "fan-02"
+        ],
+        "hitTitles": [
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大"
+        ],
+        "matchedCount": 2,
+        "recall": 0.5,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q05",
+        "kind": "normal",
+        "query": "折叠风扇在野餐和通勤场景怎么打分",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-04",
+          "fan-10"
+        ],
+        "hitTitles": [
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q06",
+        "kind": "normal",
+        "query": "风扇放冰箱冷藏再吹冷风靠谱吗",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-09"
+        ],
+        "hitIds": [
+          "fan-09"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q07",
+        "kind": "near_expression",
+        "query": "拉杆箱塞到爆，如何让鼓鼓的冬装体积缩下去",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-01",
+          "bag-02",
+          "bag-03"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q08",
+        "kind": "normal",
+        "query": "带娃旅行装箱清单应该包含哪些物品",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-04",
+          "bag-05"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q09",
+        "kind": "normal",
+        "query": "压缩袋立放还是平铺，箱型怎么选",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-03",
+          "bag-06",
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-04",
+          "bag-10",
+          "bag-09",
+          "bag-01",
+          "bag-03",
+          "bag-06",
+          "bag-05",
+          "bag-07"
+        ],
+        "hitTitles": [
+          "带娃出行压缩袋清单",
+          "别急着买压缩袋先看这",
+          "酒店退房这样收不狼狈",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃旅行收纳清单法",
+          "别再用吸尘器猛抽气"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q10",
+        "kind": "normal",
+        "query": "吸尘器抽压缩袋会伤衣服和阀门吗",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-07"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-08",
+          "bag-04",
+          "bag-10",
+          "bag-09",
+          "bag-01",
+          "bag-03",
+          "bag-06",
+          "bag-05"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "六十秒压完一周行李",
+          "带娃出行压缩袋清单",
+          "别急着买压缩袋先看这",
+          "酒店退房这样收不狼狈",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃旅行收纳清单法"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q11",
+        "kind": "near_expression",
+        "query": "离开住处前十分钟，怎样把穿过和没穿过的衣服分开收",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-09"
+        ],
+        "hitTitles": [
+          "酒店退房这样收不狼狈"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q12",
+        "kind": "normal",
+        "query": "六十秒快速打包一周行李的挑战",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-08"
+        ],
+        "hitIds": [
+          "bag-08"
+        ],
+        "hitTitles": [
+          "六十秒压完一周行李"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q13",
+        "kind": "normal",
+        "query": "儿童保温吸管杯倒置不漏水要看哪些细节",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-01",
+          "cup-02",
+          "cup-05"
+        ],
+        "hitIds": [
+          "cup-06",
+          "cup-04",
+          "cup-05",
+          "cup-02",
+          "cup-01",
+          "cup-10",
+          "cup-08"
+        ],
+        "hitTitles": [
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "三个细节决定儿童保温杯好不好用",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q14",
+        "kind": "near_expression",
+        "query": "小朋友在园里单手开合饮水，家长担心水温过高",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-03",
+          "cup-04"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q15",
+        "kind": "normal",
+        "query": "儿童保温杯哪些部位容易藏水难清洗",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-06",
+          "cup-09"
+        ],
+        "hitIds": [
+          "cup-04",
+          "cup-06"
+        ],
+        "hitTitles": [
+          "三个细节决定儿童保温杯好不好用",
+          "先别下单！儿童保温吸管杯容易踩的坑"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q16",
+        "kind": "normal",
+        "query": "上学日吸管杯从早到晚的保温流程",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-07",
+          "cup-10"
+        ],
+        "hitIds": [
+          "cup-10",
+          "cup-05",
+          "cup-02",
+          "cup-08",
+          "cup-06",
+          "cup-01"
+        ],
+        "hitTitles": [
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "孩子水杯又漏水？书包里的作业本遭殃"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q17",
+        "kind": "cross_category",
+        "query": "带娃出门既要压缩行李，又要给孩子准备不漏的水杯",
+        "scope": "all",
+        "expected": [
+          "bag-04",
+          "bag-05",
+          "cup-01",
+          "cup-03"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "cup-01"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "孩子水杯又漏水？书包里的作业本遭殃"
+        ],
+        "matchedCount": 3,
+        "recall": 0.75,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q18",
+        "kind": "cross_category",
+        "query": "酷暑长队和异地行程里，哪些小物能避免尴尬",
+        "scope": "all",
+        "expected": [
+          "fan-01",
+          "fan-10",
+          "bag-09"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q19",
+        "kind": "no_relevant",
+        "query": "汽车轮胎胎压监测报警怎么复位",
+        "scope": "all",
+        "expected": null,
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q20",
+        "kind": "normal",
+        "query": "风扇立桌上容易倒，手持还是放杯子旁",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-08"
+        ],
+        "hitTitles": [
+          "别把它立在桌上，我踩过的坑"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      }
+    ],
+    "macroRecall": 61.84,
+    "nonEmptyQueries": 19,
+    "zeroRelevantQueries": 1,
+    "zeroRelevantWithHits": 0,
+    "sourceIssueCount": 0,
+    "sourceTruthCheck": true
+  },
+  "hybrid": {
+    "name": "HYBRID",
+    "label": "real bge-m3 hybrid-rrf baseline (declared scopes)",
+    "queries": [
+      {
+        "id": "q01",
+        "kind": "near_expression",
+        "query": "早高峰站台闷热，想让脸保持干爽的随身小物",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-01",
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-01",
+          "fan-10",
+          "fan-03",
+          "fan-08",
+          "fan-09",
+          "fan-04",
+          "fan-05",
+          "fan-06",
+          "fan-02",
+          "fan-07"
+        ],
+        "hitTitles": [
+          "地铁口排队五分钟，妆花了",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "别把它立在桌上，我踩过的坑",
+          "以前那套降温方法，现在别用了",
+          "三个场景给折叠风扇打分",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "手掌大的风扇，展开后风有多大",
+          "展开前后对比，它到底占多大地方"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q02",
+        "kind": "normal",
+        "query": "手持风扇三档风力，放口袋会不会硌",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-05",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-05",
+          "fan-01",
+          "fan-02",
+          "fan-07",
+          "fan-04",
+          "fan-08",
+          "fan-10",
+          "fan-03",
+          "fan-09",
+          "fan-06"
+        ],
+        "hitTitles": [
+          "买之前先看这三个劝退点",
+          "地铁口排队五分钟，妆花了",
+          "手掌大的风扇，展开后风有多大",
+          "展开前后对比，它到底占多大地方",
+          "三个场景给折叠风扇打分",
+          "别把它立在桌上，我踩过的坑",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "以前那套降温方法，现在别用了",
+          "工位下午三点的救命小台扇"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q03",
+        "kind": "near_expression",
+        "query": "办公室午后手边送风，能收进柜子的便携设备",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-06",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-08",
+          "fan-06",
+          "fan-02",
+          "fan-07",
+          "fan-05",
+          "fan-04",
+          "fan-10",
+          "fan-03",
+          "fan-01",
+          "fan-09"
+        ],
+        "hitTitles": [
+          "别把它立在桌上，我踩过的坑",
+          "工位下午三点的救命小台扇",
+          "手掌大的风扇，展开后风有多大",
+          "展开前后对比，它到底占多大地方",
+          "买之前先看这三个劝退点",
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "地铁口排队五分钟，妆花了",
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q04",
+        "kind": "two_char",
+        "query": "桌搭 桌面小风扇怎么摆更稳",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-02",
+          "fan-06",
+          "fan-07",
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-07",
+          "fan-02",
+          "fan-08",
+          "fan-04",
+          "fan-06",
+          "fan-09",
+          "fan-05",
+          "fan-10",
+          "fan-01",
+          "fan-03"
+        ],
+        "hitTitles": [
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大",
+          "别把它立在桌上，我踩过的坑",
+          "三个场景给折叠风扇打分",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "买之前先看这三个劝退点",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "出门包里最不后悔带的小东西"
+        ],
+        "matchedCount": 4,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q05",
+        "kind": "normal",
+        "query": "折叠风扇在野餐和通勤场景怎么打分",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-04",
+          "fan-10",
+          "fan-05",
+          "fan-01",
+          "fan-07",
+          "fan-02",
+          "fan-08",
+          "fan-03",
+          "fan-06",
+          "fan-09"
+        ],
+        "hitTitles": [
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "买之前先看这三个劝退点",
+          "地铁口排队五分钟，妆花了",
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大",
+          "别把它立在桌上，我踩过的坑",
+          "出门包里最不后悔带的小东西",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q06",
+        "kind": "normal",
+        "query": "风扇放冰箱冷藏再吹冷风靠谱吗",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-09"
+        ],
+        "hitIds": [
+          "fan-09",
+          "fan-05",
+          "fan-08",
+          "fan-02",
+          "fan-04",
+          "fan-10",
+          "fan-06",
+          "fan-07",
+          "fan-01",
+          "fan-03"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了",
+          "买之前先看这三个劝退点",
+          "别把它立在桌上，我踩过的坑",
+          "手掌大的风扇，展开后风有多大",
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "工位下午三点的救命小台扇",
+          "展开前后对比，它到底占多大地方",
+          "地铁口排队五分钟，妆花了",
+          "出门包里最不后悔带的小东西"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q07",
+        "kind": "near_expression",
+        "query": "拉杆箱塞到爆，如何让鼓鼓的冬装体积缩下去",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-01",
+          "bag-02",
+          "bag-03"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-01",
+          "bag-02",
+          "bag-10",
+          "bag-03",
+          "bag-06",
+          "bag-04",
+          "bag-08",
+          "bag-05",
+          "bag-09"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "旅行箱爆满先别硬塞",
+          "不是箱子小是空气多",
+          "别急着买压缩袋先看这",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃出行压缩袋清单",
+          "六十秒压完一周行李",
+          "带娃旅行收纳清单法",
+          "酒店退房这样收不狼狈"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q08",
+        "kind": "normal",
+        "query": "带娃旅行装箱清单应该包含哪些物品",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-04",
+          "bag-05"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "bag-01",
+          "bag-03",
+          "bag-10",
+          "bag-02",
+          "bag-08",
+          "bag-09",
+          "bag-06",
+          "bag-07"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "别急着买压缩袋先看这",
+          "不是箱子小是空气多",
+          "六十秒压完一周行李",
+          "酒店退房这样收不狼狈",
+          "立放最省空间？先看箱型",
+          "别再用吸尘器猛抽气"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q09",
+        "kind": "normal",
+        "query": "压缩袋立放还是平铺，箱型怎么选",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-03",
+          "bag-06",
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-10",
+          "bag-04",
+          "bag-06",
+          "bag-03",
+          "bag-01",
+          "bag-09",
+          "bag-05",
+          "bag-07",
+          "bag-02",
+          "bag-08"
+        ],
+        "hitTitles": [
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "立放最省空间？先看箱型",
+          "三件羽绒服压成一本书",
+          "旅行箱爆满先别硬塞",
+          "酒店退房这样收不狼狈",
+          "带娃旅行收纳清单法",
+          "别再用吸尘器猛抽气",
+          "不是箱子小是空气多",
+          "六十秒压完一周行李"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q10",
+        "kind": "normal",
+        "query": "吸尘器抽压缩袋会伤衣服和阀门吗",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-07"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-08",
+          "bag-10",
+          "bag-04",
+          "bag-01",
+          "bag-09",
+          "bag-06",
+          "bag-03",
+          "bag-05",
+          "bag-02"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "六十秒压完一周行李",
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "旅行箱爆满先别硬塞",
+          "酒店退房这样收不狼狈",
+          "立放最省空间？先看箱型",
+          "三件羽绒服压成一本书",
+          "带娃旅行收纳清单法",
+          "不是箱子小是空气多"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q11",
+        "kind": "near_expression",
+        "query": "离开住处前十分钟，怎样把穿过和没穿过的衣服分开收",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-09",
+          "bag-08",
+          "bag-02",
+          "bag-03",
+          "bag-01",
+          "bag-07",
+          "bag-05",
+          "bag-04",
+          "bag-10",
+          "bag-06"
+        ],
+        "hitTitles": [
+          "酒店退房这样收不狼狈",
+          "六十秒压完一周行李",
+          "不是箱子小是空气多",
+          "三件羽绒服压成一本书",
+          "旅行箱爆满先别硬塞",
+          "别再用吸尘器猛抽气",
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "别急着买压缩袋先看这",
+          "立放最省空间？先看箱型"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q12",
+        "kind": "normal",
+        "query": "六十秒快速打包一周行李的挑战",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-08"
+        ],
+        "hitIds": [
+          "bag-08",
+          "bag-01",
+          "bag-03",
+          "bag-09",
+          "bag-02",
+          "bag-10",
+          "bag-04",
+          "bag-05",
+          "bag-07",
+          "bag-06"
+        ],
+        "hitTitles": [
+          "六十秒压完一周行李",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "酒店退房这样收不狼狈",
+          "不是箱子小是空气多",
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "带娃旅行收纳清单法",
+          "别再用吸尘器猛抽气",
+          "立放最省空间？先看箱型"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q13",
+        "kind": "normal",
+        "query": "儿童保温吸管杯倒置不漏水要看哪些细节",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-01",
+          "cup-02",
+          "cup-05"
+        ],
+        "hitIds": [
+          "cup-05",
+          "cup-04",
+          "cup-06",
+          "cup-02",
+          "cup-01",
+          "cup-10",
+          "cup-08",
+          "cup-03",
+          "cup-09",
+          "cup-07"
+        ],
+        "hitTitles": [
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "三个细节决定儿童保温杯好不好用",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "十五秒快剪：上学带水全套流程"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q14",
+        "kind": "near_expression",
+        "query": "小朋友在园里单手开合饮水，家长担心水温过高",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-03",
+          "cup-04"
+        ],
+        "hitIds": [
+          "cup-03",
+          "cup-09",
+          "cup-10",
+          "cup-07",
+          "cup-05",
+          "cup-01",
+          "cup-06",
+          "cup-08",
+          "cup-02",
+          "cup-04"
+        ],
+        "hitTitles": [
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "上学日一天：一只吸管杯的十二小时",
+          "十五秒快剪：上学带水全套流程",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "三个细节决定儿童保温杯好不好用"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q15",
+        "kind": "normal",
+        "query": "儿童保温杯哪些部位容易藏水难清洗",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-06",
+          "cup-09"
+        ],
+        "hitIds": [
+          "cup-06",
+          "cup-04",
+          "cup-09",
+          "cup-01",
+          "cup-02",
+          "cup-05",
+          "cup-03",
+          "cup-10",
+          "cup-08",
+          "cup-07"
+        ],
+        "hitTitles": [
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "三个细节决定儿童保温杯好不好用",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "十五秒快剪：上学带水全套流程"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q16",
+        "kind": "normal",
+        "query": "上学日吸管杯从早到晚的保温流程",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-07",
+          "cup-10"
+        ],
+        "hitIds": [
+          "cup-10",
+          "cup-05",
+          "cup-02",
+          "cup-08",
+          "cup-06",
+          "cup-01",
+          "cup-07",
+          "cup-03",
+          "cup-09",
+          "cup-04"
+        ],
+        "hitTitles": [
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "十五秒快剪：上学带水全套流程",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "三个细节决定儿童保温杯好不好用"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q17",
+        "kind": "cross_category",
+        "query": "带娃出门既要压缩行李，又要给孩子准备不漏的水杯",
+        "scope": "all",
+        "expected": [
+          "bag-04",
+          "bag-05",
+          "cup-01",
+          "cup-03"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "cup-01",
+          "cup-07",
+          "cup-02",
+          "cup-08",
+          "bag-01",
+          "bag-10",
+          "cup-10",
+          "cup-05"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "十五秒快剪：上学带水全套流程",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "旅行箱爆满先别硬塞",
+          "别急着买压缩袋先看这",
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看"
+        ],
+        "matchedCount": 3,
+        "recall": 0.75,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q18",
+        "kind": "cross_category",
+        "query": "酷暑长队和异地行程里，哪些小物能避免尴尬",
+        "scope": "all",
+        "expected": [
+          "fan-01",
+          "fan-10",
+          "bag-09"
+        ],
+        "hitIds": [
+          "fan-03",
+          "fan-08",
+          "fan-10",
+          "fan-01",
+          "fan-05",
+          "fan-06",
+          "fan-09",
+          "fan-04",
+          "bag-04",
+          "bag-02"
+        ],
+        "hitTitles": [
+          "出门包里最不后悔带的小东西",
+          "别把它立在桌上，我踩过的坑",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "三个场景给折叠风扇打分",
+          "带娃出行压缩袋清单",
+          "不是箱子小是空气多"
+        ],
+        "matchedCount": 2,
+        "recall": 0.6666666666666666,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q19",
+        "kind": "no_relevant",
+        "query": "汽车轮胎胎压监测报警怎么复位",
+        "scope": "all",
+        "expected": null,
+        "hitIds": [
+          "fan-09",
+          "fan-06",
+          "fan-08",
+          "fan-05",
+          "cup-03",
+          "cup-08",
+          "fan-10",
+          "fan-01",
+          "fan-04",
+          "bag-10"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了",
+          "工位下午三点的救命小台扇",
+          "别把它立在桌上，我踩过的坑",
+          "买之前先看这三个劝退点",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "三个场景给折叠风扇打分",
+          "别急着买压缩袋先看这"
+        ],
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q20",
+        "kind": "normal",
+        "query": "风扇立桌上容易倒，手持还是放杯子旁",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-08",
+          "fan-07",
+          "fan-04",
+          "fan-02",
+          "fan-05",
+          "fan-06",
+          "fan-09",
+          "fan-10",
+          "fan-01",
+          "fan-03"
+        ],
+        "hitTitles": [
+          "别把它立在桌上，我踩过的坑",
+          "展开前后对比，它到底占多大地方",
+          "三个场景给折叠风扇打分",
+          "手掌大的风扇，展开后风有多大",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "出门包里最不后悔带的小东西"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      }
+    ],
+    "macroRecall": 96.93,
+    "nonEmptyQueries": 19,
+    "zeroRelevantQueries": 1,
+    "zeroRelevantWithHits": 1,
+    "sourceIssueCount": 0,
+    "sourceTruthCheck": true
+  },
+  "globalFts": {
+    "name": "GLOBAL-FTS",
+    "label": "keyword-only, scope ignored for discriminative Recall@10 over 30 cases",
+    "queries": [
+      {
+        "id": "q01",
+        "kind": "near_expression",
+        "query": "早高峰站台闷热，想让脸保持干爽的随身小物",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-01",
+          "fan-04"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q02",
+        "kind": "normal",
+        "query": "手持风扇三档风力，放口袋会不会硌",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-05",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-01",
+          "fan-05"
+        ],
+        "hitTitles": [
+          "地铁口排队五分钟，妆花了",
+          "买之前先看这三个劝退点"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q03",
+        "kind": "near_expression",
+        "query": "办公室午后手边送风，能收进柜子的便携设备",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-06",
+          "fan-02"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q04",
+        "kind": "two_char",
+        "query": "桌搭 桌面小风扇怎么摆更稳",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-02",
+          "fan-06",
+          "fan-07",
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-07",
+          "fan-02"
+        ],
+        "hitTitles": [
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大"
+        ],
+        "matchedCount": 2,
+        "recall": 0.5,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q05",
+        "kind": "normal",
+        "query": "折叠风扇在野餐和通勤场景怎么打分",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-04",
+          "fan-10"
+        ],
+        "hitTitles": [
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q06",
+        "kind": "normal",
+        "query": "风扇放冰箱冷藏再吹冷风靠谱吗",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-09"
+        ],
+        "hitIds": [
+          "fan-09"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q07",
+        "kind": "near_expression",
+        "query": "拉杆箱塞到爆，如何让鼓鼓的冬装体积缩下去",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-01",
+          "bag-02",
+          "bag-03"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q08",
+        "kind": "normal",
+        "query": "带娃旅行装箱清单应该包含哪些物品",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-04",
+          "bag-05"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q09",
+        "kind": "normal",
+        "query": "压缩袋立放还是平铺，箱型怎么选",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-03",
+          "bag-06",
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-04",
+          "bag-10",
+          "bag-09",
+          "bag-01",
+          "bag-03",
+          "bag-06",
+          "bag-05",
+          "bag-07"
+        ],
+        "hitTitles": [
+          "带娃出行压缩袋清单",
+          "别急着买压缩袋先看这",
+          "酒店退房这样收不狼狈",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃旅行收纳清单法",
+          "别再用吸尘器猛抽气"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q10",
+        "kind": "normal",
+        "query": "吸尘器抽压缩袋会伤衣服和阀门吗",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-07"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-08",
+          "bag-04",
+          "bag-10",
+          "bag-09",
+          "bag-01",
+          "bag-03",
+          "bag-06",
+          "bag-05"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "六十秒压完一周行李",
+          "带娃出行压缩袋清单",
+          "别急着买压缩袋先看这",
+          "酒店退房这样收不狼狈",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃旅行收纳清单法"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q11",
+        "kind": "near_expression",
+        "query": "离开住处前十分钟，怎样把穿过和没穿过的衣服分开收",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-09",
+          "fan-09"
+        ],
+        "hitTitles": [
+          "酒店退房这样收不狼狈",
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q12",
+        "kind": "normal",
+        "query": "六十秒快速打包一周行李的挑战",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-08"
+        ],
+        "hitIds": [
+          "bag-08"
+        ],
+        "hitTitles": [
+          "六十秒压完一周行李"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q13",
+        "kind": "normal",
+        "query": "儿童保温吸管杯倒置不漏水要看哪些细节",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-01",
+          "cup-02",
+          "cup-05"
+        ],
+        "hitIds": [
+          "cup-06",
+          "cup-04",
+          "cup-05",
+          "cup-02",
+          "cup-01",
+          "cup-10",
+          "cup-08"
+        ],
+        "hitTitles": [
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "三个细节决定儿童保温杯好不好用",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q14",
+        "kind": "near_expression",
+        "query": "小朋友在园里单手开合饮水，家长担心水温过高",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-03",
+          "cup-04"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q15",
+        "kind": "normal",
+        "query": "儿童保温杯哪些部位容易藏水难清洗",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-06",
+          "cup-09"
+        ],
+        "hitIds": [
+          "cup-04",
+          "cup-06"
+        ],
+        "hitTitles": [
+          "三个细节决定儿童保温杯好不好用",
+          "先别下单！儿童保温吸管杯容易踩的坑"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q16",
+        "kind": "normal",
+        "query": "上学日吸管杯从早到晚的保温流程",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-07",
+          "cup-10"
+        ],
+        "hitIds": [
+          "cup-10",
+          "cup-05",
+          "cup-02",
+          "cup-08",
+          "cup-06",
+          "cup-01"
+        ],
+        "hitTitles": [
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "孩子水杯又漏水？书包里的作业本遭殃"
+        ],
+        "matchedCount": 1,
+        "recall": 0.5,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q17",
+        "kind": "cross_category",
+        "query": "带娃出门既要压缩行李，又要给孩子准备不漏的水杯",
+        "scope": "all",
+        "expected": [
+          "bag-04",
+          "bag-05",
+          "cup-01",
+          "cup-03"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "cup-01"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "孩子水杯又漏水？书包里的作业本遭殃"
+        ],
+        "matchedCount": 3,
+        "recall": 0.75,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q18",
+        "kind": "cross_category",
+        "query": "酷暑长队和异地行程里，哪些小物能避免尴尬",
+        "scope": "all",
+        "expected": [
+          "fan-01",
+          "fan-10",
+          "bag-09"
+        ],
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q19",
+        "kind": "no_relevant",
+        "query": "汽车轮胎胎压监测报警怎么复位",
+        "scope": "all",
+        "expected": null,
+        "hitIds": [],
+        "hitTitles": null,
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "mixed",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q20",
+        "kind": "normal",
+        "query": "风扇立桌上容易倒，手持还是放杯子旁",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-08"
+        ],
+        "hitIds": [
+          "bag-03",
+          "fan-08"
+        ],
+        "hitTitles": [
+          "三件羽绒服压成一本书",
+          "别把它立在桌上，我踩过的坑"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "fts5-trigram",
+        "vectorUsed": false,
+        "degraded": false,
+        "sourceIssues": null
+      }
+    ],
+    "macroRecall": 61.84,
+    "nonEmptyQueries": 19,
+    "zeroRelevantQueries": 1,
+    "zeroRelevantWithHits": 0,
+    "sourceIssueCount": 0,
+    "sourceTruthCheck": true
+  },
+  "globalHybrid": {
+    "name": "GLOBAL-HYBRID",
+    "label": "real bge-m3 hybrid-rrf, scope ignored for discriminative Recall@10 over 30 cases",
+    "queries": [
+      {
+        "id": "q01",
+        "kind": "near_expression",
+        "query": "早高峰站台闷热，想让脸保持干爽的随身小物",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-01",
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-01",
+          "fan-10",
+          "fan-03",
+          "fan-08",
+          "fan-09",
+          "fan-04",
+          "fan-05",
+          "fan-06",
+          "cup-03",
+          "cup-08"
+        ],
+        "hitTitles": [
+          "地铁口排队五分钟，妆花了",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "别把它立在桌上，我踩过的坑",
+          "以前那套降温方法，现在别用了",
+          "三个场景给折叠风扇打分",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "出门别立放？吸管杯放置方式的另一种说法"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q02",
+        "kind": "normal",
+        "query": "手持风扇三档风力，放口袋会不会硌",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-05",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-05",
+          "fan-01",
+          "fan-02",
+          "fan-07",
+          "fan-04",
+          "fan-08",
+          "fan-10",
+          "fan-03",
+          "fan-09",
+          "bag-07"
+        ],
+        "hitTitles": [
+          "买之前先看这三个劝退点",
+          "地铁口排队五分钟，妆花了",
+          "手掌大的风扇，展开后风有多大",
+          "展开前后对比，它到底占多大地方",
+          "三个场景给折叠风扇打分",
+          "别把它立在桌上，我踩过的坑",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "以前那套降温方法，现在别用了",
+          "别再用吸尘器猛抽气"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q03",
+        "kind": "near_expression",
+        "query": "办公室午后手边送风，能收进柜子的便携设备",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-06",
+          "fan-02"
+        ],
+        "hitIds": [
+          "fan-08",
+          "fan-06",
+          "fan-02",
+          "fan-07",
+          "fan-05",
+          "fan-04",
+          "fan-10",
+          "fan-03",
+          "fan-01",
+          "fan-09"
+        ],
+        "hitTitles": [
+          "别把它立在桌上，我踩过的坑",
+          "工位下午三点的救命小台扇",
+          "手掌大的风扇，展开后风有多大",
+          "展开前后对比，它到底占多大地方",
+          "买之前先看这三个劝退点",
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "出门包里最不后悔带的小东西",
+          "地铁口排队五分钟，妆花了",
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q04",
+        "kind": "two_char",
+        "query": "桌搭 桌面小风扇怎么摆更稳",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-02",
+          "fan-06",
+          "fan-07",
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-07",
+          "fan-02",
+          "fan-08",
+          "fan-04",
+          "fan-06",
+          "fan-09",
+          "fan-05",
+          "fan-10",
+          "fan-01",
+          "bag-06"
+        ],
+        "hitTitles": [
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大",
+          "别把它立在桌上，我踩过的坑",
+          "三个场景给折叠风扇打分",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "买之前先看这三个劝退点",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "立放最省空间？先看箱型"
+        ],
+        "matchedCount": 4,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q05",
+        "kind": "normal",
+        "query": "折叠风扇在野餐和通勤场景怎么打分",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-04"
+        ],
+        "hitIds": [
+          "fan-04",
+          "fan-10",
+          "fan-05",
+          "fan-01",
+          "fan-07",
+          "fan-02",
+          "fan-08",
+          "fan-03",
+          "fan-06",
+          "fan-09"
+        ],
+        "hitTitles": [
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "买之前先看这三个劝退点",
+          "地铁口排队五分钟，妆花了",
+          "展开前后对比，它到底占多大地方",
+          "手掌大的风扇，展开后风有多大",
+          "别把它立在桌上，我踩过的坑",
+          "出门包里最不后悔带的小东西",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q06",
+        "kind": "normal",
+        "query": "风扇放冰箱冷藏再吹冷风靠谱吗",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-09"
+        ],
+        "hitIds": [
+          "fan-09",
+          "fan-05",
+          "fan-08",
+          "bag-07",
+          "fan-02",
+          "fan-04",
+          "fan-10",
+          "fan-06",
+          "fan-01",
+          "fan-07"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了",
+          "买之前先看这三个劝退点",
+          "别把它立在桌上，我踩过的坑",
+          "别再用吸尘器猛抽气",
+          "手掌大的风扇，展开后风有多大",
+          "三个场景给折叠风扇打分",
+          "排队两小时，我靠它撑住了",
+          "工位下午三点的救命小台扇",
+          "地铁口排队五分钟，妆花了",
+          "展开前后对比，它到底占多大地方"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q07",
+        "kind": "near_expression",
+        "query": "拉杆箱塞到爆，如何让鼓鼓的冬装体积缩下去",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-01",
+          "bag-02",
+          "bag-03"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-01",
+          "bag-02",
+          "bag-10",
+          "bag-03",
+          "bag-06",
+          "bag-04",
+          "bag-08",
+          "fan-09",
+          "bag-05"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "旅行箱爆满先别硬塞",
+          "不是箱子小是空气多",
+          "别急着买压缩袋先看这",
+          "三件羽绒服压成一本书",
+          "立放最省空间？先看箱型",
+          "带娃出行压缩袋清单",
+          "六十秒压完一周行李",
+          "以前那套降温方法，现在别用了",
+          "带娃旅行收纳清单法"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q08",
+        "kind": "normal",
+        "query": "带娃旅行装箱清单应该包含哪些物品",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-04",
+          "bag-05"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "fan-03",
+          "bag-01",
+          "bag-03",
+          "bag-10",
+          "bag-02",
+          "cup-02",
+          "bag-08",
+          "cup-07"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "出门包里最不后悔带的小东西",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "别急着买压缩袋先看这",
+          "不是箱子小是空气多",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "六十秒压完一周行李",
+          "十五秒快剪：上学带水全套流程"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q09",
+        "kind": "normal",
+        "query": "压缩袋立放还是平铺，箱型怎么选",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-03",
+          "bag-06",
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-10",
+          "bag-04",
+          "bag-06",
+          "bag-03",
+          "bag-01",
+          "bag-09",
+          "bag-05",
+          "bag-07",
+          "bag-02",
+          "cup-08"
+        ],
+        "hitTitles": [
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "立放最省空间？先看箱型",
+          "三件羽绒服压成一本书",
+          "旅行箱爆满先别硬塞",
+          "酒店退房这样收不狼狈",
+          "带娃旅行收纳清单法",
+          "别再用吸尘器猛抽气",
+          "不是箱子小是空气多",
+          "出门别立放？吸管杯放置方式的另一种说法"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q10",
+        "kind": "normal",
+        "query": "吸尘器抽压缩袋会伤衣服和阀门吗",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-07"
+        ],
+        "hitIds": [
+          "bag-07",
+          "bag-08",
+          "bag-10",
+          "bag-04",
+          "bag-01",
+          "bag-09",
+          "bag-06",
+          "bag-03",
+          "bag-05",
+          "cup-01"
+        ],
+        "hitTitles": [
+          "别再用吸尘器猛抽气",
+          "六十秒压完一周行李",
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "旅行箱爆满先别硬塞",
+          "酒店退房这样收不狼狈",
+          "立放最省空间？先看箱型",
+          "三件羽绒服压成一本书",
+          "带娃旅行收纳清单法",
+          "孩子水杯又漏水？书包里的作业本遭殃"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q11",
+        "kind": "near_expression",
+        "query": "离开住处前十分钟，怎样把穿过和没穿过的衣服分开收",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-09"
+        ],
+        "hitIds": [
+          "bag-09",
+          "fan-09",
+          "bag-08",
+          "bag-02",
+          "bag-03",
+          "bag-01",
+          "fan-01",
+          "bag-07",
+          "bag-05",
+          "bag-04"
+        ],
+        "hitTitles": [
+          "酒店退房这样收不狼狈",
+          "以前那套降温方法，现在别用了",
+          "六十秒压完一周行李",
+          "不是箱子小是空气多",
+          "三件羽绒服压成一本书",
+          "旅行箱爆满先别硬塞",
+          "地铁口排队五分钟，妆花了",
+          "别再用吸尘器猛抽气",
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q12",
+        "kind": "normal",
+        "query": "六十秒快速打包一周行李的挑战",
+        "scope": "current",
+        "productKey": "bag",
+        "expected": [
+          "bag-08"
+        ],
+        "hitIds": [
+          "bag-08",
+          "bag-01",
+          "bag-03",
+          "bag-09",
+          "bag-02",
+          "bag-10",
+          "bag-04",
+          "bag-05",
+          "fan-01",
+          "fan-03"
+        ],
+        "hitTitles": [
+          "六十秒压完一周行李",
+          "旅行箱爆满先别硬塞",
+          "三件羽绒服压成一本书",
+          "酒店退房这样收不狼狈",
+          "不是箱子小是空气多",
+          "别急着买压缩袋先看这",
+          "带娃出行压缩袋清单",
+          "带娃旅行收纳清单法",
+          "地铁口排队五分钟，妆花了",
+          "出门包里最不后悔带的小东西"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q13",
+        "kind": "normal",
+        "query": "儿童保温吸管杯倒置不漏水要看哪些细节",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-01",
+          "cup-02",
+          "cup-05"
+        ],
+        "hitIds": [
+          "cup-05",
+          "cup-04",
+          "cup-06",
+          "cup-02",
+          "cup-01",
+          "cup-10",
+          "cup-08",
+          "cup-03",
+          "cup-09",
+          "cup-07"
+        ],
+        "hitTitles": [
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "三个细节决定儿童保温杯好不好用",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "十五秒快剪：上学带水全套流程"
+        ],
+        "matchedCount": 3,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q14",
+        "kind": "near_expression",
+        "query": "小朋友在园里单手开合饮水，家长担心水温过高",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-03",
+          "cup-04"
+        ],
+        "hitIds": [
+          "cup-03",
+          "cup-09",
+          "cup-10",
+          "cup-07",
+          "cup-05",
+          "cup-01",
+          "cup-06",
+          "cup-08",
+          "cup-02",
+          "cup-04"
+        ],
+        "hitTitles": [
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "上学日一天：一只吸管杯的十二小时",
+          "十五秒快剪：上学带水全套流程",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "三个细节决定儿童保温杯好不好用"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q15",
+        "kind": "normal",
+        "query": "儿童保温杯哪些部位容易藏水难清洗",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-06",
+          "cup-09"
+        ],
+        "hitIds": [
+          "cup-06",
+          "cup-04",
+          "cup-09",
+          "cup-01",
+          "cup-02",
+          "cup-05",
+          "cup-03",
+          "cup-10",
+          "cup-08",
+          "cup-07"
+        ],
+        "hitTitles": [
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "三个细节决定儿童保温杯好不好用",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "上学日一天：一只吸管杯的十二小时",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "十五秒快剪：上学带水全套流程"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q16",
+        "kind": "normal",
+        "query": "上学日吸管杯从早到晚的保温流程",
+        "scope": "current",
+        "productKey": "cup",
+        "expected": [
+          "cup-07",
+          "cup-10"
+        ],
+        "hitIds": [
+          "cup-10",
+          "cup-05",
+          "cup-02",
+          "cup-08",
+          "cup-06",
+          "cup-01",
+          "cup-07",
+          "cup-03",
+          "cup-09",
+          "cup-04"
+        ],
+        "hitTitles": [
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "先别下单！儿童保温吸管杯容易踩的坑",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "十五秒快剪：上学带水全套流程",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "还在用开水煮杯子消毒？现在不推荐了",
+          "三个细节决定儿童保温杯好不好用"
+        ],
+        "matchedCount": 2,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q17",
+        "kind": "cross_category",
+        "query": "带娃出门既要压缩行李，又要给孩子准备不漏的水杯",
+        "scope": "all",
+        "expected": [
+          "bag-04",
+          "bag-05",
+          "cup-01",
+          "cup-03"
+        ],
+        "hitIds": [
+          "bag-05",
+          "bag-04",
+          "cup-01",
+          "cup-07",
+          "cup-02",
+          "cup-08",
+          "bag-01",
+          "bag-10",
+          "cup-10",
+          "cup-05"
+        ],
+        "hitTitles": [
+          "带娃旅行收纳清单法",
+          "带娃出行压缩袋清单",
+          "孩子水杯又漏水？书包里的作业本遭殃",
+          "十五秒快剪：上学带水全套流程",
+          "宝爸开箱：随身保温吸管杯细节逐个看",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "旅行箱爆满先别硬塞",
+          "别急着买压缩袋先看这",
+          "上学日一天：一只吸管杯的十二小时",
+          "老爸开箱：保温吸管杯细节一个一个看"
+        ],
+        "matchedCount": 3,
+        "recall": 0.75,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q18",
+        "kind": "cross_category",
+        "query": "酷暑长队和异地行程里，哪些小物能避免尴尬",
+        "scope": "all",
+        "expected": [
+          "fan-01",
+          "fan-10",
+          "bag-09"
+        ],
+        "hitIds": [
+          "fan-03",
+          "fan-08",
+          "fan-10",
+          "fan-01",
+          "fan-05",
+          "fan-06",
+          "fan-09",
+          "fan-04",
+          "bag-04",
+          "bag-02"
+        ],
+        "hitTitles": [
+          "出门包里最不后悔带的小东西",
+          "别把它立在桌上，我踩过的坑",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "三个场景给折叠风扇打分",
+          "带娃出行压缩袋清单",
+          "不是箱子小是空气多"
+        ],
+        "matchedCount": 2,
+        "recall": 0.6666666666666666,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q19",
+        "kind": "no_relevant",
+        "query": "汽车轮胎胎压监测报警怎么复位",
+        "scope": "all",
+        "expected": null,
+        "hitIds": [
+          "fan-09",
+          "fan-06",
+          "fan-08",
+          "fan-05",
+          "cup-03",
+          "cup-08",
+          "fan-10",
+          "fan-01",
+          "fan-04",
+          "bag-10"
+        ],
+        "hitTitles": [
+          "以前那套降温方法，现在别用了",
+          "工位下午三点的救命小台扇",
+          "别把它立在桌上，我踩过的坑",
+          "买之前先看这三个劝退点",
+          "幼儿园门口对话：杯子怎么不烫嘴",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "排队两小时，我靠它撑住了",
+          "地铁口排队五分钟，妆花了",
+          "三个场景给折叠风扇打分",
+          "别急着买压缩袋先看这"
+        ],
+        "matchedCount": 0,
+        "recall": 0,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      },
+      {
+        "id": "q20",
+        "kind": "normal",
+        "query": "风扇立桌上容易倒，手持还是放杯子旁",
+        "scope": "current",
+        "productKey": "fan",
+        "expected": [
+          "fan-08"
+        ],
+        "hitIds": [
+          "fan-08",
+          "bag-03",
+          "cup-08",
+          "fan-07",
+          "fan-04",
+          "fan-02",
+          "fan-05",
+          "fan-06",
+          "fan-09",
+          "fan-10"
+        ],
+        "hitTitles": [
+          "别把它立在桌上，我踩过的坑",
+          "三件羽绒服压成一本书",
+          "出门别立放？吸管杯放置方式的另一种说法",
+          "展开前后对比，它到底占多大地方",
+          "三个场景给折叠风扇打分",
+          "手掌大的风扇，展开后风有多大",
+          "买之前先看这三个劝退点",
+          "工位下午三点的救命小台扇",
+          "以前那套降温方法，现在别用了",
+          "排队两小时，我靠它撑住了"
+        ],
+        "matchedCount": 1,
+        "recall": 1,
+        "mode": "hybrid-rrf",
+        "vectorUsed": true,
+        "degraded": false,
+        "sourceIssues": null
+      }
+    ],
+    "macroRecall": 96.93,
+    "nonEmptyQueries": 19,
+    "zeroRelevantQueries": 1,
+    "zeroRelevantWithHits": 1,
+    "sourceIssueCount": 0,
+    "sourceTruthCheck": true
+  },
+  "directGeneration": [
+    {
+      "id": "gen-01",
+      "ok": true,
+      "finishReason": "stop",
+      "chars": 1294,
+      "sha256": "46b1825427477109261e7585c88e6796d2890b6da4bee08ed4fb92d8c9a82425",
+      "content": "{\n  \"title\": \"通勤 15 秒：一掰就有的那阵风\",\n  \"hook\": \"闷热的地铁站台，一只手从裤袋里抽出一个巴掌大的折叠风扇：手腕一抖，风扇“咔”地展开，扇叶立刻转起来。全程没有人脸，也没有说话，只靠动作和环境声抓住注意力。\",\n  \"development\": \"镜头转到排队安检、车厢门口和换乘通道这类通勤场景：手举风扇对着后颈、手腕和胸口这几个容易出汗的位置，扇叶转速配合画面里的字幕提示；中途在站台把风扇折回扁平状态，塞进小挎包侧袋，再掏出来继续用。只拍手部、包袋和周围环境的局部，不出现任何人的面部。\",\n  \"ending\": \"出闸机走到地面，晨光或晚霞铺开，手把风扇一折收进包里；最后以风扇和工牌、耳机、地铁票一起平放在包上的俯拍画面结束，画面停留 1 秒，并显示收尾字幕。\",\n  \"visualNotes\": \"竖屏 9:16，全程没有人物面部，也没有口播；用第一视角手持拍摄，或把镜头固定在包边；不拍人脸，只拍手部特写、逆光的汗湿后颈和环境细节。声音只保留地铁广播、脚步、闸机提示音和风扇风声，叠加轻快的纯音乐 BGM。字幕为白色文字加黑色描边的小字，每屏不超过 8 个字，不使用产品参数类的表述。\",\n  \"segments\": [\n    {\n      \"startSec\": 0,\n      \"endSec\": 3,\n      \"label\": \"开场钩子\",\n      \"content\": \"特写：手指伸入裤袋抽出折叠风扇，手腕一抖展开，扇叶起转；背景是闷热的地铁站台与人群模糊虚化。无字幕或仅一行“热到不想说话”。\"\n    },\n    {\n      \"startSec\": 3,\n      \"endSec\": 6,\n      \"label\": \"通勤痛点\",\n      \"content\": \"第一视角走过安检、排队进站，镜头扫过拥挤背影和闷热通道；手举风扇对着后颈吹，汗湿发丝被吹动。\"\n    },\n    {\n      \"startSec\": 6,\n      \"endSec\": 9,\n      \"label\": \"场景转移\",\n      \"content\": \"车厢门口、换乘通道，手把风扇换到另一只手，对着手腕和衣领吹；同时用固定机位把风扇放在包上，作为过渡镜头的道具。\"\n    },\n    {\n      \"startSec\": 9,\n      \"endSec\": 12,\n      \"label\": \"折叠收纳\",\n      \"content\": \"站台间隙，手指一按把风扇折平，塞进小挎包侧袋，拉链拉上；再掏出继续用，画面强调折叠前后只占包袋一小格。\"\n    },\n    {\n      \"startSec\": 12,\n      \"endSec\": 15,\n      \"label\": \"收尾落点\",\n      \"content\": \"出闸机到地面，逆光下抬手收扇；俯拍风扇与工牌、耳机、地铁票摆在一起，静止 1 秒，字幕“折起来，通勤随手带”。\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "gen-02",
+      "ok": true,
+      "finishReason": "stop",
+      "chars": 1142,
+      "sha256": "0d36cb8a2e18ac4933d82ff1799b22be7859018d666ea67901b68f7e1ac84b4b",
+      "content": "{\n  \"title\": \"行李箱的隐藏夹层：把厚外套压成一片\",\n  \"hook\": \"行李箱拉链卡住的那一刻，我想把整件羽绒服塞进行李箱抽屉的缝隙里——画面直接给到合不上的箱子。\",\n  \"development\": \"先把厚外套、卫衣、毛巾叠成一摞，放进压缩袋拉上封口，再用抽气泵抽气；镜头靠近，袋子一点点变薄、变硬，衣服从“一摞”变成“一片”。接着，把这“一片”竖着插进行李箱侧边的窄缝，箱盖轻松合上；再插一层，箱盖仍能合上。\"\n  \"ending\": \"镜头最后落在箱子上：拉链顺畅一拉到底，箱子还有空。字幕：省下来的不是体积，是出发时的那口气。\",\n  \"visualNotes\": \"全程用同一机位、同一光线，拍前后对比；抽气过程用延时或快切，突出“变化感”；不用夸张特效，靠真实的“厚变薄”制造冲击；行李箱内侧留空处用箭头贴纸轻提示位置。\",\n  \"segments\": [\n    {\n      \"startSec\": 0,\n      \"endSec\": 3,\n      \"label\": \"钩子\",\n      \"content\": \"行李箱装满衣物，盖子翘起、拉链拉不上，手压了两下仍合不拢；特写人物皱眉，视线落到箱侧一条窄缝。\"\n    },\n    {\n      \"startSec\": 3,\n      \"endSec\": 7,\n      \"label\": \"准备\",\n      \"content\": \"把厚外套、卫衣、毛巾堆在桌上，用手压一压，堆明显鼓；镜头给到真空压缩袋，衣物被放进袋中，封口条拉合。\"\n    },\n    {\n      \"startSec\": 7,\n      \"endSec\": 12,\n      \"label\": \"压缩过程\",\n      \"content\": \"抽气泵接上气阀，袋子迅速贴合衣物轮廓；延时镜头下，原本一摞厚的衣物逐渐变薄、变硬，形成一块扁平的“衣物片”。\"\n    },\n    {\n      \"startSec\": 12,\n      \"endSec\": 16,\n      \"label\": \"装进缝隙\",\n      \"content\": \"把压扁的袋子竖着滑进行李箱侧边窄缝，第二块也插进去；箱内原本鼓起的部分明显变平，箱盖下压后自然合上。\"\n    },\n    {\n      \"startSec\": 16,\n      \"endSec\": 20,\n      \"label\": \"收尾\",\n      \"content\": \"手拉拉链，从一端顺滑到底，箱体闭合、没有绷紧感；镜头拉远，旁边留有一小块空位。字幕出现：省下来的不是体积，是出发时的那口气。\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "gen-03",
+      "ok": true,
+      "finishReason": "stop",
+      "chars": 1170,
+      "sha256": "997b3be70ed16ebe28a44e7e260c688575c8c554c4d69e91a4d025d89541da42",
+      "content": "{\n  \"title\": \"《小水杯的幼儿园一天》15秒创意\",\n  \"hook\": \"开场3秒：一排小水杯在幼儿园杯架上整整齐齐，镜头沿着一只贴着小恐龙贴纸的吸管杯滑过，并配字幕“它今天要陪谁过一整天？”\",\n  \"development\": \"户外活动回来、午睡起床两个小片段，孩子只以背影、手部、过肩镜头出现；吸管杯被小手拿起、放下、拧开，画面用动作交代“随时能喝到水”，不展示正脸，也不提任何具体保温参数。\",\n  \"ending\": \"最后一个镜头回到杯架：小恐龙贴纸的杯子被小手稳稳放回原位，杯盖扣好，字幕“明天还来”，画面落版；不出现品牌硬广口播。\",\n  \"visualNotes\": \"全程不出现真人正脸：采用背影、侧面剪影、手部特写、过肩视角、局部裁切，或用卡通贴纸遮住脸部。色调明亮柔和，贴近幼儿园的自然光和木质玩具质感；镜头以短平快的手持跟拍和小俯拍为主，剪辑节奏约每1.5秒切换一次；音效使用环境声（操场笑声、杯盖、吸管的轻响），少量轻快配乐；字幕短句化，不出现具体保温时长、材质、容量等未提供的参数。\",\n  \"segments\": [\n    {\n      \"startSec\": 0,\n      \"endSec\": 3,\n      \"label\": \"钩子·杯架一排小水杯\",\n      \"content\": \"低角度俯拍杯架，一排小水杯并排，镜头从右向左滑过，停在一只贴小恐龙贴纸的吸管杯上；字幕提问“它今天要陪谁过一整天？”。只有杯子和贴纸，无人物正脸。\"\n    },\n    {\n      \"startSec\": 3,\n      \"endSec\": 7,\n      \"label\": \"发展一·户外回来喝水\",\n      \"content\": \"操场边，孩子背影和手部入画，小手从杯架上取下小恐龙杯，双手捧起、吸管凑近嘴部，画面裁到下巴或过肩角度；背景是模糊的其他孩子背影。音效为操场环境声和吸管轻响。\"\n    },\n    {\n      \"startSec\": 7,\n      \"endSec\": 11,\n      \"label\": \"发展二·午睡起床\",\n      \"content\": \"午睡室光线柔和，镜头贴近小桌，小手打开杯盖、盖上杯盖，杯子在桌面上被推来推去；用局部特写表现杯盖和吸管的动作，人物仅为手臂与背影，无正脸。\"\n    },\n    {\n      \"startSec\": 11,\n      \"endSec\": 15,\n      \"label\": \"收尾·放回杯架\",\n      \"content\": \"回到杯架，小手把小恐龙杯放回原位、杯盖扣好，镜头轻微后拉，露出一排杯子的整齐剪影；字幕“明天还来”，画面自然落版。\"\n    }\n  ]\n}"
+    }
+  ],
+  "notes": [
+    "Synthetic dataset generated by deepseek-flash; query relevance labels are machine-generated drafts, not human-verified ground truth.",
+    "Scoped FTS/HYBRID respect the query declared scope (current product=10 cases, so Recall@10 is trivially saturated); headline Recall@10 uses GLOBAL-FTS/GLOBAL-HYBRID over all 30 cases with scope ignored.",
+    "FTS baseline = keyword-only before embedding assignment; HYBRID = real SiliconFlow BAAI/bge-m3 generation active (without reranker).",
+    "DirectGeneration = 3 tasks, simple no-retrieval prompt; outputs saved as raw text only, not human-scored.",
+    "Auto analysis/wiki disabled; this is an A27a-style retrieval + direct-generation baseline, not a full A27 blind evaluation."
+  ]
+}

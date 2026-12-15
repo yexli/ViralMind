@@ -21,7 +21,7 @@
 | P5.2 完整深度复盘 | IN_PROGRESS | 冻结快照/覆盖/失败/过期/暂停恢复取消；真实 DeepSeek 模型综合 summary+5 findings+4 recs（review-synthesis-v1），失败降级；UI 显示限制 | 原生 E2E；A09/A20 完整收口等 |
 | P5.3 差异化查重与创意迭代 | IN_PROGRESS | 本地四维候选 + 真实 DeepSeek AI 结构复核（4候选×四维 reason+差异建议，compare-ai-v1，失败回退）；迭代/证据/UI tests | 原生 E2E；其余迭代方向只做契约测试 |
 | P5.4 实际效果反馈 | IN_PROGRESS | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
-| P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%；29 PNG +4 原生Wails窗口webp（UIA三页导航+产品表单校验）；95 tests；真实全链路 | 人工盲评/Wiki组/第二轮/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
+| P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%，两次重复召回完全一致；29 PNG +4 原生Wails窗口webp；95 tests；真实全链路 | 人工盲评/Wiki组/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
 | P6.2 Windows 安装、备份恢复与发布 | IN_PROGRESS | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
 
 ## 2026-12-16 集成结果（上表与下文为准）
@@ -58,7 +58,7 @@
 - **真实基线（TestLiveEvalV2RecallAndDirectGeneration PASS 27.30s）**：`docs/engineering/eval/results-v2-live.json`。FTS keyword-only Recall@10 宏平均 **61.84%**；真实 SiliconFlow BAAI/bge-m3（30/30 chunks → active）hybrid-rrf **96.93%**；scope 忽略的全局 30 案例基线同样 61.84% / 96.93%；源 ID、revision、产品范围违规 **0**。
 - **失败/风险**：零相关查询 q19（汽车胎压）FTS 0 命中、hybrid 仍返回 10 条（1/1 误引，样本 1 条）——无相关性阈值；不能隐藏。current scope 只有 10 候选会让 Recall@10 饱和，因此另报全局基线。
 - **直接生成**：3/3 成功（无检索上下文，真实 deepseek-flash），全文在 results-v2-live.json；未人工评分。
-- **仍未做**：人工确认标注、人工盲评 4/5 分、原文+Wiki 第三组、第二次重复波动、性能基准。A27 仍未通过，不能把 96.93% 机器标注 Recall 当最终质量结论。
+- **第二次重复**（结果见 `results-v2-repeat-summary.json`）：召回宏平均/逐查询 Recall 完全一致；全局 hybrid 命中集合有 3 条变化但召回相同；直接生成 3 条文本全部变化。**仍未做**：人工确认标注、人工盲评 4/5 分、原文+Wiki 第三组、性能基准。A27 仍未通过，不能把 96.93% 机器标注 Recall 当最终质量结论。
 
 ## 真实 SiliconFlow BAAI/bge-m3 向量实测（2026-12-16，用户授权测试密钥）
 
@@ -75,7 +75,7 @@
 - **真实错误/取消**：无效 key → HTTP 401 → `UNAUTHORIZED`（1 条检查后停止）；真实流式取消 → `state=cancelled`、`creatives=0`、`errorCode=CANCELLED`、`已取消生成，未写入正式版本。`
 - **真实全链路**（`TestLiveDeepSeekFlashWorkflow` PASS 78.17s；evidence/P2-P5-live-deepseek-workflow.txt）：3 条原文 → 3 条有效分析（5/6/4 条逐字证据）→ 8 个 ready Wiki（3 个 multi_case_observation：3来源/2来源/2来源/2来源，其余 single_case）→ SetPins 1 条「纸带悬念开场 v1」→ StartChat：succeeded，v1 标题《纸票飘动引出的通勤折叠风扇》，5 段连续 15 秒，6 条证据采用，手动 pin 被采用（pinned=true, role=manual），另有 1 条 Wiki 证据未采用并带 unusedReason → 迭代 `sharpen_hook`：v2，parentVersionId=v1、versionNo=2，instruction 以 `[强化开场钩子]` 开头，仍采纳新证据 → CompareCreative 本地 4 候选（case:3, same_lineage:1）→ feedback views=0 / transactions=null → Review 3/3 processed、failed=0、stale=0、coverage=100、complete=true、report 有 3 个 gaps/3 个 topHooks/15 个 creativeTags → Product counts case=3, experience=8, creative=1。
 - **真实测试暴露并修复的 bug**：(1) Wiki 归纳 1800 token 不足，deepseek-flash 返回 `finish=length` 空/截断 JSON；把 max_tokens 提到 8192 并限制 operations≤5/字段精简后 8 个 Wiki 正常出现，校验未放松。(2) 真实生成在 pin 后卡住：`searchWikiHits`/`wikiScopeAllowed` 在打开 SQLite rows 时重入同一单连接造成死锁；改为先关闭 rows 再做范围查，新增回归 `TestWikiEvidenceSearchDoesNotDeadlockWithScopeLookup`；修复后全链路 78 秒结束。
-- **仍未做实**：正式 A27（≥30 案例/20 任务/三组盲评/人工评分/Recall@10/重复运行）未执行；deepseek-flash 无 embedding（HTTP 404），已用 SiliconFlow BAAI/bge-m3 实测真实 case+Wiki 向量并验证 Wiki 语义候选（见上节）；vision 未授权未发送图片；rerank 用 SiliconFlow bge-reranker-v2-m3 实测通过；真实模型仅少量成功运行，不作统计性质量结论。详见 docs/engineering/AI-EVALUATION.md 与 evidence/P2-*live*.md。
+- **仍未做实**：正式 A27 人工盲评/三组对照未执行；v2 30案例/20查询机器标注基线与两次重复已做（AI-EVALUATION.md）；deepseek-flash 无 embedding（HTTP 404），已用 SiliconFlow BAAI/bge-m3 实测真实 case+Wiki 向量并验证 Wiki 语义候选（见上节）；vision 未授权未发送图片；rerank 用 SiliconFlow bge-reranker-v2-m3 实测通过；真实模型仅少量成功运行，不作统计性质量结论。详见 docs/engineering/AI-EVALUATION.md 与 evidence/P2-*live*.md。
 
 ## P1.1–P5.4 阶段实现记录（2026-12-15）
 

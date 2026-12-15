@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-15T18:07:30.518Z",
+  "run1": "results-v2-live-run1.json",
+  "run2": "results-v2-live-run2.json",
+  "macroRecall": {
+    "run1": {
+      "fts": 61.84,
+      "hybrid": 96.93,
+      "gfts": 61.84,
+      "ghybrid": 96.93
+    },
+    "run2": {
+      "fts": 61.84,
+      "hybrid": 96.93,
+      "gfts": 61.84,
+      "ghybrid": 96.93
+    }
+  },
+  "queryRecallChanged": 0,
+  "globalHybridHitSetChanged": 3,
+  "ftsRecallChanged": 0,
+  "directGeneration3of3Both": true,
+  "directTextsChanged": [
+    true,
+    true,
+    true
+  ],
+  "note": "Both repeats used the same machine-generated relevance labels and real APIs. Deterministic retrieval metrics stable; direct generation text varies (LLM sampling). Human blind review still not done."
+}

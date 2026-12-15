@@ -1,0 +1,97 @@
+=== RUN   TestLiveEvalV2RecallAndDirectGeneration
+    live_eval_test.go:288: EVAL corpus: 3 products, 30 cases, 20 queries loaded from ..\..\docs\engineering\eval\testset-v2.json; knowledge analysis/wiki disabled for baseline
+    live_eval_test.go:214: FTS q01 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q02 kind=normal scope=current recall=0.50 matched=1/2 hits=[fan-01 fan-05] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q03 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q04 kind=two_char scope=current recall=0.50 matched=2/4 hits=[fan-07 fan-02] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: FTS q05 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-04 fan-10] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: FTS q06 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-09] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q07 kind=near_expression scope=current recall=0.00 matched=0/3 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q08 kind=normal scope=current recall=1.00 matched=2/2 hits=[bag-05 bag-04] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: FTS q09 kind=normal scope=current recall=1.00 matched=3/3 hits=[bag-04 bag-10 bag-09 bag-01 bag-03 bag-06 bag-05 bag-07] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q10 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-07 bag-08 bag-04 bag-10 bag-09 bag-01 bag-03 bag-06 bag-05] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q11 kind=near_expression scope=current recall=1.00 matched=1/1 hits=[bag-09] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q12 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-08] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q13 kind=normal scope=current recall=1.00 matched=3/3 hits=[cup-06 cup-04 cup-05 cup-02 cup-01 cup-10 cup-08] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: FTS q14 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q15 kind=normal scope=current recall=0.50 matched=1/2 hits=[cup-04 cup-06] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q16 kind=normal scope=current recall=0.50 matched=1/2 hits=[cup-10 cup-05 cup-02 cup-08 cup-06 cup-01] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q17 kind=cross_category scope=all recall=0.75 matched=3/4 hits=[bag-05 bag-04 cup-01] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q18 kind=cross_category scope=all recall=0.00 matched=0/3 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: FTS q19 kind=no_relevant scope=all recall=0.00 matched=0/0 hits=[] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: FTS q20 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-08] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:216: FTS SUMMARY macroRecall=61.84% nonEmpty=19 zeroRelevant=1 zeroRelevantWithHits=0 sourceIssues=0
+    live_eval_test.go:214: GLOBAL-FTS q01 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q02 kind=normal scope=current recall=0.50 matched=1/2 hits=[fan-01 fan-05] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q03 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q04 kind=two_char scope=current recall=0.50 matched=2/4 hits=[fan-07 fan-02] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q05 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-04 fan-10] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q06 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-09] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q07 kind=near_expression scope=current recall=0.00 matched=0/3 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q08 kind=normal scope=current recall=1.00 matched=2/2 hits=[bag-05 bag-04] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q09 kind=normal scope=current recall=1.00 matched=3/3 hits=[bag-04 bag-10 bag-09 bag-01 bag-03 bag-06 bag-05 bag-07] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q10 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-07 bag-08 bag-04 bag-10 bag-09 bag-01 bag-03 bag-06 bag-05] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q11 kind=near_expression scope=current recall=1.00 matched=1/1 hits=[bag-09 fan-09] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q12 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-08] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q13 kind=normal scope=current recall=1.00 matched=3/3 hits=[cup-06 cup-04 cup-05 cup-02 cup-01 cup-10 cup-08] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q14 kind=near_expression scope=current recall=0.00 matched=0/2 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q15 kind=normal scope=current recall=0.50 matched=1/2 hits=[cup-04 cup-06] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q16 kind=normal scope=current recall=0.50 matched=1/2 hits=[cup-10 cup-05 cup-02 cup-08 cup-06 cup-01] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q17 kind=cross_category scope=all recall=0.75 matched=3/4 hits=[bag-05 bag-04 cup-01] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q18 kind=cross_category scope=all recall=0.00 matched=0/3 hits=[] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q19 kind=no_relevant scope=all recall=0.00 matched=0/0 hits=[] mode=mixed vector=false degraded=false
+    live_eval_test.go:214: GLOBAL-FTS q20 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-03 fan-08] mode=fts5-trigram vector=false degraded=false
+    live_eval_test.go:216: GLOBAL-FTS SUMMARY macroRecall=61.84% nonEmpty=19 zeroRelevant=1 zeroRelevantWithHits=0 sourceIssues=0
+    live_eval_test.go:300: EVAL embedding probe ok=true dimension=1024
+    live_eval_test.go:327: EVAL embedding generation active id=14f1c31f-fc2b-4fa5-b1e2-4b714c282fb8 dimension=1024 model=BAAI/bge-m3
+    live_eval_test.go:214: HYBRID q01 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[fan-01 fan-10 fan-03 fan-08 fan-09 fan-04 fan-05 fan-06 fan-02 fan-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q02 kind=normal scope=current recall=1.00 matched=2/2 hits=[fan-05 fan-01 fan-02 fan-07 fan-04 fan-08 fan-10 fan-03 fan-09 fan-06] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q03 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[fan-08 fan-06 fan-02 fan-07 fan-05 fan-04 fan-03 fan-10 fan-01 fan-09] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q04 kind=two_char scope=current recall=1.00 matched=4/4 hits=[fan-07 fan-02 fan-08 fan-04 fan-06 fan-09 fan-05 fan-10 fan-01 fan-03] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q05 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-04 fan-10 fan-05 fan-01 fan-07 fan-02 fan-08 fan-03 fan-06 fan-09] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q06 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-09 fan-05 fan-08 fan-02 fan-04 fan-10 fan-06 fan-01 fan-07 fan-03] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q07 kind=near_expression scope=current recall=1.00 matched=3/3 hits=[bag-07 bag-01 bag-02 bag-10 bag-03 bag-06 bag-04 bag-08 bag-05 bag-09] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q08 kind=normal scope=current recall=1.00 matched=2/2 hits=[bag-05 bag-04 bag-01 bag-03 bag-10 bag-02 bag-08 bag-09 bag-06 bag-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q09 kind=normal scope=current recall=1.00 matched=3/3 hits=[bag-10 bag-04 bag-06 bag-03 bag-01 bag-09 bag-05 bag-07 bag-02 bag-08] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q10 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-07 bag-08 bag-10 bag-04 bag-01 bag-09 bag-06 bag-03 bag-05 bag-02] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q11 kind=near_expression scope=current recall=1.00 matched=1/1 hits=[bag-09 bag-08 bag-02 bag-03 bag-01 bag-07 bag-05 bag-04 bag-10 bag-06] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q12 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-08 bag-01 bag-03 bag-09 bag-02 bag-10 bag-04 bag-05 bag-07 bag-06] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q13 kind=normal scope=current recall=1.00 matched=3/3 hits=[cup-05 cup-04 cup-06 cup-02 cup-01 cup-10 cup-08 cup-03 cup-09 cup-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q14 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[cup-03 cup-09 cup-10 cup-07 cup-05 cup-01 cup-06 cup-08 cup-02 cup-04] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q15 kind=normal scope=current recall=1.00 matched=2/2 hits=[cup-06 cup-04 cup-09 cup-01 cup-02 cup-05 cup-03 cup-10 cup-08 cup-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q16 kind=normal scope=current recall=1.00 matched=2/2 hits=[cup-10 cup-05 cup-02 cup-08 cup-06 cup-01 cup-07 cup-03 cup-09 cup-04] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q17 kind=cross_category scope=all recall=0.75 matched=3/4 hits=[bag-05 bag-04 cup-01 cup-07 cup-02 cup-08 bag-01 bag-10 cup-10 cup-05] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q18 kind=cross_category scope=all recall=0.67 matched=2/3 hits=[fan-03 fan-08 fan-10 fan-01 fan-05 fan-06 fan-09 fan-04 bag-04 bag-02] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q19 kind=no_relevant scope=all recall=0.00 matched=0/0 hits=[fan-09 fan-06 fan-08 fan-05 cup-03 cup-08 fan-10 fan-01 fan-04 bag-10] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: HYBRID q20 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-08 fan-07 fan-04 fan-02 fan-05 fan-06 fan-09 fan-10 fan-01 fan-03] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:216: HYBRID SUMMARY macroRecall=96.93% nonEmpty=19 zeroRelevant=1 zeroRelevantWithHits=1 sourceIssues=0
+    live_eval_test.go:214: GLOBAL-HYBRID q01 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[fan-01 fan-10 fan-03 fan-08 fan-09 fan-04 fan-05 fan-06 cup-03 cup-08] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q02 kind=normal scope=current recall=1.00 matched=2/2 hits=[fan-05 fan-01 fan-02 fan-07 fan-04 fan-08 fan-10 fan-03 fan-09 bag-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q03 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[fan-08 fan-06 fan-02 fan-07 fan-05 fan-04 fan-03 fan-10 fan-01 fan-09] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q04 kind=two_char scope=current recall=1.00 matched=4/4 hits=[fan-07 fan-02 fan-08 fan-04 fan-06 fan-09 fan-05 fan-10 fan-01 bag-06] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q05 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-04 fan-10 fan-05 fan-01 fan-07 fan-02 fan-08 fan-03 fan-06 fan-09] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q06 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-09 fan-05 fan-08 bag-07 fan-02 fan-04 fan-10 fan-06 fan-07 fan-01] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q07 kind=near_expression scope=current recall=1.00 matched=3/3 hits=[bag-07 bag-01 bag-02 bag-10 bag-03 bag-06 bag-04 bag-08 fan-09 bag-05] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q08 kind=normal scope=current recall=1.00 matched=2/2 hits=[bag-05 bag-04 fan-03 bag-01 bag-03 bag-10 bag-02 cup-02 bag-08 cup-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q09 kind=normal scope=current recall=1.00 matched=3/3 hits=[bag-10 bag-04 bag-06 bag-03 bag-01 bag-09 bag-05 bag-07 bag-02 cup-08] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q10 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-07 bag-08 bag-10 bag-04 bag-01 bag-09 bag-06 bag-03 bag-05 cup-01] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q11 kind=near_expression scope=current recall=1.00 matched=1/1 hits=[bag-09 fan-09 bag-08 bag-02 bag-03 bag-01 fan-01 bag-07 bag-05 bag-04] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q12 kind=normal scope=current recall=1.00 matched=1/1 hits=[bag-08 bag-01 bag-03 bag-09 bag-02 bag-10 bag-04 bag-05 fan-01 bag-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q13 kind=normal scope=current recall=1.00 matched=3/3 hits=[cup-05 cup-04 cup-06 cup-02 cup-01 cup-10 cup-08 cup-03 cup-09 cup-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q14 kind=near_expression scope=current recall=1.00 matched=2/2 hits=[cup-03 cup-09 cup-10 cup-07 cup-05 cup-01 cup-06 cup-08 cup-02 cup-04] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q15 kind=normal scope=current recall=1.00 matched=2/2 hits=[cup-06 cup-04 cup-09 cup-01 cup-02 cup-05 cup-03 cup-10 cup-08 cup-07] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q16 kind=normal scope=current recall=1.00 matched=2/2 hits=[cup-10 cup-05 cup-02 cup-08 cup-06 cup-01 cup-07 cup-03 cup-09 cup-04] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q17 kind=cross_category scope=all recall=0.75 matched=3/4 hits=[bag-05 bag-04 cup-01 cup-07 cup-02 cup-08 bag-01 bag-10 cup-10 cup-05] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q18 kind=cross_category scope=all recall=0.67 matched=2/3 hits=[fan-03 fan-08 fan-10 fan-01 fan-05 fan-06 fan-09 fan-04 bag-04 bag-02] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q19 kind=no_relevant scope=all recall=0.00 matched=0/0 hits=[fan-09 fan-06 fan-08 fan-05 cup-03 cup-08 fan-10 fan-01 fan-04 bag-10] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:214: GLOBAL-HYBRID q20 kind=normal scope=current recall=1.00 matched=1/1 hits=[fan-08 bag-03 cup-08 fan-07 fan-04 fan-02 fan-05 fan-06 fan-09 fan-10] mode=hybrid-rrf vector=true degraded=false
+    live_eval_test.go:216: GLOBAL-HYBRID SUMMARY macroRecall=96.93% nonEmpty=19 zeroRelevant=1 zeroRelevantWithHits=1 sourceIssues=0
+    live_eval_test.go:339: EVAL chat probe ok=true caps={Chat:true Streaming:true Tools:true Vision:false Embedding:false Rerank:false}
+    live_eval_test.go:367: DIRECT gen-01 ok=true finish=stop chars=1054 sha=885f218d316f7876 preview="{\n  \"title\": \"通勤路上，给自己一点风\",\n  \"hook\": \"地铁口/公交站第一视角：手从通勤包里抽出折叠风扇，字幕抛出“通勤路上，也能随时有风？”\",\n  \"development\": \"不露脸的手部特写完成展开、开机、使"
+    live_eval_test.go:367: DIRECT gen-02 ok=true finish=stop chars=937 sha=b723afa2f610afe0 preview="{\n  \"title\": \"20秒旅行收纳：同一只箱子，装下更多\",\n  \"hook\": \"出门前箱子塞到爆？先别急着换大箱。\",\n  \"development\": \"把衣物分袋装进真空压缩收纳袋，拉好封口，按说明排出空气，袋子肉眼可见变扁"
+    live_eval_test.go:367: DIRECT gen-03 ok=true finish=stop chars=1162 sha=c11d4bce7b419430 preview="{\n  \"title\": \"幼儿园里的小水杯｜15秒无正脸短片\",\n  \"hook\": \"午睡起床，一只小手伸进书包侧袋：今天的喝水时刻开始了。\",\n  \"development\": \"从手部、背影和桌面平视三个视角看杯子：小手握杯、吸管入"
+    live_eval_test.go:375: EVAL result wrote E:\桌面\项目总览\tiktok视频提示词\ViralMind-v1.3.1-final\docs\engineering\eval\results-v2-live-run2.json (83736 bytes)
+    live_eval_test.go:380: EVAL COMPLETE scopedFtsRecall=61.84% scopedHybridRecall=96.93% globalFtsRecall=61.84% globalHybridRecall=96.93% globalFtsZeroHits=0/1 globalHybridZeroHits=1/1 directOk=3/3
+--- PASS: TestLiveEvalV2RecallAndDirectGeneration (29.53s)
+PASS
+ok  	viralmind/internal/app	29.628s
