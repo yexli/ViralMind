@@ -1,0 +1,37 @@
+[0;92mWails CLI[0m [0;31mv2.17.1[0m
+
+
+# Build Options
+
+Platform(s)        | windows/amd64                                                    
+Compiler           | C:\temp\viralmind-tools\go\bin\go.exe                            
+Skip Bindings      | false                                                            
+Build Mode         | production                                                       
+Devtools           | false                                                            
+Frontend Directory | E:\桌面\项目总览\tiktok视频提示词\ViralMind-v1.3.1-final\frontend
+Obfuscated         | false                                                            
+Install Scope      | user                                                             
+Skip Frontend      | false                                                            
+Compress           | false                                                            
+Package            | true                                                             
+Clean Bin Dir      | true                                                             
+LDFlags            |                                                                  
+Tags               | []                                                               
+Race Detector      | false                                                            
+
+
+# Building target: windows/amd64
+
+  • Generating bindings: Done.
+  • Installing frontend dependencies: Done.
+  • Compiling frontend: Done.
+  • Generating application assets: Done.
+  • Compiling application: Done.
+ INFO  Wails is now using the new Go WebView2Loader. If you encounter any issues with it, please report them to https://github.com/wailsapp/wails/issues/2004. You could also use the old legacy loader with `-tags native_webview2loader`, but keep in mind this will be deprecated in the near future.
+Built 'E:\桌面\项目总览\tiktok视频提示词\ViralMind-v1.3.1-final\build\bin\ViralMind.exe' in 21.049s.
+
+Creating NSIS installer
+------------------------------
+  - Building 'amd64' installer: Done.
+ ♥   If Wails is useful to you or your company, please consider sponsoring the project:
+https://github.com/sponsors/leaanthony

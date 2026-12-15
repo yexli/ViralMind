@@ -3,11 +3,63 @@
 import {main} from '../models';
 import {domain} from '../models';
 
+export function AnalysisCategories():Promise<main.APIResult>;
+
 export function AssetDataURL(arg1:string):Promise<main.APIResult>;
 
 export function AssetImportImage(arg1:string):Promise<main.APIResult>;
 
+export function BackupCreate(arg1:string):Promise<main.APIResult>;
+
+export function BackupInspect(arg1:string):Promise<main.APIResult>;
+
+export function BackupList():Promise<main.APIResult>;
+
+export function BackupPending():Promise<main.APIResult>;
+
+export function BackupPrepareRestore(arg1:string):Promise<main.APIResult>;
+
+export function BatchCommit(arg1:domain.BatchCommitRequest):Promise<main.APIResult>;
+
+export function BatchPreview(arg1:domain.BatchPreviewRequest):Promise<main.APIResult>;
+
+export function BatchRetry(arg1:string):Promise<main.APIResult>;
+
+export function BatchStatus(arg1:string):Promise<main.APIResult>;
+
+export function CaseAnalysisGet(arg1:string):Promise<main.APIResult>;
+
+export function CaseAnalyzeStart(arg1:string,arg2:boolean):Promise<main.APIResult>;
+
+export function CaseDelete(arg1:string,arg2:boolean):Promise<main.APIResult>;
+
+export function CaseGet(arg1:string):Promise<main.APIResult>;
+
+export function CaseGetRevision(arg1:string,arg2:number):Promise<main.APIResult>;
+
+export function CaseList(arg1:domain.CaseFilter):Promise<main.APIResult>;
+
+export function CaseRestore(arg1:string,arg2:number):Promise<main.APIResult>;
+
+export function CaseSave(arg1:domain.CaseSaveInput):Promise<main.APIResult>;
+
+export function EmbeddingGenerations():Promise<main.APIResult>;
+
 export function GetHealth():Promise<Record<string, any>>;
+
+export function ModelAssign(arg1:string,arg2:string):Promise<main.APIResult>;
+
+export function ModelAssignments():Promise<main.APIResult>;
+
+export function ModelDelete(arg1:string):Promise<main.APIResult>;
+
+export function ModelList():Promise<main.APIResult>;
+
+export function ModelSave(arg1:domain.ModelProfileInput):Promise<main.APIResult>;
+
+export function ModelTest(arg1:domain.ModelProfileInput):Promise<main.APIResult>;
+
+export function ModelVerify(arg1:string):Promise<main.APIResult>;
 
 export function ProductDelete(arg1:string,arg2:boolean):Promise<main.APIResult>;
 
@@ -18,3 +70,87 @@ export function ProductGet(arg1:string):Promise<main.APIResult>;
 export function ProductList():Promise<main.APIResult>;
 
 export function ProductSave(arg1:domain.ProductInput):Promise<main.APIResult>;
+
+export function ProfileGet(arg1:string):Promise<main.APIResult>;
+
+export function ReviewCancel(arg1:string):Promise<main.APIResult>;
+
+export function ReviewGet(arg1:string):Promise<main.APIResult>;
+
+export function ReviewList(arg1:number):Promise<main.APIResult>;
+
+export function ReviewPause(arg1:string):Promise<main.APIResult>;
+
+export function ReviewPreview(arg1:domain.ReviewScopeRequest):Promise<main.APIResult>;
+
+export function ReviewResume(arg1:string):Promise<main.APIResult>;
+
+export function ReviewRetryFailed(arg1:string):Promise<main.APIResult>;
+
+export function ReviewStart(arg1:domain.ReviewScopeRequest):Promise<main.APIResult>;
+
+export function Search(arg1:domain.SearchRequest):Promise<main.APIResult>;
+
+export function SearchRebuild():Promise<main.APIResult>;
+
+export function SettingsGet():Promise<main.APIResult>;
+
+export function SettingsSave(arg1:domain.AppSettings):Promise<main.APIResult>;
+
+export function StudioChatCancel(arg1:string):Promise<main.APIResult>;
+
+export function StudioChatRetry(arg1:string):Promise<main.APIResult>;
+
+export function StudioChatStart(arg1:domain.ChatRequest):Promise<main.APIResult>;
+
+export function StudioCreativeCompare(arg1:string):Promise<main.APIResult>;
+
+export function StudioCreativeFeedbackAdd(arg1:domain.CreativeFeedbackInput):Promise<main.APIResult>;
+
+export function StudioCreativeFeedbackDelete(arg1:string):Promise<main.APIResult>;
+
+export function StudioCreativeFeedbackList(arg1:string):Promise<main.APIResult>;
+
+export function StudioCreativeIterate(arg1:string,arg2:string,arg3:string):Promise<main.APIResult>;
+
+export function StudioCreativeSetSaved(arg1:string,arg2:boolean):Promise<main.APIResult>;
+
+export function StudioCreativeVersion(arg1:string):Promise<main.APIResult>;
+
+export function StudioCreativeVersions(arg1:domain.CreativeListFilter):Promise<main.APIResult>;
+
+export function StudioIterationDirections():Promise<main.APIResult>;
+
+export function StudioRenameSession(arg1:string,arg2:string):Promise<main.APIResult>;
+
+export function StudioSession(arg1:string):Promise<main.APIResult>;
+
+export function StudioSessions():Promise<main.APIResult>;
+
+export function StudioSetPins(arg1:string,arg2:Array<domain.PinInput>):Promise<main.APIResult>;
+
+export function StudioStartSession(arg1:string):Promise<main.APIResult>;
+
+export function StudioTurn(arg1:string):Promise<main.APIResult>;
+
+export function TaskCancel(arg1:string):Promise<main.APIResult>;
+
+export function TaskList(arg1:number):Promise<main.APIResult>;
+
+export function TaskPause(arg1:string):Promise<main.APIResult>;
+
+export function TaskResume(arg1:string):Promise<main.APIResult>;
+
+export function TaskRetry(arg1:string):Promise<main.APIResult>;
+
+export function WikiCategories():Promise<main.APIResult>;
+
+export function WikiGet(arg1:string,arg2:number):Promise<main.APIResult>;
+
+export function WikiList(arg1:domain.WikiFilter):Promise<main.APIResult>;
+
+export function WikiMergeNow(arg1:boolean):Promise<main.APIResult>;
+
+export function WikiRepairStale():Promise<main.APIResult>;
+
+export function WikiRollback(arg1:string,arg2:number):Promise<main.APIResult>;

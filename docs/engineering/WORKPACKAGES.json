@@ -52,7 +52,7 @@
         "A05"
       ],
       "deliverable": "原始文本、版本、来源、批量预览与独立事务、产品筛选；原文边界预览、同源提醒和导入幂等",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P2.1",
@@ -65,7 +65,7 @@
         "A08"
       ],
       "deliverable": "FTS5 trigram/短词回退，原子失效、范围及恶意输入测试",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P2.2",
@@ -79,7 +79,7 @@
         "A09b"
       ],
       "deliverable": "安全凭据、Chat/Embedding 能力检测、流式工具协议、超时/取消；模型连接管理、检测、角色分配与隐私授权",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P2.3",
@@ -94,7 +94,7 @@
         "A15a"
       ],
       "deliverable": "实际 embedding、候选过滤、代际隔离、融合、引用回读、降级；范围验证与长问句降级",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P3.1",
@@ -110,7 +110,7 @@
         "A27a"
       ],
       "deliverable": "Vue 页面、事件、真实对话、快速创意、历史、状态/引用；UI 先按原型落地；首启、创作要求、单产品会话、事实快照、备份回读和基线评测",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P4.1",
@@ -124,7 +124,7 @@
         "A09c"
       ],
       "deliverable": "JSON schema、证据校验、持久任务、失败可重试、修订 CAS；唯一当前分析与六类画像标签",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P4.2",
@@ -138,7 +138,7 @@
         "A08"
       ],
       "deliverable": "版本合并、矛盾、关联来源、失效/重建、Wiki 页签",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P4.3",
@@ -153,7 +153,7 @@
         "A17b"
       ],
       "deliverable": "按有效分析统计、画像缺口、产品详情、侧栏联动；覆盖分母与未分类",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P5.1",
@@ -171,7 +171,7 @@
         "A18"
       ],
       "deliverable": "白名单工具、预算、模型输出验证、pin 作用域、创新策略；引用用途、混合经验范围与策略说明",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P5.2",
@@ -186,7 +186,7 @@
         "A09"
       ],
       "deliverable": "范围快照、分批分析、聚合、覆盖与失败、任务断点；分组交集、分析快照、部分结果",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P5.3",
@@ -199,7 +199,7 @@
         "A21"
       ],
       "deliverable": "真实候选比较、迭代父版/证据、收藏与创意档案；独立历史查重索引、同批差异、父子链和收藏",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P5.4",
@@ -211,7 +211,7 @@
         "A22"
       ],
       "deliverable": "按版本保存、手动数据不混入 Wiki；发布时间与多次观察",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P6.1",
@@ -225,7 +225,7 @@
         "A27"
       ],
       "deliverable": "测试数据集、真实模型评测、截图/性能、修复回归；三组盲评、设置全流程及异常状态",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "P6.2",
@@ -239,7 +239,7 @@
         "A26"
       ],
       "deliverable": "安全备份恢复、迁移/回滚、Windows 实机安装包/卸载、发布 hash；A01–A27 完整回归",
-      "status": "NOT_STARTED"
+      "status": "IN_PROGRESS"
     }
   ]
 }
