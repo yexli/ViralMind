@@ -22,7 +22,7 @@
 | P5.3 差异化查重与创意迭代 | IN_PROGRESS | 查重四维本地候选、迭代父子/证据/修订提示测试 + 迭代/查重 UI tests | 查重是本地四维，未接 AI 结构解释 |
 | P5.4 实际效果反馈 | IN_PROGRESS | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
 | P6.1 完整 UI、业务回归与 AI 评测 | IN_PROGRESS | 独立合成测试集、A27 阻塞说明、22 张 headless UI 截图、前端 94 tests | 无授权真实模型调用（A27 显式阻塞）；未做全量 DPI 截图 |
-| P6.2 Windows 安装、备份恢复与发布 | IN_PROGRESS | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 尚无签名/发布 hash；未做完整 A01–A27 最终回归 |
+| P6.2 Windows 安装、备份恢复与发布 | IN_PROGRESS | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
 
 ## 2026-12-16 集成结果（上表与下文为准）
 
