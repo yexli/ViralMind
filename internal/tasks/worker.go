@@ -22,12 +22,21 @@ type TaskError struct {
 }
 
 func (e *TaskError) Error() string {
-	if e == nil { return "task failed" }
-	if e.Cause != nil { return e.Cause.Error() }
+	if e == nil {
+		return "task failed"
+	}
+	if e.Cause != nil {
+		return e.Cause.Error()
+	}
 	return "task failed"
 }
 
-func (e *TaskError) Unwrap() error { if e == nil { return nil }; return e.Cause }
+func (e *TaskError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.Cause
+}
 
 // Engine is the in-process worker runner. It leases jobs through Store and runs
 // a bounded number of handlers concurrently, beating their leases while active.
@@ -52,21 +61,36 @@ type Engine struct {
 }
 
 func NewEngine(store *Store, concurrency int) *Engine {
-	if concurrency < 1 { concurrency = 1 }
-	if concurrency > 8 { concurrency = 8 }
+	if concurrency < 1 {
+		concurrency = 1
+	}
+	if concurrency > 8 {
+		concurrency = 8
+	}
 	return &Engine{store: store, limit: concurrency, PollInterval: 400 * time.Millisecond, handlers: map[string]Handler{}, inflight: map[string]context.CancelFunc{}, wake: make(chan struct{}, 1)}
 }
 
 func (e *Engine) Register(kind string, h Handler) error {
-	if !validKinds[kind] { return fmt.Errorf("invalid job kind %q", kind) }
-	if h == nil { return errors.New("nil handler") }
-	e.mu.Lock(); defer e.mu.Unlock()
-	if _, ok := e.handlers[kind]; ok { return fmt.Errorf("handler already registered for %s", kind) }
+	if !validKinds[kind] {
+		return fmt.Errorf("invalid job kind %q", kind)
+	}
+	if h == nil {
+		return errors.New("nil handler")
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if _, ok := e.handlers[kind]; ok {
+		return fmt.Errorf("handler already registered for %s", kind)
+	}
 	e.handlers[kind] = h
 	return nil
 }
 
-func (e *Engine) logf(format string, args ...any) { if e.Logf != nil { e.Logf(format, args...) } }
+func (e *Engine) logf(format string, args ...any) {
+	if e.Logf != nil {
+		e.Logf(format, args...)
+	}
+}
 
 func (e *Engine) setErr(s string) { e.mu.Lock(); e.lastErr = s; e.mu.Unlock() }
 
@@ -79,7 +103,10 @@ func (e *Engine) Start(parent context.Context) error {
 	var err error
 	e.startOnce.Do(func() {
 		e.mu.Lock()
-		if e.started { e.mu.Unlock(); return }
+		if e.started {
+			e.mu.Unlock()
+			return
+		}
 		e.started = true
 		ctx, cancel := context.WithCancel(parent)
 		e.cancel = cancel
@@ -92,16 +119,32 @@ func (e *Engine) Start(parent context.Context) error {
 
 // Stop stops claiming and cancels active handlers, then waits for settlement.
 func (e *Engine) Stop(ctx context.Context) error {
-	e.mu.Lock(); done := e.done; cancel := e.cancel; e.mu.Unlock()
-	if done == nil { return nil }
-	e.stopOnce.Do(func() { if cancel != nil { cancel() } })
+	e.mu.Lock()
+	done := e.done
+	cancel := e.cancel
+	e.mu.Unlock()
+	if done == nil {
+		return nil
+	}
+	e.stopOnce.Do(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 	select {
-	case <-done: return nil
-	case <-ctx.Done(): return ctx.Err()
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
 	}
 }
 
-func (e *Engine) wakeLoop() { select { case e.wake <- struct{}{}: default: } }
+func (e *Engine) wakeLoop() {
+	select {
+	case e.wake <- struct{}{}:
+	default:
+	}
+}
 
 func (e *Engine) loop(ctx context.Context) {
 	defer close(e.done)
@@ -120,21 +163,34 @@ func (e *Engine) loop(ctx context.Context) {
 }
 
 func (e *Engine) tick(ctx context.Context) {
-	if ctx.Err() != nil { return }
+	if ctx.Err() != nil {
+		return
+	}
 	e.mu.Lock()
 	kinds := make([]string, 0, len(e.handlers))
-	for k := range e.handlers { kinds = append(kinds, k) }
+	for k := range e.handlers {
+		kinds = append(kinds, k)
+	}
 	free := e.limit - len(e.inflight)
 	e.mu.Unlock()
-	if len(kinds) == 0 || free <= 0 { return }
+	if len(kinds) == 0 || free <= 0 {
+		return
+	}
 	for i := 0; i < free; i++ {
-		if ctx.Err() != nil { return }
-		j, err := e.store.Claim(ctx, kinds)
-		if err != nil {
-			if ctx.Err() == nil { e.setErr("claim: " + err.Error()); e.logf("task claim failed: %v", err) }
+		if ctx.Err() != nil {
 			return
 		}
-		if j == nil { return }
+		j, err := e.store.Claim(ctx, kinds)
+		if err != nil {
+			if ctx.Err() == nil {
+				e.setErr("claim: " + err.Error())
+				e.logf("task claim failed: %v", err)
+			}
+			return
+		}
+		if j == nil {
+			return
+		}
 		e.launch(ctx, j)
 	}
 }
@@ -151,14 +207,20 @@ func (e *Engine) launch(parent context.Context, j *Job) {
 }
 
 func (e *Engine) cancelInflight(id string) {
-	e.mu.Lock(); cancel := e.inflight[id]; e.mu.Unlock()
-	if cancel != nil { cancel() }
+	e.mu.Lock()
+	cancel := e.inflight[id]
+	e.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
 }
 
 // CancelJob requests cancellation and interrupts a running handler. Persisted
 // state is settled by the worker (cancelled once the handler returns).
 func (e *Engine) CancelJob(ctx context.Context, id string) error {
-	if err := e.store.CancelJob(ctx, id); err != nil { return err }
+	if err := e.store.CancelJob(ctx, id); err != nil {
+		return err
+	}
 	e.cancelInflight(id)
 	return nil
 }
@@ -166,19 +228,25 @@ func (e *Engine) CancelJob(ctx context.Context, id string) error {
 // PauseJob prevents new leases and interrupts an active handler; the worker
 // then transitions it to paused. A handler that finishes safely commits.
 func (e *Engine) PauseJob(ctx context.Context, id string) error {
-	if err := e.store.PauseJob(ctx, id); err != nil { return err }
+	if err := e.store.PauseJob(ctx, id); err != nil {
+		return err
+	}
 	e.cancelInflight(id)
 	return nil
 }
 
 func (e *Engine) ResumeJob(ctx context.Context, id string) error {
-	if err := e.store.ResumeJob(ctx, id); err != nil { return err }
+	if err := e.store.ResumeJob(ctx, id); err != nil {
+		return err
+	}
 	e.wakeLoop()
 	return nil
 }
 
 func (e *Engine) RetryJob(ctx context.Context, id string) error {
-	if err := e.store.RetryJob(ctx, id); err != nil { return err }
+	if err := e.store.RetryJob(ctx, id); err != nil {
+		return err
+	}
 	e.wakeLoop()
 	return nil
 }
@@ -186,8 +254,13 @@ func (e *Engine) RetryJob(ctx context.Context, id string) error {
 func (e *Engine) process(ctx context.Context, parent context.Context, j *Job, cancel context.CancelFunc) {
 	defer e.workers.Done()
 	defer func() { cancel(); e.mu.Lock(); delete(e.inflight, j.ID); e.mu.Unlock() }()
-	e.mu.Lock(); h := e.handlers[j.Kind]; e.mu.Unlock()
-	if h == nil { e.settleFail(j, "no handler registered for "+j.Kind, &TaskError{Retryable: false}); return }
+	e.mu.Lock()
+	h := e.handlers[j.Kind]
+	e.mu.Unlock()
+	if h == nil {
+		e.settleFail(j, "no handler registered for "+j.Kind, &TaskError{Retryable: false})
+		return
+	}
 
 	hbDone := make(chan struct{})
 	go func() { e.heartbeat(ctx, j); close(hbDone) }()
@@ -207,17 +280,23 @@ func (e *Engine) process(ctx context.Context, parent context.Context, j *Job, ca
 		return
 	}
 	if parent.Err() != nil {
-		if rerr := e.store.Release(settle, j.ID, j.LeaseToken, "应用关闭，任务等待恢复"); rerr != nil && !errors.Is(rerr, ErrLeaseLost) { e.setErr("release: " + rerr.Error()) }
+		if rerr := e.store.Release(settle, j.ID, j.LeaseToken, "应用关闭，任务等待恢复"); rerr != nil && !errors.Is(rerr, ErrLeaseLost) {
+			e.setErr("release: " + rerr.Error())
+		}
 		return
 	}
 	o := FailOptions{Retryable: true}
 	var te *TaskError
 	if errors.As(err, &te) {
-		o.Retryable = te.Retryable; o.RetryAfter = te.RetryAfter; o.PauseReason = te.PauseReason
+		o.Retryable = te.Retryable
+		o.RetryAfter = te.RetryAfter
+		o.PauseReason = te.PauseReason
 	} else if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		o.Retryable = false
 	}
-	if ferr := e.store.Fail(settle, j.ID, j.LeaseToken, err.Error(), o); ferr != nil && !errors.Is(ferr, ErrLeaseLost) { e.setErr("fail settle: " + ferr.Error()) }
+	if ferr := e.store.Fail(settle, j.ID, j.LeaseToken, err.Error(), o); ferr != nil && !errors.Is(ferr, ErrLeaseLost) {
+		e.setErr("fail settle: " + ferr.Error())
+	}
 }
 
 func (e *Engine) settleFail(j *Job, msg string, te *TaskError) {
@@ -229,16 +308,23 @@ func (e *Engine) settleFail(j *Job, msg string, te *TaskError) {
 
 func (e *Engine) heartbeat(ctx context.Context, j *Job) {
 	interval := e.store.LeaseTTL / 3
-	if interval > 10*time.Second { interval = 10 * time.Second }
-	if interval < 10*time.Millisecond { interval = 10 * time.Millisecond }
+	if interval > 10*time.Second {
+		interval = 10 * time.Second
+	}
+	if interval < 10*time.Millisecond {
+		interval = 10 * time.Millisecond
+	}
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for {
 		select {
-		case <-ctx.Done(): return
+		case <-ctx.Done():
+			return
 		case <-ticker.C:
 			if err := e.store.Heartbeat(ctx, j.ID, j.LeaseToken); err != nil {
-				if !errors.Is(err, ErrLeaseLost) { e.setErr("heartbeat: " + err.Error()) }
+				if !errors.Is(err, ErrLeaseLost) {
+					e.setErr("heartbeat: " + err.Error())
+				}
 				e.cancelInflight(j.ID)
 				return
 			}

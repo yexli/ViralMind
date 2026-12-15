@@ -70,23 +70,29 @@ type Store struct {
 }
 
 func NewStore(db *sqlite.DB, owner string) *Store {
-	if strings.TrimSpace(owner) == "" { owner = "worker" }
+	if strings.TrimSpace(owner) == "" {
+		owner = "worker"
+	}
 	return &Store{db: db, Owner: owner, LeaseTTL: 45 * time.Second, Now: time.Now, Jitter: defaultJitter}
 }
 
 func defaultJitter(d time.Duration) time.Duration {
-	if d <= 0 { return 0 }
+	if d <= 0 {
+		return 0
+	}
 	return time.Duration(rand.Int64N(int64(d/4) + 1))
 }
 
 const jobCols = `id,kind,idempotency_key,payload_json,state,attempts,max_attempts,lease_owner,lease_token,COALESCE(lease_until,''),next_run,last_error,paused,pause_reason,cancel_requested,created_at,updated_at`
 
-type rowScanner interface { Scan(dest ...any) error }
+type rowScanner interface{ Scan(dest ...any) error }
 
 func scanJob(sc rowScanner) (*Job, error) {
 	var j Job
 	var paused, cancel int
-	if err := sc.Scan(&j.ID, &j.Kind, &j.IdempotencyKey, &j.PayloadJSON, &j.State, &j.Attempts, &j.MaxAttempts, &j.LeaseOwner, &j.LeaseToken, &j.LeaseUntil, &j.NextRun, &j.LastError, &paused, &j.PauseReason, &cancel, &j.CreatedAt, &j.UpdatedAt); err != nil { return nil, err }
+	if err := sc.Scan(&j.ID, &j.Kind, &j.IdempotencyKey, &j.PayloadJSON, &j.State, &j.Attempts, &j.MaxAttempts, &j.LeaseOwner, &j.LeaseToken, &j.LeaseUntil, &j.NextRun, &j.LastError, &paused, &j.PauseReason, &cancel, &j.CreatedAt, &j.UpdatedAt); err != nil {
+		return nil, err
+	}
 	j.Paused = paused != 0
 	j.CancelRequested = cancel != 0
 	return &j, nil
@@ -99,70 +105,116 @@ func (s *Store) nowStr() string { return fmtTime(s.now()) }
 // Enqueue inserts a durable job once per idempotency key. Duplicate calls
 // return the existing job id and created=false without resetting its state.
 func (s *Store) Enqueue(ctx context.Context, kind, idempotencyKey, payloadJSON string, at time.Time) (string, bool, error) {
-	if !validKinds[kind] { return "", false, fmt.Errorf("invalid job kind %q", kind) }
+	if !validKinds[kind] {
+		return "", false, fmt.Errorf("invalid job kind %q", kind)
+	}
 	idempotencyKey = strings.TrimSpace(idempotencyKey)
-	if idempotencyKey == "" { return "", false, errors.New("idempotency key is required") }
-	if strings.TrimSpace(payloadJSON) == "" { payloadJSON = "{}" }
-	if !json.Valid([]byte(payloadJSON)) { return "", false, errors.New("payload is not valid JSON") }
-	if at.IsZero() { at = s.now() }
+	if idempotencyKey == "" {
+		return "", false, errors.New("idempotency key is required")
+	}
+	if strings.TrimSpace(payloadJSON) == "" {
+		payloadJSON = "{}"
+	}
+	if !json.Valid([]byte(payloadJSON)) {
+		return "", false, errors.New("payload is not valid JSON")
+	}
+	if at.IsZero() {
+		at = s.now()
+	}
 	id := uuid.NewString()
 	now := s.nowStr()
 	created := false
 	err := s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `INSERT INTO jobs(id,kind,idempotency_key,payload_json,state,next_run,created_at,updated_at) VALUES(?,?,?,?,'queued',?,?,?) ON CONFLICT(idempotency_key) DO NOTHING`, id, kind, idempotencyKey, payloadJSON, fmtTime(at), now, now)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		n, _ := res.RowsAffected()
-		if n == 1 { created = true; return nil }
+		if n == 1 {
+			created = true
+			return nil
+		}
 		return tx.QueryRowContext(ctx, `SELECT id FROM jobs WHERE idempotency_key=?`, idempotencyKey).Scan(&id)
 	})
-	if err != nil { return "", false, err }
+	if err != nil {
+		return "", false, err
+	}
 	return id, created, nil
 }
 
 func (s *Store) Get(ctx context.Context, id string) (*Job, error) {
 	j, err := scanJob(s.db.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-	if errors.Is(err, sql.ErrNoRows) { return nil, ErrNotFound }
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
 	return j, err
 }
 
 // Claim atomically leases the oldest runnable job. It returns (nil, nil) when
 // no job is currently claimable.
 func (s *Store) Claim(ctx context.Context, kinds []string) (*Job, error) {
-	if s.LeaseTTL <= 0 { s.LeaseTTL = 45 * time.Second }
+	if s.LeaseTTL <= 0 {
+		s.LeaseTTL = 45 * time.Second
+	}
 	now := s.now()
 	q := `SELECT ` + jobCols + ` FROM jobs WHERE state IN ('queued','retry_wait') AND paused=0 AND cancel_requested=0 AND next_run<=? AND attempts<max_attempts`
 	args := []any{fmtTime(now)}
 	if len(kinds) > 0 {
-		for _, k := range kinds { if !validKinds[k] { return nil, fmt.Errorf("invalid job kind %q", k) } }
+		for _, k := range kinds {
+			if !validKinds[k] {
+				return nil, fmt.Errorf("invalid job kind %q", k)
+			}
+		}
 		q += ` AND kind IN (?` + strings.Repeat(",?", len(kinds)-1) + `)`
-		for _, k := range kinds { args = append(args, k) }
+		for _, k := range kinds {
+			args = append(args, k)
+		}
 	}
 	q += ` ORDER BY next_run,created_at,id LIMIT 1`
 	var out *Job
 	err := s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, q, args...))
-		if errors.Is(err, sql.ErrNoRows) { return nil }
-		if err != nil { return err }
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
 		token := uuid.NewString()
 		until := fmtTime(s.now().Add(s.LeaseTTL))
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state='running',attempts=attempts+1,lease_owner=?,lease_token=?,lease_until=?,updated_at=? WHERE id=? AND state IN ('queued','retry_wait') AND paused=0 AND cancel_requested=0`, s.Owner, token, until, fmtTime(s.now()), j.ID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		n, _ := res.RowsAffected()
-		if n != 1 { return ErrLeaseLost }
-		j.State = "running"; j.Attempts++; j.LeaseOwner = s.Owner; j.LeaseToken = token; j.LeaseUntil = until; j.UpdatedAt = fmtTime(s.now())
+		if n != 1 {
+			return ErrLeaseLost
+		}
+		j.State = "running"
+		j.Attempts++
+		j.LeaseOwner = s.Owner
+		j.LeaseToken = token
+		j.LeaseUntil = until
+		j.UpdatedAt = fmtTime(s.now())
 		out = j
 		return nil
 	})
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
 func (s *Store) Heartbeat(ctx context.Context, id, token string) error {
 	now := s.now()
 	res, err := s.db.ExecContext(ctx, `UPDATE jobs SET lease_until=?,updated_at=? WHERE id=? AND state='running' AND lease_token=?`, fmtTime(now.Add(s.LeaseTTL)), fmtTime(now), id, token)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, _ := res.RowsAffected()
-	if n != 1 { return ErrLeaseLost }
+	if n != 1 {
+		return ErrLeaseLost
+	}
 	return nil
 }
 
@@ -171,15 +223,21 @@ func (s *Store) Heartbeat(ctx context.Context, id, token string) error {
 func (s *Store) CompleteWith(ctx context.Context, id, token string, result func(tx *sql.Tx) error) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state='succeeded',lease_owner='',lease_token='',lease_until=NULL,paused=0,pause_reason='',last_error='',updated_at=? WHERE id=? AND state='running' AND lease_token=? AND cancel_requested=0`, s.nowStr(), id, token)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		n, _ := res.RowsAffected()
 		if n != 1 {
 			var cancel int
 			err2 := tx.QueryRowContext(ctx, `SELECT cancel_requested FROM jobs WHERE id=? AND state='running' AND lease_token=?`, id, token).Scan(&cancel)
-			if err2 == nil && cancel != 0 { return ErrCancelRequested }
+			if err2 == nil && cancel != 0 {
+				return ErrCancelRequested
+			}
 			return ErrLeaseLost
 		}
-		if result != nil { return result(tx) }
+		if result != nil {
+			return result(tx)
+		}
 		return nil
 	})
 }
@@ -200,13 +258,21 @@ type FailOptions struct {
 // Retryable errors back off exponentially, or use server supplied Retry-After.
 func (s *Store) Fail(ctx context.Context, id, token, message string, opts FailOptions) error {
 	message = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(message, "\r", " "), "\n", " "))
-	if utf8.RuneCountInString(message) > 500 { message = string([]rune(message)[:500]) }
+	if utf8.RuneCountInString(message) > 500 {
+		message = string([]rune(message)[:500])
+	}
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
 		if j.State != "running" || j.LeaseToken != token {
-			if j.State == "cancelled" { return nil }
+			if j.State == "cancelled" {
+				return nil
+			}
 			return ErrLeaseLost
 		}
 		now := s.now()
@@ -215,14 +281,24 @@ func (s *Store) Fail(ctx context.Context, id, token, message string, opts FailOp
 			return err
 		}
 		if j.Paused || opts.PauseReason != "" {
-			reason := j.PauseReason; if opts.PauseReason != "" { reason = opts.PauseReason }; if reason == "" { reason = "user" }
+			reason := j.PauseReason
+			if opts.PauseReason != "" {
+				reason = opts.PauseReason
+			}
+			if reason == "" {
+				reason = "user"
+			}
 			_, err = tx.ExecContext(ctx, `UPDATE jobs SET state='paused',paused=1,pause_reason=?,lease_owner='',lease_token='',lease_until=NULL,attempts=0,last_error=?,updated_at=? WHERE id=? AND lease_token=?`, reason, message, fmtTime(now), id, token)
 			return err
 		}
 		if opts.Retryable && j.Attempts < j.MaxAttempts {
 			delay := opts.RetryAfter
-			if delay <= 0 { delay = backoff(j.Attempts) }
-			if s.Jitter != nil { delay += s.Jitter(delay) }
+			if delay <= 0 {
+				delay = backoff(j.Attempts)
+			}
+			if s.Jitter != nil {
+				delay += s.Jitter(delay)
+			}
 			_, err = tx.ExecContext(ctx, `UPDATE jobs SET state='retry_wait',next_run=?,lease_owner='',lease_token='',lease_until=NULL,last_error=?,updated_at=? WHERE id=? AND lease_token=?`, fmtTime(now.Add(delay)), message, fmtTime(now), id, token)
 			return err
 		}
@@ -232,19 +308,31 @@ func (s *Store) Fail(ctx context.Context, id, token, message string, opts FailOp
 }
 
 func backoff(attempt int) time.Duration {
-	if attempt < 1 { attempt = 1 }
-	if attempt > 9 { attempt = 9 }
+	if attempt < 1 {
+		attempt = 1
+	}
+	if attempt > 9 {
+		attempt = 9
+	}
 	d := time.Duration(1<<uint(attempt-1)) * time.Second
-	if d > 5*time.Minute { d = 5 * time.Minute }
+	if d > 5*time.Minute {
+		d = 5 * time.Minute
+	}
 	return d
 }
 
 func (s *Store) PauseJob(ctx context.Context, id string) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
-		if j.State == "paused" { return nil }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if j.State == "paused" {
+			return nil
+		}
 		switch j.State {
 		case "running":
 			_, err = tx.ExecContext(ctx, `UPDATE jobs SET paused=1,pause_reason='user',updated_at=? WHERE id=?`, s.nowStr(), id)
@@ -261,8 +349,12 @@ func (s *Store) PauseJob(ctx context.Context, id string) error {
 func (s *Store) ResumeJob(ctx context.Context, id string) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
 		now := s.nowStr()
 		if j.State == "paused" {
 			_, err = tx.ExecContext(ctx, `UPDATE jobs SET state='queued',paused=0,pause_reason='',next_run=?,updated_at=? WHERE id=?`, now, now, id)
@@ -279,11 +371,16 @@ func (s *Store) ResumeJob(ctx context.Context, id string) error {
 func (s *Store) CancelJob(ctx context.Context, id string) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
 		now := s.nowStr()
 		switch j.State {
-		case "succeeded", "failed", "cancelled", "superseded": return nil
+		case "succeeded", "failed", "cancelled", "superseded":
+			return nil
 		case "running":
 			_, err = tx.ExecContext(ctx, `UPDATE jobs SET cancel_requested=1,paused=0,pause_reason='',updated_at=? WHERE id=?`, now, id)
 			return err
@@ -297,9 +394,15 @@ func (s *Store) CancelJob(ctx context.Context, id string) error {
 func (s *Store) RetryJob(ctx context.Context, id string) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
-		if j.State != "failed" && j.State != "cancelled" { return ErrInvalidState }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if j.State != "failed" && j.State != "cancelled" {
+			return ErrInvalidState
+		}
 		now := s.nowStr()
 		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state='queued',attempts=0,paused=0,pause_reason='',cancel_requested=0,lease_owner='',lease_token='',lease_until=NULL,last_error='',next_run=?,updated_at=? WHERE id=?`, now, now, id)
 		return err
@@ -311,19 +414,46 @@ func (s *Store) recover(ctx context.Context, all bool) (int, error) {
 	err := s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		q := `SELECT id,cancel_requested,paused,attempts,max_attempts FROM jobs WHERE state='running'`
 		args := []any{}
-		if !all { q += ` AND lease_until IS NOT NULL AND lease_until<=?`; args = append(args, fmtTime(s.now())) }
+		if !all {
+			q += ` AND lease_until IS NOT NULL AND lease_until<=?`
+			args = append(args, fmtTime(s.now()))
+		}
 		rows, err := tx.QueryContext(ctx, q, args...)
-		if err != nil { return err }
-		type row struct { id string; cancel, paused, attempts, max int }
+		if err != nil {
+			return err
+		}
+		type row struct {
+			id                            string
+			cancel, paused, attempts, max int
+		}
 		var list []row
-		for rows.Next() { var r row; if err := rows.Scan(&r.id, &r.cancel, &r.paused, &r.attempts, &r.max); err != nil { rows.Close(); return err }; list = append(list, r) }
-		if err := rows.Close(); err != nil { return err }
-		if err := rows.Err(); err != nil { return err }
+		for rows.Next() {
+			var r row
+			if err := rows.Scan(&r.id, &r.cancel, &r.paused, &r.attempts, &r.max); err != nil {
+				rows.Close()
+				return err
+			}
+			list = append(list, r)
+		}
+		if err := rows.Close(); err != nil {
+			return err
+		}
+		if err := rows.Err(); err != nil {
+			return err
+		}
 		for _, r := range list {
 			state := "queued"
-			if r.cancel != 0 { state = "cancelled" } else if r.paused != 0 { state = "paused" } else if r.attempts >= r.max { state = "failed" }
+			if r.cancel != 0 {
+				state = "cancelled"
+			} else if r.paused != 0 {
+				state = "paused"
+			} else if r.attempts >= r.max {
+				state = "failed"
+			}
 			_, err := tx.ExecContext(ctx, `UPDATE jobs SET state=?,lease_owner='',lease_token='',lease_until=NULL,last_error=CASE WHEN state='running' THEN ? ELSE last_error END,updated_at=? WHERE id=? AND state='running'`, state, "worker lease interrupted; requeued", s.nowStr(), r.id)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			count++
 		}
 		return nil
@@ -344,28 +474,49 @@ func (s *Store) RecoverOnStartup(ctx context.Context) (int, error) { return s.re
 // resumes from the persisted checkpoints.
 func (s *Store) Release(ctx context.Context, id, token, message string) error {
 	message = strings.TrimSpace(message)
-	if utf8.RuneCountInString(message) > 500 { message = string([]rune(message)[:500]) }
+	if utf8.RuneCountInString(message) > 500 {
+		message = string([]rune(message)[:500])
+	}
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		j, err := scanJob(tx.QueryRowContext(ctx, `SELECT `+jobCols+` FROM jobs WHERE id=?`, id))
-		if errors.Is(err, sql.ErrNoRows) { return ErrNotFound }
-		if err != nil { return err }
-		if j.State != "running" || j.LeaseToken != token { return ErrLeaseLost }
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if j.State != "running" || j.LeaseToken != token {
+			return ErrLeaseLost
+		}
 		state := "queued"
-		if j.CancelRequested { state = "cancelled" } else if j.Paused { state = "paused" }
+		if j.CancelRequested {
+			state = "cancelled"
+		} else if j.Paused {
+			state = "paused"
+		}
 		now := s.nowStr()
 		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state=?,lease_owner='',lease_token='',lease_until=NULL,next_run=CASE WHEN ?='queued' THEN ? ELSE next_run END,attempts=CASE WHEN ?='queued' AND attempts>0 THEN attempts-1 ELSE attempts END,last_error=?,updated_at=? WHERE id=? AND lease_token=?`, state, state, now, state, message, now, id, token)
 		return err
 	})
 }
 
-
 func (s *Store) List(ctx context.Context, limit int) ([]Job, error) {
-	if limit <= 0 || limit > 200 { limit = 100 }
+	if limit <= 0 || limit > 200 {
+		limit = 100
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT `+jobCols+` FROM jobs ORDER BY created_at DESC LIMIT ?`, limit)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	defer rows.Close()
 	var out []Job
-	for rows.Next() { j, err := scanJob(rows); if err != nil { return nil, err }; out = append(out, *j) }
+	for rows.Next() {
+		j, err := scanJob(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, *j)
+	}
 	return out, rows.Err()
 }
 
@@ -374,8 +525,13 @@ func (s *Store) AddItems(ctx context.Context, jobID string, keys []string) error
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
 		now := s.nowStr()
 		for _, k := range keys {
-			k = strings.TrimSpace(k); if k == "" { return errors.New("item key is required") }
-			if _, err := tx.ExecContext(ctx, `INSERT INTO job_items(job_id,item_key,state,updated_at) VALUES(?,?,'pending',?) ON CONFLICT(job_id,item_key) DO NOTHING`, jobID, k, now); err != nil { return err }
+			k = strings.TrimSpace(k)
+			if k == "" {
+				return errors.New("item key is required")
+			}
+			if _, err := tx.ExecContext(ctx, `INSERT INTO job_items(job_id,item_key,state,updated_at) VALUES(?,?,'pending',?) ON CONFLICT(job_id,item_key) DO NOTHING`, jobID, k, now); err != nil {
+				return err
+			}
 		}
 		return nil
 	})
@@ -384,27 +540,51 @@ func (s *Store) AddItems(ctx context.Context, jobID string, keys []string) error
 var validItemStates = map[string]bool{"pending": true, "running": true, "succeeded": true, "retry_wait": true, "failed": true, "cancelled": true, "stale": true}
 
 func (s *Store) UpdateItem(ctx context.Context, jobID, itemKey, state, checkpoint, errText string) error {
-	if !validItemStates[state] { return fmt.Errorf("invalid item state %q", state) }
+	if !validItemStates[state] {
+		return fmt.Errorf("invalid item state %q", state)
+	}
 	res, err := s.db.ExecContext(ctx, `UPDATE job_items SET state=?,checkpoint=?,error=?,updated_at=? WHERE job_id=? AND item_key=?`, state, checkpoint, errText, s.nowStr(), jobID, itemKey)
-	if err != nil { return err }
-	n, _ := res.RowsAffected(); if n != 1 { return ErrNotFound }
+	if err != nil {
+		return err
+	}
+	n, _ := res.RowsAffected()
+	if n != 1 {
+		return ErrNotFound
+	}
 	return nil
 }
 
 func (s *Store) ListItems(ctx context.Context, jobID string) ([]JobItem, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT job_id,item_key,state,checkpoint,error,updated_at FROM job_items WHERE job_id=? ORDER BY item_key`, jobID)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	defer rows.Close()
 	var out []JobItem
-	for rows.Next() { var it JobItem; if err := rows.Scan(&it.JobID, &it.ItemKey, &it.State, &it.Checkpoint, &it.Error, &it.UpdatedAt); err != nil { return nil, err }; out = append(out, it) }
+	for rows.Next() {
+		var it JobItem
+		if err := rows.Scan(&it.JobID, &it.ItemKey, &it.State, &it.Checkpoint, &it.Error, &it.UpdatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, it)
+	}
 	return out, rows.Err()
 }
 
 func (s *Store) ItemSummary(ctx context.Context, jobID string) (map[string]int, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT state,count(*) FROM job_items WHERE job_id=? GROUP BY state`, jobID)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	defer rows.Close()
 	out := map[string]int{}
-	for rows.Next() { var st string; var n int; if err := rows.Scan(&st, &n); err != nil { return nil, err }; out[st] = n }
+	for rows.Next() {
+		var st string
+		var n int
+		if err := rows.Scan(&st, &n); err != nil {
+			return nil, err
+		}
+		out[st] = n
+	}
 	return out, rows.Err()
 }

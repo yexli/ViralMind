@@ -25,17 +25,25 @@ func (a *App) startup(ctx context.Context) {
 
 func (a *App) shutdown(ctx context.Context) {
 	_ = ctx
-	if a.runtime != nil { _ = a.runtime.CloseWithTimeout(5 * time.Second) }
+	if a.runtime != nil {
+		_ = a.runtime.CloseWithTimeout(5 * time.Second)
+	}
 }
 
 // GetHealth is a safe infrastructure probe used by the shell at boot.
 func (a *App) GetHealth() map[string]any {
 	result := map[string]any{"status": "ready", "version": appPkg.Version, "schemaVersion": 0, "dataDir": ""}
-	if a.runtime == nil { result["status"] = "unavailable"; return result }
+	if a.runtime == nil {
+		result["status"] = "unavailable"
+		return result
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	schema, err := a.runtime.DB.SchemaVersion(ctx)
-	if err != nil { result["status"] = "degraded"; result["error"] = "database unavailable" }
+	if err != nil {
+		result["status"] = "degraded"
+		result["error"] = "database unavailable"
+	}
 	result["schemaVersion"] = schema
 	result["dataDir"] = a.runtime.Paths.Root
 	return result

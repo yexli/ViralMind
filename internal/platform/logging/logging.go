@@ -35,7 +35,8 @@ func Redact(s string) string {
 
 func sensitiveKey(k string) bool {
 	switch strings.ToLower(k) {
-	case "api_key", "apikey", "authorization", "token", "secret", "password", "credential": return true
+	case "api_key", "apikey", "authorization", "token", "secret", "password", "credential":
+		return true
 	}
 	return false
 }
@@ -50,40 +51,59 @@ func (h redactHandler) Handle(ctx context.Context, r slog.Record) error {
 }
 func (h redactHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
 	safe := make([]slog.Attr, len(attrs))
-	for i, a := range attrs { safe[i] = redactAttr(a) }
+	for i, a := range attrs {
+		safe[i] = redactAttr(a)
+	}
 	return redactHandler{next: h.next.WithAttrs(safe)}
 }
-func (h redactHandler) WithGroup(name string) slog.Handler { return redactHandler{next: h.next.WithGroup(name)} }
+func (h redactHandler) WithGroup(name string) slog.Handler {
+	return redactHandler{next: h.next.WithGroup(name)}
+}
 
 func redactAttr(a slog.Attr) slog.Attr {
 	a.Value = a.Value.Resolve()
 	if a.Value.Kind() == slog.KindGroup {
 		gs := a.Value.Group()
-		for i := range gs { gs[i] = redactAttr(gs[i]) }
+		for i := range gs {
+			gs[i] = redactAttr(gs[i])
+		}
 		a.Value = slog.GroupValue(gs...)
 		return a
 	}
-	if sensitiveKey(a.Key) { a.Value = slog.StringValue("[REDACTED]"); return a }
-	if a.Value.Kind() == slog.KindString { a.Value = slog.StringValue(Redact(a.Value.String())) }
+	if sensitiveKey(a.Key) {
+		a.Value = slog.StringValue("[REDACTED]")
+		return a
+	}
+	if a.Value.Kind() == slog.KindString {
+		a.Value = slog.StringValue(Redact(a.Value.String()))
+	}
 	return a
 }
 
 type RotatingWriter struct {
-	mu sync.Mutex
+	mu        sync.Mutex
 	dir, base string
-	maxBytes int64
-	maxFiles int
-	file *os.File
-	size int64
-	closed bool
+	maxBytes  int64
+	maxFiles  int
+	file      *os.File
+	size      int64
+	closed    bool
 }
 
 func newRotating(dir, base string, maxBytes int64, maxFiles int) (*RotatingWriter, error) {
-	if err := os.MkdirAll(dir, 0o700); err != nil { return nil, err }
-	if maxBytes < 64 { maxBytes = 64 }
-	if maxFiles < 2 { maxFiles = 2 }
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	if maxBytes < 64 {
+		maxBytes = 64
+	}
+	if maxFiles < 2 {
+		maxFiles = 2
+	}
 	w := &RotatingWriter{dir: dir, base: base, maxBytes: maxBytes, maxFiles: maxFiles}
-	if err := w.open(); err != nil { return nil, err }
+	if err := w.open(); err != nil {
+		return nil, err
+	}
 	return w, nil
 }
 
@@ -91,18 +111,29 @@ func (w *RotatingWriter) path() string { return filepath.Join(w.dir, w.base) }
 
 func (w *RotatingWriter) open() error {
 	f, err := os.OpenFile(w.path(), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	st, err := f.Stat()
-	if err != nil { f.Close(); return err }
-	w.file = f; w.size = st.Size()
+	if err != nil {
+		f.Close()
+		return err
+	}
+	w.file = f
+	w.size = st.Size()
 	return nil
 }
 
 func (w *RotatingWriter) Write(p []byte) (int, error) {
-	w.mu.Lock(); defer w.mu.Unlock()
-	if w.closed { return 0, os.ErrClosed }
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return 0, os.ErrClosed
+	}
 	if w.size > 0 && w.size+int64(len(p)) > w.maxBytes {
-		if err := w.rotate(); err != nil { return 0, err }
+		if err := w.rotate(); err != nil {
+			return 0, err
+		}
 	}
 	n, err := w.file.Write(p)
 	w.size += int64(n)
@@ -110,33 +141,52 @@ func (w *RotatingWriter) Write(p []byte) (int, error) {
 }
 
 func (w *RotatingWriter) rotate() error {
-	if w.file != nil { if err := w.file.Close(); err != nil { return err } }
+	if w.file != nil {
+		if err := w.file.Close(); err != nil {
+			return err
+		}
+	}
 	ext := filepath.Ext(w.base)
 	stem := strings.TrimSuffix(w.base, ext)
 	archive := filepath.Join(w.dir, stem+"-"+time.Now().UTC().Format("20060102T150405.000000000")+ext)
-	if err := os.Rename(w.path(), archive); err != nil { return err }
+	if err := os.Rename(w.path(), archive); err != nil {
+		return err
+	}
 	w.prune()
 	return w.open()
 }
 
 func (w *RotatingWriter) prune() {
 	entries, err := os.ReadDir(w.dir)
-	if err != nil { return }
-	ext := filepath.Ext(w.base); stem := strings.TrimSuffix(w.base, ext)
+	if err != nil {
+		return
+	}
+	ext := filepath.Ext(w.base)
+	stem := strings.TrimSuffix(w.base, ext)
 	var archives []string
 	for _, e := range entries {
 		name := e.Name()
-		if strings.HasPrefix(name, stem+"-") && strings.HasSuffix(name, ext) { archives = append(archives, filepath.Join(w.dir, name)) }
+		if strings.HasPrefix(name, stem+"-") && strings.HasSuffix(name, ext) {
+			archives = append(archives, filepath.Join(w.dir, name))
+		}
 	}
 	sort.Strings(archives)
-	for len(archives) > w.maxFiles-1 { _ = os.Remove(archives[0]); archives = archives[1:] }
+	for len(archives) > w.maxFiles-1 {
+		_ = os.Remove(archives[0])
+		archives = archives[1:]
+	}
 }
 
 func (w *RotatingWriter) Close() error {
-	w.mu.Lock(); defer w.mu.Unlock()
-	if w.closed { return nil }
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return nil
+	}
 	w.closed = true
-	if w.file != nil { return w.file.Close() }
+	if w.file != nil {
+		return w.file.Close()
+	}
 	return nil
 }
 
@@ -144,7 +194,9 @@ func (w *RotatingWriter) Close() error {
 // the returned io.Closer on application shutdown.
 func New(dir string) (*slog.Logger, io.Closer, error) {
 	w, err := newRotating(dir, "viralmind.log", 2<<20, 4)
-	if err != nil { return nil, nil, fmt.Errorf("open app log: %w", err) }
+	if err != nil {
+		return nil, nil, fmt.Errorf("open app log: %w", err)
+	}
 	h := slog.NewJSONHandler(w, &slog.HandlerOptions{Level: slog.LevelInfo})
 	return slog.New(redactHandler{next: h}), w, nil
 }
