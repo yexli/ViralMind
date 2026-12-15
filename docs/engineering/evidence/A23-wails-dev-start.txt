@@ -1,0 +1,26 @@
+A23 wails dev startup excerpt (2026-12-16, ANSI stripped, directory-add noise omitted)
+Command: wails.exe dev -m -noreload -nogorebuild -skipbindings -loglevel Info
+Env: VIRALMIND_DATA_DIR=C:\Users\叶子\AppData\Local\Temp\a23-wailsdev-e2e-1797356695310 ; PATH includes C:\temp\viralmind-tools\go\bin
+
+Wails CLI v2.17.1
+  • Installing frontend dependencies: Done.
+  • Compiling frontend: Done.
+> viralmind-frontend@1.3.1 dev
+> vite
+VITE v8.4.4  ready in 405 ms
+  ➜  Local:   http://localhost:5173/
+Building application for development...
+Vite Server URL: http://localhost:5173/
+Running frontend DevWatcher command: 'npm run dev'
+  • Generating application assets: Done.
+  • Compiling application: Done.
+Using DevServer URL: http://localhost:34115
+Using Frontend DevServer URL: http://localhost:5173/
+INF | Serving assets from frontend DevServer URL: http://localhost:5173/
+2026/12/16 01:46:03 [WebView2] Environment created successfully
+ERR | Dev server request rejected: Host "wails.localhost:34115" is not an allowed host; set WAILS_DEV_ALLOWED_HOSTS to trust additional hostnames
+...
+To develop in the browser and call your bound Go methods from Javascript, navigate to: http://localhost:34115
+ERR | process message error: runtime:ready -> Unknown message from front end: runtime:ready
+ERR | Unknown message from front end: runtime:ready
+(repeated)

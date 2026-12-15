@@ -26,7 +26,7 @@
 | A20 | PARTIAL | 冻结快照、覆盖、失败/陈旧、断点、暂停恢复取消、报告不改写测试与 UI；不按上下文长度分批，报告为确定性聚合而非模型综合。 |
 | A21 | PARTIAL | 迭代父版/版本号/独立证据/六方向+自定义/产品修订提示单测与 UI；真实 sharpen_hook 迭代 v2 通过；收藏可查询测试通过；其余方向模型实测未做。 |
 | A22 | PASS（单测 + UI 测试） | feedback 版本外键、NULL vs 0、多次观察、查看/删除；不参与 Wiki/检索。 |
-| A23 | PARTIAL | 22 张 headless Edge 静态桥截图；九项交互 UI 测试；**未完成** 1366×768/1920×1080/125% DPI 原生窗口对照与真实全流程 E2E。 |
+| A23 | PARTIAL | 29 PNG：22 原静态桥 + 6 张 1366/1440/1920 × DPR1/1.25 Chromium模拟静态桥（6/6无溢出）+ 1 张真实后端浏览器截图；wails dev HTTP DevServer 无mock烟测8步通过（GetHealth/UI新建产品/ProductList）；**不是 native窗口点击E2E**，DPR1.25不是Windows原生缩放，仍缺 native 全流程与真实125%实机对照；dev有1次ipc.js噪声。 |
 | A24 / A24a | PARTIAL | 备份创建/哈希/恶意归档拒绝/恢复清单/启动交换与旧数据保留单测 + UI；未做真实 Wails 备份按钮点击；升级回滚只到迁移备份逻辑。 |
 | A25 | PARTIAL | NSIS 安装→启动→卸载→快捷方式消失→用户数据保留实测；单实例有单测；未单独验证无 WebView2 机器的系统依赖（当前随包嵌入）。安装包未签名。 |
 | A26 / A26a / A26b | PARTIAL | DPAPI、日志脱敏、密钥不回传/地址变化不复用/失败不覆盖测试；依赖许可证在 DEPENDENCIES；未做真实第三方渗透/全量依赖审计。 |

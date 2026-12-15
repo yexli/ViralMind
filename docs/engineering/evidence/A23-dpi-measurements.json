@@ -1,0 +1,516 @@
+{
+  "generatedAt": "2026-12-15T17:42:48.407Z",
+  "script": "frontend/e2e/a23-dpi-static-bridge.cjs",
+  "sizes": [
+    [
+      1366,
+      768
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "dpfs": [
+    1,
+    1.25
+  ],
+  "results": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "dpr": 1,
+      "screenshot": "a23-workspace-1366x768-dpr100.png",
+      "screenshotPixels": {
+        "width": 1366,
+        "height": 768
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1366,
+        "innerHeight": 768,
+        "dpr": 1,
+        "htmlClientWidth": 1366,
+        "htmlScrollWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "htmlScrollHeight": 768,
+        "bodyScrollHeight": 768,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 768,
+          "width": 280,
+          "height": 768
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 768,
+          "width": 1086,
+          "height": 768
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1016,
+          "bottom": 768,
+          "width": 736,
+          "height": 708
+        },
+        "rail": {
+          "left": 1016,
+          "top": 60,
+          "right": 1366,
+          "bottom": 768,
+          "width": 350,
+          "height": 708
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 60,
+          "width": 1086,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 768,
+          "width": 1086,
+          "height": 768
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "dpr": 1.25,
+      "screenshot": "a23-workspace-1366x768-dpr125.png",
+      "screenshotPixels": {
+        "width": 1708,
+        "height": 960
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1366,
+        "innerHeight": 768,
+        "dpr": 1.25,
+        "htmlClientWidth": 1366,
+        "htmlScrollWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "htmlScrollHeight": 768,
+        "bodyScrollHeight": 768,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 768,
+          "width": 280,
+          "height": 768
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 768,
+          "width": 1086,
+          "height": 768
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1016,
+          "bottom": 768,
+          "width": 736,
+          "height": 708
+        },
+        "rail": {
+          "left": 1016,
+          "top": 60,
+          "right": 1366,
+          "bottom": 768,
+          "width": 350,
+          "height": 708
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 60,
+          "width": 1086,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1366,
+          "bottom": 768,
+          "width": 1086,
+          "height": 768
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1,
+      "screenshot": "a23-workspace-1440x900-dpr100.png",
+      "screenshotPixels": {
+        "width": 1440,
+        "height": 900
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "dpr": 1,
+        "htmlClientWidth": 1440,
+        "htmlScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "htmlScrollHeight": 900,
+        "bodyScrollHeight": 900,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 900,
+          "width": 280,
+          "height": 900
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "width": 1160,
+          "height": 900
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1090,
+          "bottom": 900,
+          "width": 810,
+          "height": 840
+        },
+        "rail": {
+          "left": 1090,
+          "top": 60,
+          "right": 1440,
+          "bottom": 900,
+          "width": 350,
+          "height": 840
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 60,
+          "width": 1160,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "width": 1160,
+          "height": 900
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 1.25,
+      "screenshot": "a23-workspace-1440x900-dpr125.png",
+      "screenshotPixels": {
+        "width": 1800,
+        "height": 1125
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "dpr": 1.25,
+        "htmlClientWidth": 1440,
+        "htmlScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "htmlScrollHeight": 900,
+        "bodyScrollHeight": 900,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 900,
+          "width": 280,
+          "height": 900
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "width": 1160,
+          "height": 900
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1090,
+          "bottom": 900,
+          "width": 810,
+          "height": 840
+        },
+        "rail": {
+          "left": 1090,
+          "top": 60,
+          "right": 1440,
+          "bottom": 900,
+          "width": 350,
+          "height": 840
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 60,
+          "width": 1160,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "width": 1160,
+          "height": 900
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "dpr": 1,
+      "screenshot": "a23-workspace-1920x1080-dpr100.png",
+      "screenshotPixels": {
+        "width": 1920,
+        "height": 1080
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1920,
+        "innerHeight": 1080,
+        "dpr": 1,
+        "htmlClientWidth": 1920,
+        "htmlScrollWidth": 1920,
+        "bodyScrollWidth": 1920,
+        "htmlScrollHeight": 1080,
+        "bodyScrollHeight": 1080,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 1080,
+          "width": 280,
+          "height": 1080
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1640,
+          "height": 1080
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1570,
+          "bottom": 1080,
+          "width": 1290,
+          "height": 1020
+        },
+        "rail": {
+          "left": 1570,
+          "top": 60,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 350,
+          "height": 1020
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 60,
+          "width": 1640,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1640,
+          "height": 1080
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "dpr": 1.25,
+      "screenshot": "a23-workspace-1920x1080-dpr125.png",
+      "screenshotPixels": {
+        "width": 2400,
+        "height": 1350
+      },
+      "issues": [],
+      "metrics": {
+        "innerWidth": 1920,
+        "innerHeight": 1080,
+        "dpr": 1.25,
+        "htmlClientWidth": 1920,
+        "htmlScrollWidth": 1920,
+        "bodyScrollWidth": 1920,
+        "htmlScrollHeight": 1080,
+        "bodyScrollHeight": 1080,
+        "sidebar": {
+          "left": 0,
+          "top": 0,
+          "right": 280,
+          "bottom": 1080,
+          "width": 280,
+          "height": 1080
+        },
+        "main": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1640,
+          "height": 1080
+        },
+        "stage": {
+          "left": 280,
+          "top": 60,
+          "right": 1570,
+          "bottom": 1080,
+          "width": 1290,
+          "height": 1020
+        },
+        "rail": {
+          "left": 1570,
+          "top": 60,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 350,
+          "height": 1020
+        },
+        "topbar": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 60,
+          "width": 1640,
+          "height": 60
+        },
+        "css": {
+          "left": "clamp(210px, 20.875vw, 280px)",
+          "right": "clamp(260px, 26.25vw, 350px)"
+        },
+        "mainContent": {
+          "left": 280,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1640,
+          "height": 1080
+        },
+        "visible": {
+          "sidebar": true,
+          "stage": true,
+          "rail": true,
+          "railDisplay": "block"
+        }
+      },
+      "consoleErrors": []
+    }
+  ]
+}

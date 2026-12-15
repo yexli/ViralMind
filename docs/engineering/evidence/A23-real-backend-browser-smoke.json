@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "url": "http://localhost:34115",
+  "startedAt": "2026-12-15T17:48:28.801Z",
+  "finishedAt": "2026-12-15T17:48:30.778Z",
+  "httpStatus": 200,
+  "hasWailsBridge": true,
+  "steps": [
+    "home-loaded",
+    "real-health-called",
+    "products-empty-via-ui",
+    "product-created-via-ui",
+    "screenshot-saved",
+    "knowledge-empty-via-hash",
+    "tasks-empty-via-hash",
+    "data-safety-loaded"
+  ],
+  "health": {
+    "dataDir": "C:\\Users\\叶子\\AppData\\Local\\Temp\\a23-wailsdev-e2e-1797356695310",
+    "schemaVersion": 12,
+    "status": "ready",
+    "version": "1.3.1"
+  },
+  "afterCreateUrl": "http://localhost:34115/#/products/866ed73e-d6b1-4fa1-a250-575d64242470",
+  "createdProduct": {
+    "id": "866ed73e-d6b1-4fa1-a250-575d64242470",
+    "name": "A23 真实后端浏览器烟测产品",
+    "image": {
+      "mime": "image/png",
+      "size": 862,
+      "width": 320,
+      "height": 240
+    },
+    "tags": [
+      "A23"
+    ]
+  },
+  "createdProductVisible": true,
+  "consoleErrors": [],
+  "pageErrors": [
+    "TypeError: Cannot read properties of null (reading 'nodes')\n    at Fe (http://localhost:34115/wails/ipc.js:32:26544)\n    at bn (http://localhost:34115/wails/ipc.js:32:27002)\n    at new In (http://localhost:34115/wails/ipc.js:41:87)\n    at http://localhost:34115/wails/ipc.js:41:367"
+  ],
+  "screenshot": "docs/engineering/screenshots/a23-real-backend-product-1440.png",
+  "note": "Wails dev HTTP DevServer browser-level smoke against the real Go backend; not a native-window click E2E. Fresh isolated VIRALMIND_DATA_DIR; temporary data was not committed."
+}
