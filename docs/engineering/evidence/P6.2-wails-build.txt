@@ -28,7 +28,7 @@ Race Detector      | false
   • Generating application assets: Done.
   • Compiling application: Done.
  INFO  Wails is now using the new Go WebView2Loader. If you encounter any issues with it, please report them to https://github.com/wailsapp/wails/issues/2004. You could also use the old legacy loader with `-tags native_webview2loader`, but keep in mind this will be deprecated in the near future.
-Built 'E:\桌面\项目总览\tiktok视频提示词\ViralMind-v1.3.1-final\build\bin\ViralMind.exe' in 21.049s.
+Built 'E:\桌面\项目总览\tiktok视频提示词\ViralMind-v1.3.1-final\build\bin\ViralMind.exe' in 28.547s.
 
 Creating NSIS installer
 ------------------------------

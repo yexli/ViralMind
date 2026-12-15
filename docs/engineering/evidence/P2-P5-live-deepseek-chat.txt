@@ -1,0 +1,8 @@
+=== RUN   TestLiveDeepSeekFlashChatTurn
+    live_deepseek_test.go:370: START returned after 1ms err=<nil>
+    live_deepseek_test.go:374: WAIT TURN state=streaming elapsed=0s
+    live_deepseek_test.go:374: TURN state=succeeded model=DeepSeek Flash 对话实测 · deepseek-flash errorCode= error="" retryable=false reply="给出一条15秒通勤短视频创意：用折叠关节做转场机关，把地铁与工位两个场景连接起来，全程只拍手部与产品，不露脸、无口播。"
+    live_deepseek_test.go:381: SUCCESS title="一折换乘：风扇的通勤双场景" hook="地铁车厢局部，手部特写握住折叠风扇，拇指压下折叠关节；画面只给手、风扇和车厢门，不露脸。屏幕字：“折一下，换乘到工位”。折叠咔哒声作为转场点。" model=DeepSeek Flash 对话实测 · deepseek-flash strength=breakthrough scope=current
+--- PASS: TestLiveDeepSeekFlashChatTurn (14.93s)
+PASS
+ok  	viralmind/internal/app	15.794s

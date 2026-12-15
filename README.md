@@ -6,9 +6,9 @@ Windows 本地优先的短视频创意策略桌面软件。它把“产品档案
 
 ## 当前交付状态（请先读）
 
-- 工程：P0、P1–P5 后端服务及主要 UI 已实现并有自动化测试；真实模型质量、实际 Windows 安装/卸载与全部 UI 截图验收**尚未完成**。
-- 自动化测试只用 httptest 假模型服务验证契约、错误、取消、重试与证据链路，**没有产生真实付费模型调用**，不能当作 AI 质量结论。真实评测阻塞见 [docs/engineering/AI-EVALUATION.md](docs/engineering/AI-EVALUATION.md)。
-- 安装包未签名，Windows 可能显示未知发布者提示；不要绕过系统安全警告。进度、未验证项与验证命令详见 [docs/engineering/PROGRESS.md](docs/engineering/PROGRESS.md)。
+- 工程：P0、P1–P5 后端服务及主要 UI 已实现并有自动化测试；Windows 构建、真实启动、NSIS 安装→启动→卸载冒烟已实际跑过。**尚未完成**：正式 A27 盲评/基线、原生 Wails 窗口的完整点击 E2E、全 DPI 截图验收；仍不能标全部工作包 DONE。
+- 2026-12-16 已用用户授权的 DeepSeek Flash 测试密钥完成真实能力探测与全链路实测（chat/streaming/tools；3 分析→8 Wiki→pin→v1→迭代 v2→查重→反馈→复盘）；实测发现并修复了 Wiki token 截断与 SQLite 死锁。真实结果见 [docs/engineering/AI-EVALUATION.md](docs/engineering/AI-EVALUATION.md) 与 `docs/engineering/evidence/P2-P5-live-deepseek*`。普通 `go test ./...` 仍只用假 provider；正式 A27 盲评未执行。
+- 安装包未签名，Windows 可能显示未知发布者提示；不要绕过系统安全警告。进度、未验证项与验证命令详见 [docs/engineering/ACCEPTANCE-STATUS.md](docs/engineering/ACCEPTANCE-STATUS.md) 与 [docs/engineering/PROGRESS.md](docs/engineering/PROGRESS.md)。
 
 ## 安装与启动
 

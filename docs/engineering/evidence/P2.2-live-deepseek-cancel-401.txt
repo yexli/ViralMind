@@ -1,0 +1,8 @@
+=== RUN   TestLiveDeepSeekFlashCancelAndUnauthorized
+    live_deepseek_test.go:407: REAL_401 ok=false errorCode=UNAUTHORIZED message="HTTP 401：Authentication Fails, Your api key: ****test is invalid (request_id: 014e2d75-8068-4cff-9bc5-42c2071d5c6f)" retryAfterMs=0 checks=1
+    live_deepseek_test.go:437: WAIT TURN state=streaming elapsed=0s
+    live_deepseek_test.go:437: TURN state=cancelled model= errorCode=CANCELLED error="已取消生成，未写入正式版本。" retryable=true reply=""
+    live_deepseek_test.go:444: REAL_CANCEL state=cancelled creatives=0 error="已取消生成，未写入正式版本。"
+--- PASS: TestLiveDeepSeekFlashCancelAndUnauthorized (1.87s)
+PASS
+ok  	viralmind/internal/app	2.749s

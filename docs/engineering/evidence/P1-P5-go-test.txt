@@ -1,145 +1,147 @@
 ?   	viralmind	[no test files]
 === RUN   TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples
---- PASS: TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples (0.21s)
+--- PASS: TestRuntimeEmptyStoreMigratesAndReopensWithoutSamples (0.12s)
 === RUN   TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore
---- PASS: TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore (0.13s)
+--- PASS: TestRuntimeSecondInstanceIsRejectedBeforeTouchingStore (0.04s)
 PASS
-ok  	viralmind/internal/app	0.565s
+ok  	viralmind/internal/app	3.267s
 === RUN   TestBackupCreateValidateTamperAndTraversal
---- PASS: TestBackupCreateValidateTamperAndTraversal (0.41s)
+--- PASS: TestBackupCreateValidateTamperAndTraversal (0.15s)
 === RUN   TestPrepareRestoreAppliesOnNextStartAndKeepsRollback
---- PASS: TestPrepareRestoreAppliesOnNextStartAndKeepsRollback (0.29s)
+--- PASS: TestPrepareRestoreAppliesOnNextStartAndKeepsRollback (2.29s)
 PASS
-ok  	viralmind/internal/backup	0.900s
+ok  	viralmind/internal/backup	3.130s
 === RUN   TestChatStartUsesSnapshotEvidenceAndCommitsVersion
---- PASS: TestChatStartUsesSnapshotEvidenceAndCommitsVersion (0.22s)
+--- PASS: TestChatStartUsesSnapshotEvidenceAndCommitsVersion (0.13s)
 === RUN   TestChatAutonomousAndRepairAndInvalidNoVersion
---- PASS: TestChatAutonomousAndRepairAndInvalidNoVersion (0.21s)
+--- PASS: TestChatAutonomousAndRepairAndInvalidNoVersion (0.11s)
 === RUN   TestValidateBatchRules
 --- PASS: TestValidateBatchRules (0.00s)
 === RUN   TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent
---- PASS: TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent (0.13s)
+--- PASS: TestCompareIncludesSameBatchAndCasesWithFourDimensionsNoFakePercent (0.08s)
 === RUN   TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations
---- PASS: TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations (0.14s)
+--- PASS: TestFeedbackVersionLinkedZeroVsUnfilledAndMultipleObservations (0.08s)
 === RUN   TestIterationPreservesParentInheritsBriefAndNotesProductRevision
---- PASS: TestIterationPreservesParentInheritsBriefAndNotesProductRevision (0.16s)
+--- PASS: TestIterationPreservesParentInheritsBriefAndNotesProductRevision (0.09s)
 === RUN   TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks
---- PASS: TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks (0.13s)
+--- PASS: TestPinUsedAsManualEvidenceAndScopeOrRevisionConflictBlocks (0.11s)
+=== RUN   TestWikiEvidenceSearchDoesNotDeadlockWithScopeLookup
+--- PASS: TestWikiEvidenceSearchDoesNotDeadlockWithScopeLookup (0.07s)
 PASS
-ok  	viralmind/internal/creative	1.177s
+ok  	viralmind/internal/creative	3.784s
 ?   	viralmind/internal/domain	[no test files]
 === RUN   TestSplitBatchTextModesAndWhitespace
 --- PASS: TestSplitBatchTextModesAndWhitespace (0.00s)
 === RUN   TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates
---- PASS: TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates (0.11s)
+--- PASS: TestBatchPreviewCommitIdempotentSkipAndAllowDuplicates (0.05s)
 === RUN   TestBatchValidationSameSourceAndRetryFailedItem
---- PASS: TestBatchValidationSameSourceAndRetryFailedItem (0.25s)
+--- PASS: TestBatchValidationSameSourceAndRetryFailedItem (0.09s)
 === RUN   TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore
---- PASS: TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore (0.16s)
+--- PASS: TestCaseRevisionFidelityDuplicateConfirmFilterAndRestore (0.08s)
 === RUN   TestCaseValidationAndConcurrentAppend
---- PASS: TestCaseValidationAndConcurrentAppend (0.12s)
+--- PASS: TestCaseValidationAndConcurrentAppend (0.06s)
 PASS
-ok  	viralmind/internal/knowledge	0.800s
+ok  	viralmind/internal/knowledge	4.878s
 === RUN   TestClientStreamingToolCallAccumulationAndIncompleteStream
---- PASS: TestClientStreamingToolCallAccumulationAndIncompleteStream (0.02s)
+--- PASS: TestClientStreamingToolCallAccumulationAndIncompleteStream (0.01s)
 === RUN   TestProbeAllCapabilitiesAndVisionAuthorization
---- PASS: TestProbeAllCapabilitiesAndVisionAuthorization (0.02s)
+--- PASS: TestProbeAllCapabilitiesAndVisionAuthorization (0.01s)
 === RUN   TestProbe401429TimeoutCancelAndRetryAdvice
---- PASS: TestProbe401429TimeoutCancelAndRetryAdvice (1.02s)
+--- PASS: TestProbe401429TimeoutCancelAndRetryAdvice (1.00s)
 === RUN   TestModelServiceSaveVerifyAssignAndCredentialSafety
---- PASS: TestModelServiceSaveVerifyAssignAndCredentialSafety (0.14s)
+--- PASS: TestModelServiceSaveVerifyAssignAndCredentialSafety (0.07s)
 PASS
-ok  	viralmind/internal/model	1.363s
+ok  	viralmind/internal/model	6.499s
 === RUN   TestResolvePathsCreatesOnlyDirectoryLayout
---- PASS: TestResolvePathsCreatesOnlyDirectoryLayout (0.12s)
+--- PASS: TestResolvePathsCreatesOnlyDirectoryLayout (0.01s)
 === RUN   TestDefaultRootUsesLocalAppData
---- PASS: TestDefaultRootUsesLocalAppData (0.05s)
+--- PASS: TestDefaultRootUsesLocalAppData (0.01s)
 === RUN   TestInstanceLockIsExclusive
 --- PASS: TestInstanceLockIsExclusive (0.00s)
 PASS
-ok  	viralmind/internal/platform	0.301s
+ok  	viralmind/internal/platform	2.112s
 === RUN   TestDPAPIRoundTripAndNoPlaintextOnDisk
---- PASS: TestDPAPIRoundTripAndNoPlaintextOnDisk (0.05s)
+--- PASS: TestDPAPIRoundTripAndNoPlaintextOnDisk (0.02s)
 PASS
-ok  	viralmind/internal/platform/credentials	0.202s
+ok  	viralmind/internal/platform/credentials	2.103s
 === RUN   TestRedactionAndStructuredLogger
---- PASS: TestRedactionAndStructuredLogger (0.12s)
+--- PASS: TestRedactionAndStructuredLogger (0.06s)
 === RUN   TestRedactCommonShapes
 --- PASS: TestRedactCommonShapes (0.00s)
 === RUN   TestRotatingWriterBoundsFiles
---- PASS: TestRotatingWriterBoundsFiles (0.09s)
+--- PASS: TestRotatingWriterBoundsFiles (0.03s)
 === RUN   TestRedactingHandlerAttrsAfterWith
 --- PASS: TestRedactingHandlerAttrsAfterWith (0.00s)
 PASS
-ok  	viralmind/internal/platform/logging	0.329s
+ok  	viralmind/internal/platform/logging	0.160s
 === RUN   TestValidateImageByContent
---- PASS: TestValidateImageByContent (0.04s)
+--- PASS: TestValidateImageByContent (0.01s)
 === RUN   TestProductLifecycleImageRevisionAndDeleteProtection
---- PASS: TestProductLifecycleImageRevisionAndDeleteProtection (0.22s)
+--- PASS: TestProductLifecycleImageRevisionAndDeleteProtection (0.10s)
 === RUN   TestSharedTagAndSharedAssetAreNotDestroyed
---- PASS: TestSharedTagAndSharedAssetAreNotDestroyed (0.16s)
+--- PASS: TestSharedTagAndSharedAssetAreNotDestroyed (0.06s)
 PASS
-ok  	viralmind/internal/product	0.575s
+ok  	viralmind/internal/product	8.820s
 === RUN   TestChunkTextPreservesExactRuneOffsets
 --- PASS: TestChunkTextPreservesExactRuneOffsets (0.00s)
 === RUN   TestFTSChineseEnglishShortWordAndSafeInjection
---- PASS: TestFTSChineseEnglishShortWordAndSafeInjection (0.19s)
+--- PASS: TestFTSChineseEnglishShortWordAndSafeInjection (0.09s)
 === RUN   TestFTSScopeTagFiltersSimilarProductAndLimits
---- PASS: TestFTSScopeTagFiltersSimilarProductAndLimits (0.15s)
+--- PASS: TestFTSScopeTagFiltersSimilarProductAndLimits (0.06s)
 === RUN   TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild
---- PASS: TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild (0.13s)
+--- PASS: TestIndexLifecycleOnRevisionDeleteRestoreAndRebuild (0.07s)
 === RUN   TestVectorHybridSearchGenerationIsolationAndRerank
---- PASS: TestVectorHybridSearchGenerationIsolationAndRerank (0.29s)
+--- PASS: TestVectorHybridSearchGenerationIsolationAndRerank (0.12s)
 PASS
-ok  	viralmind/internal/retrieval	0.948s
+ok  	viralmind/internal/retrieval	5.959s
 === RUN   TestSettingsDefaultsRoundTripAndValidation
---- PASS: TestSettingsDefaultsRoundTripAndValidation (0.07s)
+--- PASS: TestSettingsDefaultsRoundTripAndValidation (0.03s)
 PASS
-ok  	viralmind/internal/settings	0.210s
+ok  	viralmind/internal/settings	4.893s
 === RUN   TestSQLiteCapabilitiesAndBackup
     db_test.go:23: sqlite_version=3.54.1
---- PASS: TestSQLiteCapabilitiesAndBackup (0.10s)
+--- PASS: TestSQLiteCapabilitiesAndBackup (0.04s)
 === RUN   TestFreshDatabaseIsEmptyAndSurvivesReopen
---- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.05s)
+--- PASS: TestFreshDatabaseIsEmptyAndSurvivesReopen (0.02s)
 === RUN   TestMigrationsApplyOnceAndSeedDefaults
---- PASS: TestMigrationsApplyOnceAndSeedDefaults (0.13s)
+--- PASS: TestMigrationsApplyOnceAndSeedDefaults (0.04s)
 === RUN   TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration
---- PASS: TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration (0.12s)
+--- PASS: TestMigrateCreatesBackupForExistingDatabaseWithPendingMigration (0.05s)
 PASS
-ok  	viralmind/internal/store/sqlite	0.584s
+ok  	viralmind/internal/store/sqlite	3.313s
 === RUN   TestClaimLeaseExpiryCompleteAndIdempotency
---- PASS: TestClaimLeaseExpiryCompleteAndIdempotency (0.10s)
+--- PASS: TestClaimLeaseExpiryCompleteAndIdempotency (0.05s)
 === RUN   TestPauseResumeCancelAndRetry
---- PASS: TestPauseResumeCancelAndRetry (0.13s)
+--- PASS: TestPauseResumeCancelAndRetry (0.04s)
 === RUN   TestRetryBackoffAuthPauseAndTerminalFailure
---- PASS: TestRetryBackoffAuthPauseAndTerminalFailure (0.06s)
+--- PASS: TestRetryBackoffAuthPauseAndTerminalFailure (0.03s)
 === RUN   TestRecoverOnStartupAndAtomicCompletion
---- PASS: TestRecoverOnStartupAndAtomicCompletion (0.05s)
+--- PASS: TestRecoverOnStartupAndAtomicCompletion (0.03s)
 === RUN   TestJobItemsCheckpoint
---- PASS: TestJobItemsCheckpoint (0.05s)
+--- PASS: TestJobItemsCheckpoint (0.03s)
 === RUN   TestWorkerRetriesThenSucceeds
---- PASS: TestWorkerRetriesThenSucceeds (0.09s)
+--- PASS: TestWorkerRetriesThenSucceeds (0.07s)
 === RUN   TestWorkerCancelAndPauseInterruptActiveHandler
---- PASS: TestWorkerCancelAndPauseInterruptActiveHandler (0.09s)
+--- PASS: TestWorkerCancelAndPauseInterruptActiveHandler (0.06s)
 === RUN   TestWorkerShutdownRequeuesAndSecondEngineResumes
---- PASS: TestWorkerShutdownRequeuesAndSecondEngineResumes (0.07s)
+--- PASS: TestWorkerShutdownRequeuesAndSecondEngineResumes (0.03s)
 === RUN   TestWorkerConcurrencyLimit
---- PASS: TestWorkerConcurrencyLimit (0.20s)
+--- PASS: TestWorkerConcurrencyLimit (0.17s)
 PASS
-ok  	viralmind/internal/tasks	1.027s
+ok  	viralmind/internal/tasks	6.127s
 === RUN   TestAnalysisValidationEvidenceAxesAndCurrentPointer
---- PASS: TestAnalysisValidationEvidenceAxesAndCurrentPointer (0.17s)
+--- PASS: TestAnalysisValidationEvidenceAxesAndCurrentPointer (0.09s)
 === RUN   TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision
---- PASS: TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision (0.17s)
+--- PASS: TestAnalysisRejectsUnmatchedEvidenceAndStaleRevision (0.08s)
 === RUN   TestAutoAnalyzeJobRetriesThenPublishes
---- PASS: TestAutoAnalyzeJobRetriesThenPublishes (1.15s)
+--- PASS: TestAutoAnalyzeJobRetriesThenPublishes (1.09s)
 === RUN   TestProfileCountsDenominatorUnclassifiedFailedAndGaps
---- PASS: TestProfileCountsDenominatorUnclassifiedFailedAndGaps (0.10s)
+--- PASS: TestProfileCountsDenominatorUnclassifiedFailedAndGaps (0.08s)
 === RUN   TestReviewFrozenSnapshotCoverageReportStaleAndControls
---- PASS: TestReviewFrozenSnapshotCoverageReportStaleAndControls (0.10s)
+--- PASS: TestReviewFrozenSnapshotCoverageReportStaleAndControls (0.09s)
 === RUN   TestWikiInductionMergeConflictRollbackInvalidationAndRepair
---- PASS: TestWikiInductionMergeConflictRollbackInvalidationAndRepair (0.13s)
+--- PASS: TestWikiInductionMergeConflictRollbackInvalidationAndRepair (0.11s)
 === RUN   TestWikiIngestSkipsAlreadyProcessedAndStalePlan
---- PASS: TestWikiIngestSkipsAlreadyProcessedAndStalePlan (0.09s)
+--- PASS: TestWikiIngestSkipsAlreadyProcessedAndStalePlan (0.08s)
 PASS
-ok  	viralmind/internal/wiki	2.031s
+ok  	viralmind/internal/wiki	7.280s

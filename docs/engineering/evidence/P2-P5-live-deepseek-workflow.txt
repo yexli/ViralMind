@@ -1,0 +1,50 @@
+=== RUN   TestLiveDeepSeekFlashWorkflow
+    live_deepseek_test.go:106: PROBE chat passed 388ms 可用
+    live_deepseek_test.go:106: PROBE streaming passed 257ms 可用，已收到流式增量
+    live_deepseek_test.go:106: PROBE tools passed 702ms 可用，返回了结构化 tool_calls
+    live_deepseek_test.go:106: PROBE vision skipped 0ms 未开启图片上传授权，未发送合成图片。
+    live_deepseek_test.go:106: PROBE embedding skipped 72ms 服务未提供该能力（HTTP 404）
+    live_deepseek_test.go:108: PROBE ok=true caps={Chat:true Streaming:true Tools:true Vision:false Embedding:false Rerank:false} error=/
+    live_deepseek_test.go:167: ANALYSIS 0 rev=1 cats=[immersive_quality real_life] hook="镜头先拍一条纸带在桌面飘动，用纸带作为视觉线索制造悬念，引导镜头寻找产品。" evidenceN=5 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:167: ANALYSIS 1 rev=1 cats=[real_life pain_contrast] hook="开场先交代“通勤地铁里很闷”的痛点，随后立刻从包里拿出折叠风扇承接。" evidenceN=6 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:167: ANALYSIS 2 rev=1 cats=[real_life] hook="以桌面上的三个物件（纸杯、便签、风扇）作为开场画面，直接建立测试场景。" evidenceN=4 template=case-analysis-v1 modelFp=fc4105bb705f
+    live_deepseek_test.go:187: WAIT wiki pages=7 activeWiki=true
+    live_deepseek_test.go:190: WAIT job state=running attempts=1 next=2026-12-15T17:12:29.053668500Z error="" pause=
+    live_deepseek_test.go:190: WAIT job state=succeeded attempts=1 next=2026-12-15T17:12:04.194038100Z error="" pause=
+    live_deepseek_test.go:190: WAIT job state=succeeded attempts=1 next=2026-12-15T17:11:59.564827400Z error="" pause=
+    live_deepseek_test.go:205: WIKI pages=8
+    live_deepseek_test.go:207: WIKI id=6e3d1e83-46fd-419b-b5a2-dc60f340fe43 state=ready category=product_expression confidence=multi_case_observation sourceCount=3 title="用手部连续动作演示折叠、收纳与尺寸形态"
+    live_deepseek_test.go:207: WIKI id=3b26ea2c-d19a-4e8c-988b-efaa27a34436 state=ready category=structure confidence=multi_case_observation sourceCount=2 title="单场景线性流程：铺垫→取出或同框摆放→动作演示→形态收尾"
+    live_deepseek_test.go:207: WIKI id=4363e2b9-ee04-4f6e-9a2b-1991664ba9cb state=ready category=marketing confidence=multi_case_observation sourceCount=2 title="用真实场景或实拍动作承载演示，弱化硬广话术"
+    live_deepseek_test.go:207: WIKI id=1744413f-18b4-48fb-920c-0aed6269e659 state=ready category=hook confidence=single_case sourceCount=1 title="多件日常物件同框开场，直接建立桌面测试场景"
+    live_deepseek_test.go:207: WIKI id=f4c004cb-3692-411e-b192-c158ab2f5ae6 state=ready category=visual confidence=multi_case_observation sourceCount=2 title="仅手部入镜+环境声的沉浸演示"
+    live_deepseek_test.go:207: WIKI id=0545485f-7e59-4181-83c7-7e34c828eeb3 state=ready category=hook confidence=single_case sourceCount=1 title="痛点场景开场：一句闷热提示+立刻取物承接"
+    live_deepseek_test.go:207: WIKI id=624a4957-80db-4827-a444-281ef2bebd01 state=ready category=hook confidence=single_case sourceCount=1 title="以轻质线索物制造发现式悬念开场"
+    live_deepseek_test.go:207: WIKI id=af3960a0-75cd-417e-b082-a2467975bbd2 state=ready category=structure confidence=single_case sourceCount=1 title="无口播的发现—演示单线流程"
+    live_deepseek_test.go:217: PINS count=1 first=纸带悬念开场 v1
+    live_deepseek_test.go:218: START_CHAT calling at 2026-12-16T01:12:46+08:00
+    live_deepseek_test.go:221: START_CHAT returned after 1ms err=<nil>
+    live_deepseek_test.go:225: WAIT TURN state=streaming elapsed=0s
+    live_deepseek_test.go:225: TURN state=succeeded model=DeepSeek Flash 真实测试 · deepseek-flash errorCode= error="" retryable=false reply="已生成1条15秒通勤短视频创意：以纸票飘动作为线索开场，在通勤座位完成取出、手持、折叠支架放置、USB-C接口特写与收纳收尾，全程不露脸、无口播。"
+    live_deepseek_test.go:233: CREATIVE v1 title="纸票飘动引出的通勤折叠风扇" type="通勤场景无口播实拍" hook="通勤座位上，一张纸票边角被气流带动轻飘；镜头顺着纸票移动，落到旁边通勤包上。" segments=5 evidence=6 parent=""
+    live_deepseek_test.go:234: CREATIVE_JSON {"title":"纸票飘动引出的通勤折叠风扇","type":"通勤场景无口播实拍","hook":"通勤座位上，一张纸票边角被气流带动轻飘；镜头顺着纸票移动，落到旁边通勤包上。","development":"手从包侧袋取出折叠风扇，展开手柄后握持对着手腕吹；随后将手柄折成支架，把风扇稳稳放在通勤座位上。","ending":"镜头切到风扇USB-C接口并插入充电线，再拔线将手柄折回，把风扇收进通勤包侧袋，纸票重新落入画面形成线索收束。","visualNotes":"全程只拍手、物件、通勤座位与包内局部，不露脸、无口播；保留车厢环境声、拉链声、卡扣声和线材插入声。","productFit":"直接对应通勤人群的随身取用、手持吹风与桌面放置需求，并用USB-C接口特写补充充电方式。","tags":["通勤","折叠风扇","无口播","夏日出行","桌面好物"],"evidenceIds":["3d9195d8-0e1a-4abd-95e7-c4723fe44765","b2525c98-c63c-4479-ac66-c463de147434","9c2e6cb6-7e66-446d-92bf-9b0c995a96c4","45513b1d-84a9-41b0-81ae-5e5cdb669254","4327c083-2a7c-499b-824f-698b3739e4bf","218ac2dd-d3e7-43a9-aac4-6be0c7d369ce"],"innovationNotes":"重组来源：E1提供纸带悬念开场并沿线索发现产品；E2提供通勤场景取出风扇、手持吹手腕与展开支架放在座位的动作；E5提供手部连续折叠、展开与收纳形态演示；E7提供无口播发现—演示单线流程；E6提供单场景线性推进与形态收尾；E4提供真实场景承载演示、弱化硬广话术。适配理由：把E1的纸带替换为通勤场景中可飘动的纸票，既保留悬念发现结构，又自然引向包内取出；将E2的手持与座位放置、E5的折叠收纳动作串成15秒单线动作链，最后以USB-C接口插入特写补足充电卖点，不加入品牌、价格或促销话术。","uncertainty":"证据E2仅描述通勤地铁与座位放置，未提供具体车厢布局、拍摄许可或时长节奏；E5未提供折叠前后尺寸与效果数据。本创意不宣称续航、风量、静音或充电速度，仅展示已确认的手柄折叠/桌面放置与USB-C充电接口。","segments":[{"startSec":0,"endSec":3,"label":"线索发现","content":"通勤座位上，一张纸票边角轻飘；镜头跟随纸票移动，落到旁边通勤包，手伸向包侧袋。"},{"startSec":3,"endSec":6,"label":"取出手持","content":"手取出折叠风扇并展开手柄，握住手柄将风扇对着手腕吹，展示手持使用状态。"},{"startSec":6,"endSec":9,"label":"支架放置","content":"手指将手柄折成支架，把风扇放到通勤座位上，松手后风扇保持直立放置。"},{"startSec":9,"endSec":12,"label":"接口细节","content":"镜头靠近风扇底部，手指将USB-C充电线插入接口，再拔出线材，展示USB-C充电接口。"},{"startSec":12,"endSec":15,"label":"收纳收尾","content":"手将手柄折回，把风扇收进通勤包侧袋并拉上拉链；纸票重新落入画面，结束。"}],"claimRefs":["c8e38c0a-09f4-40ed-832e-8eb185cb8719","f5495379-6531-424b-8c04-8ec1ba999f2e"]}
+    live_deepseek_test.go:235: REFERENCES total=7
+    live_deepseek_test.go:237: REF kind=case role=manual pinned=true used=true unused="" title="纸带悬念开场"
+    live_deepseek_test.go:237: REF kind=case role=auto pinned=false used=true unused="" title="通勤地铁里的折叠风扇"
+    live_deepseek_test.go:237: REF kind=wiki role=auto pinned=false used=false unused="模型未在大纲中采用" title="多件日常物件同框开场，直接建立桌面测试场景"
+    live_deepseek_test.go:237: REF kind=wiki role=auto pinned=false used=true unused="" title="用真实场景或实拍动作承载演示，弱化硬广话术"
+    live_deepseek_test.go:237: REF kind=wiki role=auto pinned=false used=true unused="" title="用手部连续动作演示折叠、收纳与尺寸形态"
+    live_deepseek_test.go:237: REF kind=wiki role=auto pinned=false used=true unused="" title="单场景线性流程：铺垫→取出或同框摆放→动作演示→形态收尾"
+    live_deepseek_test.go:237: REF kind=wiki role=auto pinned=false used=true unused="" title="无口播的发现—演示单线流程"
+    live_deepseek_test.go:258: WAIT TURN state=queued elapsed=0s
+    live_deepseek_test.go:258: TURN state=succeeded model=DeepSeek Flash 真实测试 · deepseek-flash errorCode= error="" retryable=false reply="本次仅重做开场钩子：把父版的“纸票轻飘”升级为半秒极近景的纸票被气流掀起、贴镜再飘开，并让镜头急移落到通勤包侧袋、手指已勾住拉链头的动作上，以增强停留力；其余段落的顺序、15秒时长、不露脸无口播限制、已确认卖点引用与USB-C细节保持不变。证据ID已统一替换为本次提供的E1–E7。"
+    live_deepseek_test.go:263: ITERATION parent=1398dc8a-376c-4dd1-a37c-c370706c81e3 versionNo=2 child=e71ae032-d578-4b52-86ab-7259b05bfea6 parentVersion="1398dc8a-376c-4dd1-a37c-c370706c81e3" instruction="[强化开场钩子] 只强化开场钩子的停留力，保持其余结构、时长和事实引用不变。"
+    live_deepseek_test.go:271: COMPARE candidates=4 counts=map[case:3 same_lineage:1] method="本地结构特征与证据候选；不调用外部模型，不输出相似度百分比。" limitations="二字符/词形重叠仅用于候选召回和四维解释，不是抄袭或重复率结论；未分析案例只能作为原文关键词候选。"
+    live_deepseek_test.go:276: FEEDBACK version=e71ae032-d578-4b52-86ab-7259b05bfea6 views=0 transactions=<nil> note="真实模型测试：首次观察，未填成交数"
+    live_deepseek_test.go:281: REVIEW preview total=3 samples=3
+    live_deepseek_test.go:301: REVIEW state=completed complete=true total=3 processed=3 failed=0 stale=0 coverage=100.0
+    live_deepseek_test.go:308: REVIEW summary="冻结快照共 3 条有效案例；已处理 3 条（覆盖率 100.0%），失败 0 条，陈旧 0 条，本次覆盖完整。" gaps=3 topHooks=3 creativeTags=15
+    live_deepseek_test.go:310: PRODUCT counts case=3 experience=8 creative=1
+--- PASS: TestLiveDeepSeekFlashWorkflow (78.17s)
+PASS
+ok  	viralmind/internal/app	79.064s

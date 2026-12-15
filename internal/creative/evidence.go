@@ -56,19 +56,32 @@ func wikiScopeAllowed(ctx context.Context, db *sql.DB, scope, anchorProduct, wik
 	if err != nil {
 		return false
 	}
-	defer rows.Close()
-	n := 0
+	var pids []string
 	for rows.Next() {
 		var pid string
 		if err := rows.Scan(&pid); err != nil {
+			rows.Close()
 			return false
 		}
-		n++
+		pids = append(pids, pid)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return false
+	}
+	if err := rows.Close(); err != nil {
+		return false
+	}
+	if len(pids) == 0 {
+		return false
+	}
+	// All subqueries happen only after closing the first result set: sqlite has one connection.
+	for _, pid := range pids {
 		if !allowedProductForScope(ctx, db, scope, anchorProduct, pid) {
 			return false
 		}
 	}
-	return n > 0 && rows.Err() == nil
+	return true
 }
 
 func caseProductID(ctx context.Context, db *sql.DB, caseID string) (string, error) {
@@ -165,8 +178,7 @@ func searchWikiHits(ctx context.Context, db *sql.DB, query, scope, anchorProduct
 	if err != nil {
 		return nil
 	}
-	defer rows.Close()
-	var out []domain.SearchHit
+	var raw []domain.SearchHit
 	seen := map[string]bool{}
 	for rows.Next() {
 		var h domain.SearchHit
@@ -177,10 +189,23 @@ func searchWikiHits(ctx context.Context, db *sql.DB, query, scope, anchorProduct
 		if seen[h.ChunkID] {
 			continue
 		}
+		seen[h.ChunkID] = true
+		raw = append(raw, h)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil
+	}
+	// Close the full chunk result set before wikiScopeAllowed issues its own query.
+	// Otherwise the single sqlite connection deadlocks while a turn is streaming.
+	if err := rows.Close(); err != nil {
+		return nil
+	}
+	out := make([]domain.SearchHit, 0, limit)
+	for _, h := range raw {
 		if !wikiScopeAllowed(ctx, db, scope, anchorProduct, h.SourceID, h.Revision) {
 			continue
 		}
-		seen[h.ChunkID] = true
 		h.SourceKind = "wiki"
 		h.MatchedBy = "wiki-local-match"
 		out = append(out, h)

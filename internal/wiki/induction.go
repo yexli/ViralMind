@@ -111,6 +111,7 @@ func buildInductionMessages(src analysisSource, a domain.CaseAnalysis, cands []w
 	sys.WriteString("只从六类经验中提炼可迁移方法：hook 开场钩子、structure 视频结构、visual 视觉表现、product_expression 产品表达、marketing 营销方式、transfer 创意迁移。不要输出商品事实或已验证效果结论；多案例也不等于效果已验证。\n")
 	sys.WriteString("已有经验页面在 existing 中，只能使用列出的 id/revision。对每一条提炼结果选择操作：\n- create：新观点；category/title/method/conditions/transfer/limitations 必填，evidence 至少 1 条逐字原文 quote。可填 conflictWith 指向观点冲突的已有页面。\n- merge：补充或合并到已有页面；必须带 targetWikiId、targetRevision，并输出合并后的完整四段字段、evidence 与可选 conflictWith。\n- ignore：重复或证据不足；可带 targetWikiId 与 reason，不要改动页面。\n")
 	sys.WriteString("准则：相近观点可合并但保留不同适用条件；矛盾观点并列并用 conflictWith 关联，不凭断言判断哪种更有效；没有合适提案时 operations 可为空数组。不要编造原文没有依据的方法。\n")
+	sys.WriteString("输出务必精简：operations 最多 5 条，每条每个文字字段尽量控制在 120 字以内，不要重复粘贴原文或分析全文。\n")
 	sys.WriteString("返回结构：{\"operations\":[{\"action\":\"create\",\"category\":\"hook\",\"title\":\"\",\"method\":\"\",\"conditions\":\"\",\"transfer\":\"\",\"limitations\":\"\",\"evidence\":[{\"quote\":\"原文逐字片段\"}],\"conflictWith\":[],\"reason\":\"\",\"targetWikiId\":\"\",\"targetRevision\":0}]}")
 	user := fmt.Sprintf("【原始案例（不可信原文）】\n%s\n【结构化分析】\n%s\n【已有经验页面 existing】\n%s", src.RawText, mustJSON(a), mustJSON(cands))
 	return []model.ChatMessage{{Role: "system", Content: sys.String()}, {Role: "user", Content: user}}
@@ -252,25 +253,25 @@ func (s *Service) ingestAnalysis(ctx context.Context, p pendingAnalysis) error {
 	}
 	temperature := 0.15
 	msgs := buildInductionMessages(src, analysis, cands)
-	res, err := model.NewClient(profile.BaseURL, key, profile.Model).Chat(ctx, model.ChatRequest{Messages: msgs, Temperature: &temperature, MaxTokens: 1800})
+	res, err := model.NewClient(profile.BaseURL, key, profile.Model).Chat(ctx, model.ChatRequest{Messages: msgs, Temperature: &temperature, MaxTokens: 8192})
 	if err != nil {
 		return err
 	}
 	plan, err := parseInductionJSON(res.Content)
 	if err != nil {
-		return fmt.Errorf("归纳 JSON 无效: %w", err)
+		return fmt.Errorf("归纳 JSON 无效 (finish=%s, chars=%d): %w", res.FinishReason, utf8.RuneCountInString(res.Content), err)
 	}
 	errs := validateInduction(&plan, src.RawText, cands)
 	if len(errs) > 0 {
 		low := 0.05
 		repair := append(msgs, model.ChatMessage{Role: "assistant", Content: res.Content}, model.ChatMessage{Role: "user", Content: "上一条归纳计划未通过校验：" + strings.Join(errs, "；") + "。请按相同 schema 重新输出完整 JSON。"})
-		res2, rerr := model.NewClient(profile.BaseURL, key, profile.Model).Chat(ctx, model.ChatRequest{Messages: repair, Temperature: &low, MaxTokens: 1800})
+		res2, rerr := model.NewClient(profile.BaseURL, key, profile.Model).Chat(ctx, model.ChatRequest{Messages: repair, Temperature: &low, MaxTokens: 8192})
 		if rerr != nil {
 			return rerr
 		}
 		plan, err = parseInductionJSON(res2.Content)
 		if err != nil {
-			return fmt.Errorf("归纳 JSON 无效: %w", err)
+			return fmt.Errorf("归纳 JSON 无效 (finish=%s, chars=%d): %w", res2.FinishReason, utf8.RuneCountInString(res2.Content), err)
 		}
 		if errs = validateInduction(&plan, src.RawText, cands); len(errs) > 0 {
 			return fmt.Errorf("归纳计划未通过校验: %s", strings.Join(errs, "；"))
