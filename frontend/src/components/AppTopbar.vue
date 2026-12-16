@@ -4,6 +4,7 @@ import { useRoute } from "vue-router"
 import { Menu, PanelRight } from "@lucide/vue"
 import { useHealthStore } from "../stores/health"
 import { useUiStore } from "../stores/ui"
+import WindowControls from "./WindowControls.vue"
 
 const route = useRoute()
 const health = useHealthStore()
@@ -36,6 +37,7 @@ const isWorkbench = computed(() => route.name === "workbench")
         <span class="row sub topstatus" role="status" aria-live="polite">
           <span class="dot" :class="health.tone" aria-hidden="true"></span>{{ health.label }}
         </span>
+        <WindowControls />
       </div>
     </div>
   </header>

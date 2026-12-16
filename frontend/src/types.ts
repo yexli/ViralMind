@@ -723,6 +723,8 @@ export interface WailsRuntime {
   EventsOnMultiple?: (eventName: string, callback: (...data: any[]) => void, maxCallbacks: number) => () => void
   EventsOn?: (eventName: string, callback: (...data: any[]) => void) => () => void
   EventsOff?: (eventName: string, ...additionalEventNames: string[]) => void
+  WindowMinimise?: () => void
+  Quit?: () => void
 }
 
 declare global {

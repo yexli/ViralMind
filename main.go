@@ -34,10 +34,11 @@ func main() {
 	app := NewApp(rt)
 	runErr := wails.Run(&options.App{
 		Title:            "ViralMind AI",
-		Width:            1440,
+		Width:            1200,
 		Height:           900,
-		MinWidth:         1080,
-		MinHeight:        680,
+		MinWidth:         960,
+		MinHeight:        720,
+		Frameless:        true,
 		AssetServer:      &assetserver.Options{Assets: assets},
 		BackgroundColour: &options.RGBA{R: 247, G: 249, B: 253, A: 1},
 		OnStartup:        app.startup,

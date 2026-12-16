@@ -1,0 +1,110 @@
+
+> viralmind-frontend@1.3.1 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/桌面/项目总览/tiktok视频提示词/ViralMind-v1.3.1-final/frontend
+
+ ✓ src/__tests__/knowledge.spec.ts (2 tests) 841ms
+   ✓ 创意知识库真实入口 (2)
+     ✓ 默认显示原始案例真实空态，可切到创作经验；不再出现占位字样 405ms
+     ✓ 顶部统一搜索把 query 同时传原始案例与创作经验，并支持清除 432ms
+ ✓ src/__tests__/product-profile.spec.ts (3 tests) 865ms
+   ✓ 可选：产品详情 · ProfileGet 动态创意画像 (3)
+     ✓ 用真实 ProfileGet 展示六类画像、覆盖分母与未分析/未分类/失败/空白，百分比全部来自后端 508ms
+ ✓ src/__tests__/delete-flow.spec.ts (3 tests) 1299ms
+   ✓ 产品删除：先检查影响，再二次确认 (3)
+     ✓ 有关联案例时显示阻止依据且不能强删 662ms
+     ✓ 无案例时要求确认，确认后调用 ProductDelete(id, true) 并返回产品库 441ms
+ ✓ src/__tests__/tasks-backup.spec.ts (5 tests) 1193ms
+   ✓ P6.2 设置 · 知识任务真列表 (2)
+     ✓ TaskList 显示 kind/state/pauseReason/lastError，按状态只给合法操作并调用对应 Task API 393ms
+ ✓ src/__tests__/knowledge-wiki.spec.ts (5 tests) 1452ms
+   ✓ P4.1 创作经验（Wiki） (5)
+     ✓ 列表三态清晰；六类/状态/产品筛选；修复失效与开始归纳都调真实 API 451ms
+     ✓ 详情展示方法/条件/迁移/局限、来源 quote 可回读 CaseGetRevision、切换版本并跳转关联冲突 377ms
+ ✓ src/__tests__/product-tabs.spec.ts (4 tests) 1625ms
+   ✓ P4.3 产品详情 · 历史提示词 / 相关经验 / 创作记录 (4)
+     ✓ 历史提示词 tab 用 CaseList(productId)，点击真实案例跳知识库并打开案例详情 814ms
+     ✓ 创作记录 tab 用 StudioCreativeVersions(productId)，点击打开对应会话并进入工作台 334ms
+ ✓ src/__tests__/products.spec.ts (5 tests) 1616ms
+   ✓ 产品库空态 (3)
+     ✓ 空库显示真实空态、统计与新增入口，不含示例业务数据 613ms
+     ✓ 通过 URL 的 new=1 直接打开新增表单 347ms
+ ✓ src/__tests__/models.spec.ts (4 tests) 1730ms
+   ✓ P4.2 设置 · 模型管理 (4)
+     ✓ 新增模型：ModelTest → ModelSave → ModelVerify，显示逐项报告，完成后显示掩码且不回显 APIKey 624ms
+     ✓ 编辑时改地址/模型但留空密钥会被本地阻止；401 报告原样展示且不调用 ModelSave 536ms
+     ✓ 只显示通过的能力可分配；embedding 返回 building 时提示重建；删除被分配连接原样展示后端拒绝 323ms
+ ✓ src/__tests__/knowledge-batch.spec.ts (5 tests) 1929ms
+   ✓ P4.1 批量录入 (5)
+     ✓ 粘贴文本 → 预览首尾/长度/计数 → 明确允许重复 → 提交 → BatchStatus → 重试失败项 657ms
+     ✓ 通过 FileReader 读取本地 .md 文本，提交 sourceKind=markdown；预览错误原样展示 352ms
+     ✓ BatchPreview 校验失败时留在编辑步骤并展示后端错误 316ms
+     ✓ 结果步骤刷新/重试进行中，“完成”按钮不得绕过 busy 锁关闭弹窗 312ms
+ ✓ src/__tests__/knowledge-cases.spec.ts (5 tests) 1966ms
+   ✓ P4.1 原始案例：列表、详情、分析与版本 (5)
+     ✓ 列表 → 详情 → 有效分析结构与证据 → 明确强制重新分析 659ms
+     ✓ 查看历史版本后确认恢复 CaseRestore，生成新的修订 443ms
+ ✓ src/__tests__/workbench.spec.ts (6 tests) 2140ms
+   ✓ 应用壳与默认创意工作台 (6)
+     ✓ 默认进入空态工作台，三栏完整，右栏常驻且没有关闭按钮 483ms
+     ✓ 未配置模型时显示真实错误与前往设置入口，并保留已填写的创作要求 655ms
+     ✓ 带 product 查询参数进入时在右栏展示真实当前产品和未分析状态 304ms
+ ✓ src/__tests__/product-form.spec.ts (6 tests) 2467ms
+   ✓ 新增产品表单校验 (2)
+     ✓ 空提交显示必填校验且不调用 ProductSave 686ms
+     ✓ 导入图片后才要求白底确认，未确认仍不能提交 380ms
+   ✓ 新增产品提交流程 (2)
+     ✓ 读取文件→AssetImportImage→预览；标签回车/逗号添加；事实可增删；提交 ProductSave 710ms
+     ✓ 图片导入的后端错误会展示在表单内 318ms
+ ✓ src/__tests__/review.spec.ts (6 tests) 2600ms
+   ✓ P5 深度复盘 (6)
+     ✓ 范围预览（产品/产品标签/创意标签/标题）→ 确认 ReviewStart → 约 1.2s 轮询 ReviewGet → report 展示 1908ms
+ ✓ src/__tests__/workbench-extras.spec.ts (11 tests) 3841ms
+   ✓ P4.3 工作台右栏：ProfileGet 与指定参考 (6)
+     ✓ 右栏用真实 ProfileGet 显示覆盖分母、六类柱与未分类/待分析/失败 744ms
+     ✓ 指定参考：选案例 + ready Wiki → StudioSetPins 整体替换；移除时提交完整剩余列表 617ms
+     ✓ 切换到另一产品的无会话上下文后，旧 pins 状态被清空 321ms
+   ✓ P4.3 创意版本：继续优化 / 查重 / 效果反馈 (5)
+     ✓ 继续优化：预填 direction instruction，custom 必填，成功后轮询刷新新版本与产品修订提示 984ms
+ ✓ src/__tests__/studio.spec.ts (10 tests) 3898ms
+   ✓ P3.1 历史会话恢复与真实来源 (1)
+     ✓ StudioSessions 加载历史；打开后恢复 turns、回显控制项、显示引用与大纲/来源/收藏 1108ms
+   ✓ P3.1 真实发送、流式与事件恢复 (3)
+     ✓ SettingsGet 默认项回显到新会话控件，StudioChatStart 入参包含 brief 与四组控件 469ms
+     ✓ 事件丢失时 700ms 轮询 StudioTurn 作为兜底，终态后刷新 StudioSession 907ms
+ ✓ src/__tests__/focus-trap.spec.ts (3 tests) 130ms
+ ✓ src/__tests__/app.spec.ts (1 test) 200ms
+ ✓ src/__tests__/product-detail-race.spec.ts (1 test) 258ms
+ ✓ src/__tests__/settings.spec.ts (4 tests) 460ms
+ ✓ src/__tests__/api.spec.ts (12 tests) 26ms
+ ✓ src/__tests__/window-chrome.spec.ts (2 tests) 195ms
+
+ Test Files  21 passed (21)
+      Tests  103 passed (103)
+   Start at  21:56:32
+   Duration  10.33s (environment 49%, tests 29%, import 16%, transform 6%)
+
+Environment  jsdom was created 21 times · 51.85s total, 49% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> viralmind-frontend@1.3.1 typecheck
+> vue-tsc --noEmit
+
+
+> viralmind-frontend@1.3.1 build
+> vue-tsc --noEmit && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2341 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.78 kB │ gzip:   0.56 kB
+dist/assets/index-Db5J5NTK.css   56.46 kB │ gzip:  12.09 kB
+dist/assets/index-B3cdqMyd.js   374.15 kB │ gzip: 115.91 kB
+
+✓ built in 972ms

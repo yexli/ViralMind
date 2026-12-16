@@ -72,6 +72,18 @@
 .nav-trigger { display: none; }
 .ref-trigger { display: none; padding: 5px 10px; font-size: 12px; }
 
+/* ---------- frameless window chrome ---------- */
+.app-topbar { --wails-draggable: drag; }
+.app-topbar button { --wails-draggable: no-drag; }
+.app-sidebar .brand { --wails-draggable: drag; }
+.window-controls { display: flex; align-items: center; align-self: stretch; gap: 2px; margin-left: 2px; padding-left: 8px; border-left: 1px solid var(--line); }
+.window-control { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #6d7d95; transition: background .15s ease, color .15s ease; }
+.window-control:hover { background: var(--pale); color: var(--blue); }
+.window-control:active { background: #dfeaff; }
+.window-control-close:hover { background: #fff0f2; color: var(--danger); }
+.window-control-close:active { background: #ffe0e5; }
+.window-control:focus-visible { outline-offset: -2px; }
+
 /* ---------- desk / workbench ---------- */
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) var(--right); height: calc(100dvh - 60px); }
 .stage, .rail { overflow: auto; min-width: 0; }

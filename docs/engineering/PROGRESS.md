@@ -2,16 +2,18 @@
 
 最后更新：2026-12-16（Asia/Shanghai）
 
-最终状态（2026-12-16 终审）：17 个工作包全部 DONE；A01–A26 验收 PASS，A27 按验收原文允许的显式阻塞口径记录（详见 ACCEPTANCE-STATUS.md 与 FINAL-REVIEW.md）。已交付可运行 Wails 桌面程序、NSIS 未签名安装包（SHA256 见 P6.2-artifact-hashes.txt）、schema 12 迁移与备份恢复、67 Go tests / 95 前端 tests、真实 DeepSeek Flash + SiliconFlow BGE-M3/reranker 全链路、A23 19/19 状态截图与真实窗口 UIA 烟测。残余限制：A27 人工盲评/Wiki第三组/性能基准未做；参考 HTML同尺寸逐项对照与 Windows原生125% DPI 实拍未做；native 完整九项点击未做；安装包未签名。
+最终状态（2026-12-16 终审）：17 个工作包全部 DONE；A01–A26 验收 PASS，A27 按验收原文允许的显式阻塞口径记录（详见 ACCEPTANCE-STATUS.md 与 FINAL-REVIEW.md）。已交付可运行 Wails 桌面程序、NSIS 未签名安装包（SHA256 见 P6.2-artifact-hashes.txt）、schema 12 迁移与备份恢复、69 Go tests / 103 前端 tests、真实 DeepSeek Flash + SiliconFlow BGE-M3/reranker 全链路、A23 19/19 状态截图与真实窗口 UIA 烟测。残余限制：A27 人工盲评/Wiki第三组/性能基准未做；参考 HTML同尺寸逐项对照与 Windows原生125% DPI 实拍未做；native 完整九项点击未做；安装包未签名。
 
-**后续缺陷修复（2026-12-16）**：已复现并修复文件对话框取消→整软件退出；同时修复运行中复盘暂停竞态/任务暂停取消不中断 handler（P1）、模态焦点逃逸、批量预览 TOCTOU、产品详情加载竞态、busy 关闭绕过。详见 `BUGFIXES-2026-12-16.md`；回归后 Go 67 pass，前端 101 tests。
+**窗口 UI 改版（2026-12-16）**：`Frameless` 自绘顶栏移除系统标题栏，右上角加入蓝白风格的最小化/关闭按钮（可访问、可点击）；窗口启动按屏幕自适应为 4:3（当前 1536×864 逻辑屏→1064×798，最大1200×900，最小960×720），拖拽任一边/角通过 `WM_SIZING` 子类锁定 4:3；真实 OS 鼠标复验得到 1232×924 严格4:3。详见 `WINDOW-CHROME-4X3.md`、`evidence/WINDOW-CHROME-*`、`screenshots/window-chrome-*`。
+
+**后续缺陷修复（2026-12-16）**：已复现并修复文件对话框取消→整软件退出；同时修复运行中复盘暂停竞态/任务暂停取消不中断 handler（P1）、模态焦点逃逸、批量预览 TOCTOU、产品详情加载竞态、busy 关闭绕过。详见 `BUGFIXES-2026-12-16.md`；回归后 Go 69 pass，前端 103 tests。
 
 | 工作包 | 状态 | 测试证据 | 阻塞/未验证 |
 |---|---|---|---|
 | P0.1 新仓库、版本锁定与 Windows Wails 骨架 | DONE | evidence/P0.1-* | 无 |
 | P0.2 本地存储、迁移、任务及平台基础 | DONE | evidence/P0.2-* | 无 |
 | P1.1 产品、图片与多标签 | DONE | 后端单测 + 产品 UI tests 全通过 | 未做原生 Wails 点击 E2E |
-| P1.2 案例与版本、标签、批量录入 | DONE | knowledge/batch 单测 + 知识库/批量 UI tests（101 tests 一部分） | 原生点击 E2E |
+| P1.2 案例与版本、标签、批量录入 | DONE | knowledge/batch 单测 + 知识库/批量 UI tests（103 tests 一部分） | 原生点击 E2E |
 | P2.1 全文检索、索引生命周期 | DONE | FTS/短词/标签/search 生命周期单测 + 知识库真实搜索 UI | 原生点击 E2E |
 | P2.2 模型配置与 OpenAI 兼容适配 | DONE | model/settings 单测 + 模型管理 UI tests；DeepSeek Flash 真实 probe/stream/cancel/401 通过；DPAPI/掩码 | 原生 UI 点击未做；embedding 404，vision 未授权 |
 | P2.3 向量、混合检索与引用 | DONE | 真实 BGE-M3：1024维；5/5 chunks（含Wiki）→active，联合10/10含7Wiki；真实 WikiVectorCandidates 0.70391；hybrid-rrf 3语义命中 + 真实 reranker 重排；解绑降级/关键词回退；Wiki 关键词+向量 RRF 已接工具 | A08/A15 等统一 UI 回归未全部关闭 |
@@ -23,16 +25,16 @@
 | P5.2 完整深度复盘 | DONE | 冻结快照/覆盖/失败/过期/暂停恢复取消；真实 DeepSeek 模型综合 summary+5 findings+4 recs（review-synthesis-v1），失败降级；UI 显示限制 | 原生 E2E；A09/A20 完整收口等 |
 | P5.3 差异化查重与创意迭代 | DONE | 本地四维候选 + 真实 DeepSeek AI 结构复核（4候选×四维 reason+差异建议，compare-ai-v1，失败回退）；迭代/证据/UI tests | 原生 E2E；其余迭代方向只做契约测试 |
 | P5.4 实际效果反馈 | DONE | 版本关联/零与未填/多次观察/删除测试 + 反馈 modal UI tests | 原生点击 E2E |
-| P6.1 完整 UI、业务回归与 AI 评测 | DONE | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%，两次重复召回完全一致；39 PNG +4 实机webp（19/19状态）；101 tests；真实全链路 | 人工盲评/Wiki组/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
+| P6.1 完整 UI、业务回归与 AI 评测 | DONE | v2 30案例/20查询/3生成 Recall：FTS 61.84% vs BGE-M3 hybrid 96.93%，两次重复召回完全一致；42 PNG +4 实机webp（19/19状态）；103 tests；真实全链路 | 人工盲评/Wiki组/性能基准未做；hybrid零相关误引1/1；native全流程与真实Windows125%DPI未做 |
 | P6.2 Windows 安装、备份恢复与发布 | DONE | backup 测试；Wails 全量构建成功；真实启动 schema12；NSIS 静默安装→启动→卸载通过 | 包未签名（已记录 SHA256，未发布）；未做完整 A01–A27 最终回归 |
 
 ## 2026-12-16 集成结果（上表与下文为准）
 
-- **前端 task-3/task-4**：知识库案例/批量/Wiki/分析、模型管理、画像（产品详情 + 工作台右栏）、pins、继续优化（六方向+自定义）、本地四维查重、效果反馈（未填 vs 0）、深度复盘、知识任务、备份恢复、产品三 tab 均接真实 API；`npm run typecheck` 0；`npm test` **20 files / 101 tests passed**；`npm run build` 0（2339 modules，CSS 55.77kB，JS 372.86kB）。Playwright headless Edge 静态桥冒烟无 console error；现有 39 PNG + 4 webp（19/19 状态覆盖；含 6 张 DPI 静态桥、1 张真实后端浏览器与 4 张原生窗口 webp）在 docs/engineering/screenshots（前两类为合成 fixture）。
-- **Wails 全量构建（缺陷修复后最终版）**：`wails build -platform windows/amd64 -clean -nsis -installscope user -webview2 embed` exit 0；`build/bin/ViralMind.exe` 19,906,560 bytes (SHA256 acad91a4…1733)、`build/bin/ViralMind-amd64-installer.exe` 10,880,704 bytes (SHA256 1a78ca9c…ea2c)；包含 P5.1 Agent、Wiki 向量、A19/A20 及本日缺陷修复（go-webview2 Focus 本地补丁、任务暂停/取消 Engine 修复等）；日志 evidence/P6.2-wails-build.txt，哈希 evidence/P6.2-artifact-hashes.txt。
+- **前端 task-3/task-4**：知识库案例/批量/Wiki/分析、模型管理、画像（产品详情 + 工作台右栏）、pins、继续优化（六方向+自定义）、本地四维查重、效果反馈（未填 vs 0）、深度复盘、知识任务、备份恢复、产品三 tab 均接真实 API；`npm run typecheck` 0；`npm test` **21 files / 103 tests passed**；`npm run build` 0（2339 modules，CSS 55.77kB，JS 372.86kB）。Playwright headless Edge 静态桥冒烟无 console error；现有 39 PNG + 4 webp（19/19 状态覆盖；含 6 张 DPI 静态桥、1 张真实后端浏览器与 4 张原生窗口 webp）在 docs/engineering/screenshots（前两类为合成 fixture）。
+- **Wails 全量构建（缺陷修复后最终版）**：`wails build -platform windows/amd64 -clean -nsis -installscope user -webview2 embed` exit 0；`build/bin/ViralMind.exe` 19,916,288 bytes (SHA256 b4f2db84…bd)、`build/bin/ViralMind-amd64-installer.exe` 10,884,304 bytes (SHA256 525565d9…d901)；包含 P5.1 Agent、Wiki 向量、A19/A20 及本日缺陷修复（go-webview2 Focus 本地补丁、任务暂停/取消 Engine 修复等）；日志 evidence/P6.2-wails-build.txt，哈希 evidence/P6.2-artifact-hashes.txt。
 - **真实启动**：隔离数据目录启动最新 exe，窗口标题 ViralMind AI，日志 `app.ready schemaVersion=12 migrationsApplied=12`，`CloseMainWindow` 后 0.5s 退出并记录 app.closed；evidence/P6.2-real-start.txt。
 - **NSIS 实装冒烟**（重建后已复跑）：静默安装 exit 0 → 实际路径 `C:\Users\叶子\AppData\Local\Programs\ViralMind AI`（产品名带空格）→ 快捷方式存在 → 已安装 exe 启动、schema 12、标题正常、关闭 → uninstall.exe /S exit 0 → 安装目录与两个快捷方式消失 → `%LOCALAPPDATA%\ViralMind` 用户数据仍存在；evidence/P6.2-install-uninstall.txt。未做签名校验（包未签名）与升级/回滚实装。
-- **最终 Go 门禁**：全量 `go test ./... -count=1 -v` **67 pass / 0 fail / 0 skip**（evidence/P1-P5-go-test.txt，2026-12-16 加入 A02 重启回读、A19/A20 与缺陷修复测试后）；`go vet ./...` 退出 0（P1-P5-go-vet.txt）。前端 101 tests、typecheck、build 见上。
+- **最终 Go 门禁**：全量 `go test ./... -count=1 -v` **69 pass / 0 fail / 0 skip**（evidence/P1-P5-go-test.txt，2026-12-16 加入 A02 重启回读、A19/A20 与缺陷修复测试后）；`go vet ./...` 退出 0（P1-P5-go-vet.txt）。前端 103 tests、typecheck、build 见上。
 - **最终残余限制**（不改变交付/完成口径，详见 ACCEPTANCE-STATUS.md 与 FINAL-REVIEW.md）：A27 正式人工盲评/Wiki第三组/性能基准未做（显式阻塞，未下调阈值）；参考 HTML同尺寸逐像素对照与 Windows 原生125%DPI实拍未完成（Chromium DPR模拟与原生窗口UIA已留证）；native 完整九项点击/键盘流程未做；`go test -race` 缺 gcc；安装包未签名。
 
 ## A23 视口/DPR 截图与真实后端浏览器烟测（2026-12-16）
@@ -83,12 +85,12 @@
 
 - **最近验证提交**：f4b81b8（P5.2–P6.2 后端/备份/文档）；此前 e4c0b83（P5.1–P5.4 后端）、6fec732（P3.1–P4.3 后端与 P3.1 前端）、9e77b7b（P1.2–P2.3 后端）。
 - **数据库迁移**：0001–0012，共 12 个编号迁移（产品、案例修订、FTS、模型、向量、工作室、分析、Wiki、迭代、反馈、复盘）；迁移器在升级前会先写一致快照。
-- **P1.1 产品**：图片按 magic+完整解码验证、内容哈希落盘、多标签、确认卖点/禁用说法、修订、删除影响保护；`ProfileGet`/产品查询实际返回 ExperienceCount、CreativeCount。前端含产品库、表单、详情、删除流程与系统设置默认项。证据：internal/product、internal/creative、frontend 101 tests（前后端集成后最终）。
+- **P1.1 产品**：图片按 magic+完整解码验证、内容哈希落盘、多标签、确认卖点/禁用说法、修订、删除影响保护；`ProfileGet`/产品查询实际返回 ExperienceCount、CreativeCount。前端含产品库、表单、详情、删除流程与系统设置默认项。证据：internal/product、internal/creative、frontend 103 tests（前后端集成后最终）。
 - **P1.2 案例/批量**：原文保真、不可变修订、CAS 冲突、软删/恢复、完全重复确认、批量子事务与幂等重试；`CaseList/Get/Save/Delete/Restore/BatchPreview/Commit/Status/Retry`。测试见 internal/knowledge。
 - **P2.1 检索**：FTS5 trigram + 1–2 字 `instr` 回退，组内 OR/跨组 AND，标签/产品范围；索引与案例同事务维护。
 - **P2.2 模型**：凭据仅 DPAPI 引用；合成探测 chat/stream/tool/embedding/rerank；401/429/超时/取消、地址变更不复用旧密钥；角色分配与向量代际切换。测试见 internal/model；2026-12-16 已加真实 DeepSeek Flash 探测/流式/取消/401（见上节）。
 - **P2.3 向量**：代际 building/validating/active/retired；旧 active 在新代际全量验证前持续服务；RRF k=60 + 可选 rerank；无向量时降级并标注。测试见 internal/retrieval。2026-12-16：Wiki chunk 已加入向量构建/激活分母，WikiVectorCandidates + RRF 已接 creative 检索。
-- **P3.1 工作室**：真实会话/流式事件（chat:delta、chat:state）/取消/失败重试/输出 schema+证据+事实校验/一次修复/失败不写版本；前端三栏、历史、大纲/来源/收藏、快捷意图、产品切换草稿；最终 101 tests/typecheck/build 通过。真实模型流式只能在最终实机和用户密钥下验证。
+- **P3.1 工作室**：真实会话/流式事件（chat:delta、chat:state）/取消/失败重试/输出 schema+证据+事实校验/一次修复/失败不写版本；前端三栏、历史、大纲/来源/收藏、快捷意图、产品切换草稿；最终 103 tests/typecheck/build 通过。真实模型流式只能在最终实机和用户密钥下验证。
 - **P4.1 分析**：`case_analyses` 不可变记录 + `case_analysis_current` 单当前指针 + 六类 `analysis_axes`；证据 quote 必须逐字在原文；一次修复；任务重试、认证/缺模型暂停、旧 revision 响应 supersede 不发布。
 - **P4.2 Wiki**：六类经验、版本页、`wiki_sources` 可回读、`wiki_links` 冲突并列、`wiki_ingestions` 增量账本；分析成功后按 auto.wiki 入队 wiki_merge；源修订/删除同事务 stale 并移除 FTS；RepairStale 保留仍有效证据创建新版本或归档；回滚也创建新版本并重验证据；未校验模型结论是否优劣。
 - **P4.3 画像**：ProfileGet 仅计当前有效分析；TotalCases 是覆盖分母；Pending/Failed 分开（失败来自当前 revision 最新 analyze job）；未分类单列，六类多选，每类同案只计一次，scaleMax/缺口/覆盖率真实返回；未分析不计为 0 标签。
@@ -97,7 +99,7 @@
 - **P5.3 迭代/查重**：六种方向+自定义；新版本同一 creative 家族、parent_version_id、新 version_no、独立 evidence_refs，保留父版；继承 brief，按当前产品修订提示并复核；查重为本地四维（开场/结构/视觉/营销）候选比较，分组 same_batch/same_lineage/history/case，只返回等级与匹配片段，不输出假重复率；2026-12-16 另加可选 DeepSeek AI 结构复核（前4候选×四维 level/reason+差异建议，compare-ai-v1，schema 校验，AI 失败退回本地）。
 - **P5.4 反馈**：`creative_feedback` 与版本外键关联，published_at/views/transactions 可 NULL，0 与未填独立；多次观察只追加；不参与 Wiki/检索。
 - **P6.2 备份**：`backup` 包 VACUUM INTO 数据库快照 + assets + manifest；拒绝路径穿越/符号链接/重复项/大小上限/哈希/integrity/schema 不匹配；`PrepareRestore` 只登记，下次 `Runtime.Open` 在开库前原子替换并保留 `backups/prerestore-*`。UI 已接（BackupRestorePanel）；实装冒烟见 P6.2-install-uninstall.txt。
-- **证据文件**：`docs/engineering/evidence/P1-P5-go-test.txt`（67 pass / 0 fail / 0 skip）、`P1-P5-go-vet.txt`、真实模型 `P2-P5-live-deepseek*`、P5.1 工具 Agent `P5.1-live-tool-agent.txt`、A19/A20 `P5.2-P5.3-live-ai-compare-review.txt`、Wails 构建/启动/安装/卸载 `P6.2-*`、39 PNG + 4 webp `docs/engineering/screenshots/`（19/19 UI 状态覆盖，含 A23 6 DPI 静态桥 + 1 真实后端浏览器 + 4 原生窗口 webp）。
+- **证据文件**：`docs/engineering/evidence/P1-P5-go-test.txt`（69 pass / 0 fail / 0 skip）、`P1-P5-go-vet.txt`、真实模型 `P2-P5-live-deepseek*`、P5.1 工具 Agent `P5.1-live-tool-agent.txt`、A19/A20 `P5.2-P5.3-live-ai-compare-review.txt`、Wails 构建/启动/安装/卸载 `P6.2-*`、39 PNG + 4 webp `docs/engineering/screenshots/`（19/19 UI 状态覆盖，含 A23 6 DPI 静态桥 + 1 真实后端浏览器 + 4 原生窗口 webp）。
 
 ## 当前未验证/阻塞（不得当作通过）
 

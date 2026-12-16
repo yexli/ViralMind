@@ -8,3 +8,5 @@
 - 19 状态覆盖清单见 `../evidence/A23-ui-state-coverage.md`；2026-12-16 新补 10 张 `a23-state-*.png` 静态桥缺口截图（#home/#products/#detail/#edit/#add/#error/#assign/#defaults/#restore 及 restore-pending），均为 1440×900、合成 fixture、不是真机。
 - 2026-12-16 晚些通过 CUA 在真实 ViralMind.exe 窗口（隔离空库）用 UIA 完成 产品库→新增产品→填名称/标签/确认→保存必填校验→取消→创意知识库→系统设置→创意工作台→关闭，保存 4 张真实窗口 webp：`a23-native-window-workbench.webp`、`a23-native-window-knowledge.webp`、`a23-native-window-settings.webp`、`a23-native-window-product-validation.webp`。这是真实窗口的 UIA 烟测，不是完整九项 native 点击全流程。
 - 未覆盖：Windows 原生 125% DPI 对照、native 文件选择/保存全流程、与参考 HTML 的同尺寸逐项对照、真实模型质量全部 UI-ACCEPTANCE 状态；以上仍需实机验收。模型管理 1440 静态桥截图见 `p4-models.png`。
+
+- 2026-12-16 窗口改版：`window-chrome-4x3-initial.png`（CUA 截图 1330×997，初始自适应 1064×798 逻辑 / 125% DPI）与 `window-chrome-4x3-resized.png`（1232×924，真实 OS 鼠标拖右边缘后严格 4:3）；另有 `window-chrome-4x3-min-960x720.png`（960×720 最小逻辑尺寸，物理截图 1200×900）。均来自真实 Wails 窗口。

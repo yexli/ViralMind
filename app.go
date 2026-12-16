@@ -30,6 +30,17 @@ func (a *App) startup(ctx context.Context) {
 	if err := a.runtime.Start(ctx); err != nil && a.runtime.Logger != nil {
 		a.runtime.Logger.Warn("worker start failed", "error", err.Error())
 	}
+	// The window is frameless with a 4:3 layout. Fit the initial logical size
+	// to the current monitor, then install the WM_SIZING subclass that keeps
+	// the aspect ratio while the user drags an edge/corner.
+	fitInitialWindow(ctx)
+	if err := installWindowAspectRatio(); err != nil {
+		if a.runtime.Logger != nil {
+			a.runtime.Logger.Warn("window.aspect_hook_failed", "error", err.Error())
+		}
+	} else if a.runtime.Logger != nil {
+		a.runtime.Logger.Info("window.aspect_hook_installed")
+	}
 }
 
 func (a *App) shutdown(ctx context.Context) {

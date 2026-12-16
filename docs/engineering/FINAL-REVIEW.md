@@ -4,11 +4,12 @@
 
 - P0.1–P6.2 的 17 个工作包：实现、测试、构建与运行证据已完成归档；**A01–A26 PASS**；**A27 按验收允许的显式阻塞口径记录**（未冒称达标）。
 - 最终验收矩阵：`ACCEPTANCE-STATUS.md`；进度与缺陷/修复：`PROGRESS.md`；AI 评测：`AI-EVALUATION.md`。
+- 2026-12-16 窗口 UI 改版：Frameless 自绘顶栏、右上角最小化/关闭按钮、启动按屏幕自适应 4:3（最大1200×900，最小960×720）、拖拽缩放 WM_SIZING 锁定4:3；实机截图/验证见 `WINDOW-CHROME-4X3.md`。
 
 ## 最终产物
 
-- `build/bin/ViralMind.exe` 19,906,560 bytes；SHA256 `acad91a4a33d90788d269ce3197249af5f84aa420feae34896a1ae0ca8281733`。
-- `build/bin/ViralMind-amd64-installer.exe` 10,880,704 bytes；SHA256 `1a78ca9ca097768f7c1342aa1d19f45e386261b0ddfacbbf7dfee8f88882ea2c`。
+- `build/bin/ViralMind.exe` 19,916,288 bytes；SHA256 `b4f2db8461985dc5a3b93be215faf483bb1c26b8824ba4b57618cd8e12bb91bd`。
+- `build/bin/ViralMind-amd64-installer.exe` 10,884,304 bytes；SHA256 `525565d90607414bc383eab77781d9747292c461d485b062c8803bd9982ed901`。
 - 未签名；NSIS 静默安装→启动（schema 12）→卸载→快捷方式消失/用户数据保留已实测。
 - 数据库迁移 0001–0012（schema 12），WAL/FTS5，真实空库启动与真实 Runtime 重启回读通过。
 
@@ -20,11 +21,11 @@
 
 ## 本轮最终验证门禁
 
-- Go：`go test ./... -count=1 -v` → 67 pass / 0 fail；`go vet ./...` 通过。
-- 前端：20 files / 101 tests passed；`npm run typecheck`；`npm run build`（2339 modules）。
+- Go：`go test ./... -count=1 -v` → 69 pass / 0 fail；`go vet ./...` 通过。
+- 前端：21 files / 103 tests passed；`npm run typecheck`；`npm run build`（2339 modules）。
 - 真实模型：DeepSeek Flash（chat/stream/tools、真实 401/取消、分析→Wiki→工具 Agent→生成→迭代→查重→复盘）、SiliconFlow BGE-M3（1024维、13/13 chunks含10 Wiki）与 bge-reranker-v2-m3。
 - A27a：30案例/3产品/20查询/3直接生成，两次重复；机器标注 FTS 61.84% → hybrid 96.93%。
-- A23：19/19 UI 状态截图覆盖；39 PNG + 4 webp；6×DPR 静态桥；10 张补缺；真实窗口 UIA 3 页/校验/关闭；wails dev 真实后端 8 步烟测。
+- A23：19/19 UI 状态截图覆盖；42 PNG + 4 webp（含3张窗口改版图）；6×DPR 静态桥；10 张补缺；真实窗口 UIA 3 页/校验/关闭；wails dev 真实后端 8 步烟测。
 
 ## 公开限制（不冒称已完成）
 
