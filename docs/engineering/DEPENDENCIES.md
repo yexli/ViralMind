@@ -19,3 +19,7 @@
 | NSIS | 3.13 | zlib/libpng | 仅安装包构建（本机工具） |
 
 以上版本全部精确固定；`frontend/package-lock.json` 由 `npm install` 后以 `npm ci` 复验生成。完整传递依赖许可证保留在 npm 锁文件和 Go 模块缓存中；发布前复核并产出第三方声明。
+
+## go-webview2 本地补丁（2026-12-16）
+
+- `github.com/wailsapp/go-webview2` v1.0.22（MIT，版权见 `third_party/go-webview2/LICENSE`）经 `go.mod replace` 指向 `third_party/go-webview2`。仅 `pkg/edge/chromium.go` 的 `Chromium.Focus` 改为 best-effort，不再在 `MoveFocus` 返回 `E_INVALIDARG` 时 `os.Exit(1)`；其余文件保留上游原样。原因、复现与验证见 `BUGFIXES-2026-12-16.md`。

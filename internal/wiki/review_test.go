@@ -1,9 +1,12 @@
 package wiki_test
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"viralmind/internal/domain"
 	"viralmind/internal/tasks"
@@ -159,4 +162,81 @@ func TestReviewFrozenSnapshotCoverageReportStaleAndControls(t *testing.T) {
 
 func validReviewSynthJSON() string {
 	return `{"summary":"冻结快照共3条案例，已处理3条，覆盖率100%。生活场景与故事反转各出现2次，未分类1条仍需补充分类依据。","keyFindings":["生活场景类出现2次，故事反转出现2次，是最常见的两类结构。","未分类1条，说明部分案例目前缺少足够分类依据。"],"recommendations":["复核未分类案例并补充可验证的分类依据。","针对零观测方向补充真实案例，避免把当前快照缺口当作无价值。"]}`
+}
+
+// Regression: pausing a review while its handler is active must interrupt the
+// handler and persist paused state, and Resume must actually continue to completion.
+func TestReviewPauseWhileRunningThenResumeCompletes(t *testing.T) {
+	ctx := context.Background()
+	e := newAnalysisEnv(t, false)
+	wikiEnqueueOff(t, e)
+	ts := tasks.NewStore(e.db, "review-running-test")
+	rs := wiki.NewReviewService(e.db, e.svc, e.models, ts)
+	eng := tasks.NewEngine(ts, 1)
+	eng.PollInterval = 5 * time.Millisecond
+	if err := eng.Register("review", func(ctx context.Context, j tasks.Job) error { return rs.HandleReviewJob(ctx, j) }); err != nil {
+		t.Fatal(err)
+	}
+	rs.SetTaskWorker(eng)
+	if err := eng.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = eng.Stop(c)
+	}()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	e.fake.setHook(func() { once.Do(func() { close(entered) }); <-release })
+	e.fake.setSynthReplies(validReviewSynthJSON())
+	detail, err := rs.StartReview(ctx, domain.ReviewScopeRequest{ProductID: e.product.ID, Title: "运行中暂停回归"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("review model call did not start")
+	}
+	if err := rs.PauseReview(ctx, detail.Summary.ID); err != nil {
+		t.Fatalf("pause running: %v", err)
+	}
+	close(release)
+	var jobID string
+	if err := e.db.QueryRowContext(ctx, `SELECT job_id FROM review_runs WHERE id=?`, detail.Summary.ID).Scan(&jobID); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		j, err := ts.Get(ctx, jobID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if j.State == "paused" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("review job state=%s want paused after running pause", j.State)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := rs.ResumeReview(ctx, detail.Summary.ID); err != nil {
+		t.Fatalf("resume after running pause: %v", err)
+	}
+	deadline = time.Now().Add(3 * time.Second)
+	for {
+		d, err := rs.GetReview(ctx, detail.Summary.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Summary.State == "completed" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("review after resume: %s (want completed)", d.Summary.State)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }

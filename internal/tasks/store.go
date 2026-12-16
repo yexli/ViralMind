@@ -222,16 +222,21 @@ func (s *Store) Heartbeat(ctx context.Context, id, token string) error {
 // The callback runs inside the same SQLite transaction as the CAS completion.
 func (s *Store) CompleteWith(ctx context.Context, id, token string, result func(tx *sql.Tx) error) error {
 	return s.db.WithWrite(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state='succeeded',lease_owner='',lease_token='',lease_until=NULL,paused=0,pause_reason='',last_error='',updated_at=? WHERE id=? AND state='running' AND lease_token=? AND cancel_requested=0`, s.nowStr(), id, token)
+		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state='succeeded',lease_owner='',lease_token='',lease_until=NULL,paused=0,pause_reason='',last_error='',updated_at=? WHERE id=? AND state='running' AND lease_token=? AND cancel_requested=0 AND paused=0`, s.nowStr(), id, token)
 		if err != nil {
 			return err
 		}
 		n, _ := res.RowsAffected()
 		if n != 1 {
-			var cancel int
-			err2 := tx.QueryRowContext(ctx, `SELECT cancel_requested FROM jobs WHERE id=? AND state='running' AND lease_token=?`, id, token).Scan(&cancel)
-			if err2 == nil && cancel != 0 {
-				return ErrCancelRequested
+			var cancel, paused int
+			err2 := tx.QueryRowContext(ctx, `SELECT cancel_requested, paused FROM jobs WHERE id=? AND state='running' AND lease_token=?`, id, token).Scan(&cancel, &paused)
+			if err2 == nil {
+				if cancel != 0 {
+					return ErrCancelRequested
+				}
+				if paused != 0 {
+					return ErrJobPaused
+				}
 			}
 			return ErrLeaseLost
 		}
@@ -247,6 +252,10 @@ func (s *Store) Complete(ctx context.Context, id, token string) error {
 }
 
 var ErrCancelRequested = errors.New("job cancellation was requested")
+
+// ErrJobPaused means a handler returned success after a pause request was persisted.
+// The caller must settle the job as paused (via Fail), not overwrite the pause.
+var ErrJobPaused = errors.New("job pause was requested")
 
 type FailOptions struct {
 	Retryable   bool

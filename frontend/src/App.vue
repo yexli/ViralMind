@@ -37,7 +37,7 @@ watch(
 </script>
 
 <template>
-  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <a class="skip-link" href="#main-content" :inert="ui.modalCount > 0">跳到主要内容</a>
   <div class="app-frame" :inert="ui.modalCount > 0">
     <AppSidebar />
     <div id="main-content" class="app-main">

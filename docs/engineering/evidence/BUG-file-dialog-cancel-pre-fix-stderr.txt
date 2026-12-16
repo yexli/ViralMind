@@ -1,0 +1,47 @@
+2026/12/16 21:13:40 [WebView2] Environment created successfully
+2026/12/16 21:13:58 1: github.com/wailsapp/go-webview2/pkg/edge.(*Chromium).errorCallback
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/go-webview2@v1.0.22/pkg/edge/chromium.go:151
+2026/12/16 21:13:58 2: github.com/wailsapp/go-webview2/pkg/edge.(*Chromium).Focus
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/go-webview2@v1.0.22/pkg/edge/chromium.go:575
+2026/12/16 21:13:58 3: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows.(*Frontend).onFocus
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/frontend.go:1043
+2026/12/16 21:13:58 4: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc.(*EventManager).Fire
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/winc/eventmanager.go:18
+2026/12/16 21:13:58 5: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc.generalWndProc
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/winc/wndproc.go:92
+2026/12/16 21:13:58 6: runtime.callbackWrap
+	C:/temp/viralmind-tools/go/src/runtime/syscall_windows.go:387
+2026/12/16 21:13:58 7: runtime.cgocallbackg1
+	C:/temp/viralmind-tools/go/src/runtime/cgocall.go:474
+2026/12/16 21:13:58 8: runtime.cgocallbackg
+	C:/temp/viralmind-tools/go/src/runtime/cgocall.go:362
+2026/12/16 21:13:58 9: runtime.cgocallback
+	C:/temp/viralmind-tools/go/src/runtime/asm_amd64.s:1130
+2026/12/16 21:13:58 10: runtime.systemstack_switch
+	C:/temp/viralmind-tools/go/src/runtime/asm_amd64.s:481
+2026/12/16 21:13:58 11: runtime.cgocall
+	C:/temp/viralmind-tools/go/src/runtime/cgocall.go:185
+2026/12/16 21:13:58 12: syscall.syscalln
+	C:/temp/viralmind-tools/go/src/runtime/syscall_windows.go:427
+2026/12/16 21:13:58 13: syscall.SyscallN
+	C:/temp/viralmind-tools/go/src/syscall/dll_windows.go:99
+2026/12/16 21:13:58 14: syscall.(*Proc).Call
+	C:/temp/viralmind-tools/go/src/syscall/dll_windows.go:256
+2026/12/16 21:13:58 15: syscall.(*LazyProc).Call
+	C:/temp/viralmind-tools/go/src/syscall/dll_windows.go:376
+2026/12/16 21:13:58 16: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc/w32.GetMessage
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/winc/w32/user32.go:346
+2026/12/16 21:13:58 17: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows/winc.RunMainLoop
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/winc/app.go:80
+2026/12/16 21:13:58 18: github.com/wailsapp/wails/v2/internal/frontend/desktop/windows.(*Frontend).RunMainLoop
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/frontend/desktop/windows/frontend.go:244
+2026/12/16 21:13:58 19: github.com/wailsapp/wails/v2/internal/app.(*App).Run
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/internal/app/app_production.go:19
+2026/12/16 21:13:58 20: github.com/wailsapp/wails/v2/pkg/application.(*Application).Run
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/pkg/application/application.go:73
+2026/12/16 21:13:58 21: github.com/wailsapp/wails/v2.Run
+	C:/Users/叶子/go/pkg/mod/github.com/wailsapp/wails/v2@v2.17.1/wails.go:14
+2026/12/16 21:13:58 22: main.main
+	E:/桌面/项目总览/tiktok视频提示词/ViralMind-v1.3.1-final/main.go:35
+2026/12/16 21:13:58 23: runtime.main
+	C:/temp/viralmind-tools/go/src/runtime/proc.go:302

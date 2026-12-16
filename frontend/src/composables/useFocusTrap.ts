@@ -31,7 +31,11 @@ export function useFocusTrap(container: Ref<HTMLElement | null>, onEscape?: () =
     const root = container.value
     if (!root) return
     const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-      (el) => !el.hasAttribute("hidden") && el.getAttribute("aria-hidden") !== "true" && !el.closest("[inert]"),
+      (el) =>
+        el.tabIndex >= 0 &&
+        !el.hasAttribute("hidden") &&
+        el.getAttribute("aria-hidden") !== "true" &&
+        !el.closest("[inert]"),
     )
     if (items.length === 0) {
       event.preventDefault()
@@ -41,12 +45,19 @@ export function useFocusTrap(container: Ref<HTMLElement | null>, onEscape?: () =
     const first = items[0]
     const last = items[items.length - 1]
     const current = document.activeElement
+    if (!root.contains(current)) {
+      // A click on non-focusable modal text can blur the active control and leave
+      // focus on <body>. Trap Tab before it reaches the background skip-link.
+      event.preventDefault()
+      ;(event.shiftKey ? last : first).focus()
+      return
+    }
     if (event.shiftKey) {
-      if (current === first || current === root || !root.contains(current)) {
+      if (current === first || current === root) {
         event.preventDefault()
         last.focus()
       }
-    } else if (current === last) {
+    } else if (current === last || current === root) {
       event.preventDefault()
       first.focus()
     }

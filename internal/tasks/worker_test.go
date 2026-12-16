@@ -242,3 +242,54 @@ func fmtInt(i int) string {
 	}
 	return string(b[p:])
 }
+
+func TestWorkerPauseWinsOverHandlerReturningSuccess(t *testing.T) {
+	ctx := context.Background()
+	s := engineTestStore(t)
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var calls atomic.Int32
+	eng := NewEngine(s, 1)
+	eng.PollInterval = 5 * time.Millisecond
+	if err := eng.Register("review", func(ctx context.Context, j Job) error {
+		if calls.Add(1) == 1 {
+			close(started)
+			<-release
+		}
+		return nil // ignores cancellation intentionally: paused must still win over success
+	}); err != nil {
+		t.Fatal(err)
+	}
+	id, _, err := s.Enqueue(ctx, "review", "wt:pause-vs-success", `{}`, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := eng.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = eng.Stop(c)
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler did not start")
+	}
+	if err := eng.PauseJob(ctx, id); err != nil {
+		t.Fatalf("pause running: %v", err)
+	}
+	close(release)
+	p := waitJobState(t, s, id, "paused", 2*time.Second)
+	if !p.Paused || p.Attempts != 0 {
+		t.Fatalf("pause lost to success: %+v", p)
+	}
+	if err := eng.ResumeJob(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	waitJobState(t, s, id, "succeeded", 2*time.Second)
+	if calls.Load() != 2 {
+		t.Fatalf("calls=%d want 2", calls.Load())
+	}
+}

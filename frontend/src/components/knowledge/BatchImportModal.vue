@@ -31,6 +31,8 @@ const preview = ref<BatchPreview | null>(null)
 const result = ref<BatchCommitResult | null>(null)
 const batchId = ref("")
 const allowDuplicates = ref(false)
+type PreviewSnapshot = BatchPreviewRequest & { sourceKind: "paste" | "txt" | "markdown" }
+let previewSnapshot: PreviewSnapshot | null = null
 
 const previewing = ref(false)
 const committing = ref(false)
@@ -163,12 +165,15 @@ function buildPreviewRequest(): BatchPreviewRequest {
 
 async function runPreview(): Promise<void> {
   if (previewing.value) return
+  const request = buildPreviewRequest()
+  const snapshot = { ...request, sourceKind: sourceKind.value }
   error.value = ""
   actionNotice.value = ""
   previewing.value = true
   try {
-    const resultPreview = await api.batchPreview(buildPreviewRequest())
+    const resultPreview = await api.batchPreview(request)
     preview.value = resultPreview
+    previewSnapshot = snapshot
     batchId.value = makeBatchId()
     allowDuplicates.value = false
     step.value = "preview"
@@ -183,17 +188,22 @@ async function commit(): Promise<void> {
   if (committing.value || !preview.value) return
   error.value = ""
   actionNotice.value = ""
+  const snapshot = previewSnapshot
+  if (!snapshot) {
+    error.value = "预览结果已失效，请重新生成预览。"
+    return
+  }
   committing.value = true
   try {
     const committed = await api.batchCommit({
       batchId: batchId.value,
-      productId: productId.value,
-      text: text.value,
+      productId: snapshot.productId,
+      text: snapshot.text,
       mode: preview.value.mode,
       delimiter: preview.value.delimiter,
-      sourceUrl: sourceUrl.value.trim(),
-      note: note.value.trim(),
-      sourceKind: sourceKind.value,
+      sourceUrl: snapshot.sourceUrl,
+      note: snapshot.note,
+      sourceKind: snapshot.sourceKind,
       allowDuplicates: allowDuplicates.value,
     })
     result.value = committed
@@ -207,7 +217,7 @@ async function commit(): Promise<void> {
 }
 
 async function refreshStatus(): Promise<void> {
-  if (refreshing.value || !batchId.value) return
+  if (busy.value || !batchId.value) return
   refreshing.value = true
   error.value = ""
   try {
@@ -220,7 +230,7 @@ async function refreshStatus(): Promise<void> {
 }
 
 async function retryFailed(): Promise<void> {
-  if (retrying.value || !batchId.value) return
+  if (busy.value || !batchId.value) return
   retrying.value = true
   error.value = ""
   try {
@@ -235,7 +245,9 @@ async function retryFailed(): Promise<void> {
 }
 
 function backToEdit(): void {
+  if (busy.value) return
   step.value = "edit"
+  previewSnapshot = null
   preview.value = null
   result.value = null
   batchId.value = ""
@@ -266,14 +278,14 @@ function previewItems(): BatchItemPreview[] {
         <div class="grid form-two-col">
           <div class="field">
             <label class="field-label" for="batch-product">关联产品 <span class="req" aria-hidden="true">*</span></label>
-            <select id="batch-product" v-model="productId" class="input" aria-label="批量录入关联产品">
+            <select id="batch-product" v-model="productId" class="input" :disabled="previewing" aria-label="批量录入关联产品">
               <option value="">请选择产品</option>
               <option v-for="product in products.items" :key="product.id" :value="product.id">{{ product.name }}</option>
             </select>
           </div>
           <div class="field">
             <label class="field-label" for="batch-mode">分割方式</label>
-            <select id="batch-mode" v-model="mode" class="input" aria-label="批量分割方式">
+            <select id="batch-mode" v-model="mode" class="input" :disabled="previewing" aria-label="批量分割方式">
               <option value="delimiter">按分隔符拆分（分隔符独占一行）</option>
               <option value="whole">整份文本作为一条案例</option>
               <option value="line">每一行作为一条案例</option>
@@ -283,7 +295,7 @@ function previewItems(): BatchItemPreview[] {
 
         <div v-if="mode === 'delimiter'" class="field">
           <label class="field-label" for="batch-delimiter">分隔符</label>
-          <input id="batch-delimiter" v-model="delimiter" class="input" type="text" maxlength="80" aria-label="批量分隔符" placeholder="---" />
+          <input id="batch-delimiter" v-model="delimiter" class="input" type="text" maxlength="80" :disabled="previewing" aria-label="批量分隔符" placeholder="---" />
           <p class="field-hint">分隔符需独占一行，默认 ---；不包含换行。</p>
         </div>
 
@@ -291,10 +303,10 @@ function previewItems(): BatchItemPreview[] {
           <div class="between wrap">
             <label class="field-label" for="batch-text">文本内容 <span class="req" aria-hidden="true">*</span></label>
             <div class="row wrap">
-              <button type="button" class="btn" aria-label="选择文本文件" @click="chooseFile">
+              <button type="button" class="btn" :disabled="previewing" aria-label="选择文本文件" @click="chooseFile">
                 <Upload :size="15" aria-hidden="true" />选择 .txt / .md 文件
               </button>
-              <button v-if="sourceKind !== 'paste'" type="button" class="link" aria-label="改回粘贴文本" @click="usePasteAgain">
+              <button v-if="sourceKind !== 'paste'" type="button" class="link" :disabled="previewing" aria-label="改回粘贴文本" @click="usePasteAgain">
                 改回粘贴
               </button>
             </div>
@@ -315,6 +327,7 @@ function previewItems(): BatchItemPreview[] {
             class="textarea batch-text"
             rows="9"
             aria-label="批量录入文本内容"
+            :disabled="previewing"
             placeholder="在这里粘贴多条案例原文"
           ></textarea>
           <p class="field-hint">当前来源类型：{{ sourceKind }}。提交时会按此类型记录。</p>
@@ -323,11 +336,11 @@ function previewItems(): BatchItemPreview[] {
         <div class="grid form-two-col">
           <div class="field">
             <label class="field-label" for="batch-source-url">来源链接</label>
-            <input id="batch-source-url" v-model="sourceUrl" class="input" type="url" aria-label="批量来源链接" placeholder="选填，本条批次的来源 URL" />
+            <input id="batch-source-url" v-model="sourceUrl" class="input" type="url" :disabled="previewing" aria-label="批量来源链接" placeholder="选填，本条批次的来源 URL" />
           </div>
           <div class="field">
             <label class="field-label" for="batch-note">备注</label>
-            <input id="batch-note" v-model="note" class="input" type="text" aria-label="批量备注" placeholder="选填" />
+            <input id="batch-note" v-model="note" class="input" type="text" :disabled="previewing" aria-label="批量备注" placeholder="选填" />
           </div>
         </div>
       </template>
@@ -406,26 +419,26 @@ function previewItems(): BatchItemPreview[] {
         </button>
       </template>
       <template v-else-if="step === 'preview'">
-        <button type="button" class="btn" aria-label="返回修改批量导入" :disabled="committing" @click="backToEdit">返回修改</button>
+        <button type="button" class="btn" aria-label="返回修改批量导入" :disabled="busy" @click="backToEdit">返回修改</button>
         <button
           type="button"
           class="btn primary"
           aria-label="确认批量导入"
-          :disabled="committing || !preview || preview.total === 0"
+          :disabled="busy || !preview || preview.total === 0"
           @click="commit"
         >
           {{ committing ? "正在导入…" : "确认导入" }}
         </button>
       </template>
       <template v-else>
-        <button type="button" class="link" aria-label="导入新的批次" @click="backToEdit">导入新批次</button>
-        <button type="button" class="btn" aria-label="刷新批次状态" :disabled="refreshing" @click="refreshStatus">
+        <button type="button" class="link" aria-label="导入新的批次" :disabled="busy" @click="backToEdit">导入新批次</button>
+        <button type="button" class="btn" aria-label="刷新批次状态" :disabled="busy" @click="refreshStatus">
           <RefreshCw :size="14" aria-hidden="true" />刷新状态
         </button>
-        <button type="button" class="btn" aria-label="重试失败项" :disabled="retrying || !result || result.failed === 0" @click="retryFailed">
+        <button type="button" class="btn" aria-label="重试失败项" :disabled="busy || !result || result.failed === 0" @click="retryFailed">
           <RotateCw :size="14" aria-hidden="true" />重试失败项
         </button>
-        <button type="button" class="btn primary" aria-label="完成批量导入" @click="emit('close')">完成</button>
+        <button type="button" class="btn primary" aria-label="完成批量导入" :disabled="busy" @click="requestClose">完成</button>
       </template>
     </template>
   </AppModal>

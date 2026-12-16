@@ -60,6 +60,7 @@ const ui = useUiStore()
 const product = ref<Product | null>(null)
 const loading = ref(true)
 const error = ref("")
+let loadSeq = 0
 const activeTab = ref<DetailTab>("overview")
 const formOpen = ref(false)
 
@@ -131,21 +132,28 @@ function axisBarWidth(count: number): string {
 }
 
 async function load(): Promise<void> {
+  const seq = ++loadSeq
+  // The route id may change while the previous request is in flight. Invalidate
+  // both that product response and any still-running profile load so a slow old
+  // response cannot overwrite the newly selected product.
+  profileSeq += 1
   loading.value = true
   error.value = ""
   profile.value = null
   profileError.value = ""
   try {
     const data = await api.productGet(productId.value)
+    if (seq !== loadSeq) return
     product.value = data
     products.upsert(data)
     if (typeof document !== "undefined") document.title = data.name + " · ViralMind"
     void loadProfile()
   } catch (cause) {
+    if (seq !== loadSeq) return
     product.value = null
     error.value = errorMessage(cause, "无法读取该产品。")
   } finally {
-    loading.value = false
+    if (seq === loadSeq) loading.value = false
   }
 }
 

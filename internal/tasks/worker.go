@@ -275,6 +275,8 @@ func (e *Engine) process(ctx context.Context, parent context.Context, j *Job, ca
 		cerr := e.store.Complete(settle, j.ID, j.LeaseToken)
 		if errors.Is(cerr, ErrCancelRequested) {
 			_ = e.store.Fail(settle, j.ID, j.LeaseToken, "已按请求取消", FailOptions{})
+		} else if errors.Is(cerr, ErrJobPaused) {
+			_ = e.store.Fail(settle, j.ID, j.LeaseToken, "已按请求暂停", FailOptions{})
 		} else if cerr != nil && !errors.Is(cerr, ErrLeaseLost) {
 			e.setErr("settle: " + cerr.Error())
 		}

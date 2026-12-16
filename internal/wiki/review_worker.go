@@ -388,7 +388,7 @@ func (s *ReviewService) PauseReview(ctx context.Context, id string) error {
 	if st != "running" {
 		return domain.Err(domain.CodeConflict, "只有进行中的复盘可以暂停。")
 	}
-	if err := s.tasks.PauseJob(ctx, job); err != nil {
+	if err := s.pauseTask(ctx, job); err != nil {
 		if !errors.Is(err, tasks.ErrInvalidState) {
 			return err
 		}
@@ -411,7 +411,7 @@ func (s *ReviewService) ResumeReview(ctx context.Context, id string) error {
 	if _, err := s.db.ExecContext(ctx, `UPDATE review_runs SET state='running',updated_at=? WHERE id=?`, wikiNow(), id); err != nil {
 		return err
 	}
-	if err := s.tasks.ResumeJob(ctx, job); err != nil {
+	if err := s.resumeTask(ctx, job); err != nil {
 		if !errors.Is(err, tasks.ErrInvalidState) {
 			_, _ = s.db.ExecContext(ctx, `UPDATE review_runs SET state='paused' WHERE id=?`, id)
 			return err
@@ -437,7 +437,7 @@ func (s *ReviewService) CancelReview(ctx context.Context, id string) error {
 	if _, err := s.db.ExecContext(ctx, `UPDATE review_runs SET state='cancelled',updated_at=? WHERE id=?`, wikiNow(), id); err != nil {
 		return err
 	}
-	_ = s.tasks.CancelJob(ctx, job)
+	_ = s.cancelTask(ctx, job)
 	return nil
 }
 

@@ -160,6 +160,7 @@ func Open(ctx context.Context, opts Options) (*Runtime, error) {
 	analysisSvc := wiki.NewAnalysisService(db, modelSvc)
 	wikiSvc := wiki.NewService(db, modelSvc, searchSvc)
 	reviewSvc := wiki.NewReviewService(db, analysisSvc, modelSvc, store)
+	reviewSvc.SetTaskWorker(engine)
 	if interrupted, recErr := studioSvc.RecoverInterrupted(ctx); recErr != nil {
 		cleanupDB()
 		cleanupLogger()

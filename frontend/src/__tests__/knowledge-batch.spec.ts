@@ -170,4 +170,66 @@ describe("P4.1 批量录入", () => {
     expect(bodyText()).not.toContain("预览结果")
     expect(wrapper.text()).toContain("批量录入")
   })
+
+  it("预览请求挂起时修改的文本/来源不会进入确认提交（commit 使用已预览快照）", async () => {
+    let resolvePreview!: (value: unknown) => void
+    const previewCall = vi.fn(() => new Promise((resolve) => { resolvePreview = resolve }))
+    const commit = vi.fn((_req: unknown) => ok(result()))
+    installBridge({ ProductList: () => ok([makeProduct()]), BatchPreview: previewCall, BatchCommit: commit })
+    await mountApp("/knowledge")
+    await clickAria("批量录入案例")
+    await vi.waitFor(() => expect(bodyText()).toContain("批量录入案例"))
+    setField(byId<HTMLSelectElement>("batch-product"), "product-1")
+    setField(byId<HTMLTextAreaElement>("batch-text"), "预览时的旧文本")
+    setField(byId<HTMLInputElement>("batch-source-url"), "https://example.com/old")
+    await settle()
+    await clickAria("生成批量导入预览")
+    expect(previewCall).toHaveBeenCalledTimes(1)
+    expect(byId<HTMLTextAreaElement>("batch-text").disabled).toBe(true)
+    // Even a programmatic edit while the preview request is in flight must not leak into commit.
+    setField(byId<HTMLTextAreaElement>("batch-text"), "预览之后才改的新文本")
+    setField(byId<HTMLInputElement>("batch-source-url"), "https://example.com/new")
+    await settle()
+    resolvePreview(ok(preview))
+    await vi.waitFor(() => expect(bodyText()).toContain("预览结果"))
+    await clickAria("确认批量导入")
+    await vi.waitFor(() => expect(commit).toHaveBeenCalledTimes(1))
+    const arg = commit.mock.calls[0][0] as Record<string, unknown>
+    expect(arg.text).toBe("预览时的旧文本")
+    expect(arg.sourceUrl).toBe("https://example.com/old")
+    expect(arg.productId).toBe("product-1")
+  })
+
+  it("结果步骤刷新/重试进行中，“完成”按钮不得绕过 busy 锁关闭弹窗", async () => {
+    let resolveStatus!: (value: unknown) => void
+    const status = vi.fn(() => new Promise((resolve) => { resolveStatus = resolve }))
+    installBridge({
+      ProductList: () => ok([makeProduct()]),
+      BatchPreview: () => ok(preview),
+      BatchCommit: () => ok(result()),
+      BatchStatus: status,
+    })
+    await mountApp("/knowledge")
+    await clickAria("批量录入案例")
+    setField(byId<HTMLSelectElement>("batch-product"), "product-1")
+    setField(byId<HTMLTextAreaElement>("batch-text"), "第一条原文")
+    await settle()
+    await clickAria("生成批量导入预览")
+    await vi.waitFor(() => expect(bodyText()).toContain("预览结果"))
+    await clickAria("确认批量导入")
+    await vi.waitFor(() => expect(bodyText()).toContain("导入结果"))
+    await clickAria("刷新批次状态")
+    expect(status).toHaveBeenCalledTimes(1)
+    const done = document.body.querySelector<HTMLButtonElement>('[aria-label="完成批量导入"]')!
+    expect(done.disabled).toBe(true)
+    done.click()
+    await settle()
+    expect(bodyText()).toContain("导入结果")
+    resolveStatus(ok(result()))
+    await vi.waitFor(() => expect(done.disabled).toBe(false))
+    done.click()
+    await settle()
+    expect(bodyText()).not.toContain("导入结果")
+  })
+
 })

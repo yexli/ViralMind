@@ -38,7 +38,7 @@ func (a *App) TaskList(limit int) APIResult {
 func (a *App) TaskPause(id string) APIResult {
 	ctx, cancel := a.requestContext()
 	defer cancel()
-	if err := a.runtime.Tasks.PauseJob(ctx, id); err != nil {
+	if err := a.runtime.Worker.PauseJob(ctx, id); err != nil {
 		return a.apiFail("TaskPause", err)
 	}
 	return apiOK(nil)
@@ -46,7 +46,7 @@ func (a *App) TaskPause(id string) APIResult {
 func (a *App) TaskResume(id string) APIResult {
 	ctx, cancel := a.requestContext()
 	defer cancel()
-	if err := a.runtime.Tasks.ResumeJob(ctx, id); err != nil {
+	if err := a.runtime.Worker.ResumeJob(ctx, id); err != nil {
 		return a.apiFail("TaskResume", err)
 	}
 	return apiOK(nil)
@@ -54,7 +54,7 @@ func (a *App) TaskResume(id string) APIResult {
 func (a *App) TaskCancel(id string) APIResult {
 	ctx, cancel := a.requestContext()
 	defer cancel()
-	if err := a.runtime.Tasks.CancelJob(ctx, id); err != nil {
+	if err := a.runtime.Worker.CancelJob(ctx, id); err != nil {
 		return a.apiFail("TaskCancel", err)
 	}
 	return apiOK(nil)
@@ -62,7 +62,7 @@ func (a *App) TaskCancel(id string) APIResult {
 func (a *App) TaskRetry(id string) APIResult {
 	ctx, cancel := a.requestContext()
 	defer cancel()
-	if err := a.runtime.Tasks.RetryJob(ctx, id); err != nil {
+	if err := a.runtime.Worker.RetryJob(ctx, id); err != nil {
 		return a.apiFail("TaskRetry", err)
 	}
 	return apiOK(nil)

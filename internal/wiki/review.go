@@ -22,10 +22,36 @@ type ReviewService struct {
 	analysis *AnalysisService
 	models   *model.Service
 	tasks    *tasks.Store
+	worker   *tasks.Engine
 }
 
 func NewReviewService(db *sqlite.DB, analysis *AnalysisService, models *model.Service, taskStore *tasks.Store) *ReviewService {
 	return &ReviewService{db: db, analysis: analysis, models: models, tasks: taskStore}
+}
+
+// SetTaskWorker wires the running Engine so pause/resume/cancel reach the active
+// handler (the Store-only methods can set flags but cannot interrupt a claim).
+func (s *ReviewService) SetTaskWorker(e *tasks.Engine) { s.worker = e }
+
+func (s *ReviewService) pauseTask(ctx context.Context, id string) error {
+	if s.worker != nil {
+		return s.worker.PauseJob(ctx, id)
+	}
+	return s.tasks.PauseJob(ctx, id)
+}
+
+func (s *ReviewService) resumeTask(ctx context.Context, id string) error {
+	if s.worker != nil {
+		return s.worker.ResumeJob(ctx, id)
+	}
+	return s.tasks.ResumeJob(ctx, id)
+}
+
+func (s *ReviewService) cancelTask(ctx context.Context, id string) error {
+	if s.worker != nil {
+		return s.worker.CancelJob(ctx, id)
+	}
+	return s.tasks.CancelJob(ctx, id)
 }
 
 type reviewCase struct {
