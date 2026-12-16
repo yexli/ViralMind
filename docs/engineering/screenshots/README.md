@@ -10,3 +10,5 @@
 - 未覆盖：Windows 原生 125% DPI 对照、native 文件选择/保存全流程、与参考 HTML 的同尺寸逐项对照、真实模型质量全部 UI-ACCEPTANCE 状态；以上仍需实机验收。模型管理 1440 静态桥截图见 `p4-models.png`。
 
 - 2026-12-16 窗口改版：`window-chrome-4x3-initial.png`（CUA 截图 1330×997，初始自适应 1064×798 逻辑 / 125% DPI）与 `window-chrome-4x3-resized.png`（1232×924，真实 OS 鼠标拖右边缘后严格 4:3）；另有 `window-chrome-4x3-min-960x720.png`（960×720 最小逻辑尺寸，物理截图 1200×900）。均来自真实 Wails 窗口。
+
+- 2026-12-16 滚动条优化截图：`scrollbar-workbench-hidden/scrolling/hidden-after.png` 与 `scrollbar-settings-hidden/scrolling/hidden-after.png`；均真实窗口 CUA 截图。滚动时截图右缘蓝胶囊显现，1.5s 后消失。原 `window-chrome-4x3-*` 是优化前旧灰滚动条对照。

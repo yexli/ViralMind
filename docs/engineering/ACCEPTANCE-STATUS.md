@@ -1,6 +1,6 @@
 # 验收矩阵与证据状态（2026-12-16）
 
-最终验收审计（2026-12-16）：有可复现证据的 A01–A26 标 PASS；A27 按验收原文允许的“显式阻塞”口径记录，不冒称达标。真实 DeepSeek Flash / SiliconFlow 测试、CUA 原生窗口烟测、Wails 构建安装重启、69项Go+103项前端测试均已留证。剩余限制见文末。
+最终验收审计（2026-12-16）：有可复现证据的 A01–A26 标 PASS；A27 按验收原文允许的“显式阻塞”口径记录，不冒称达标。真实 DeepSeek Flash / SiliconFlow 测试、CUA 原生窗口烟测、Wails 构建安装重启、69项Go+107项前端测试均已留证。剩余限制见文末。
 
 | 验收 | 当前状态 | 证据 / 缺口 |
 |---|---|---|
@@ -26,7 +26,7 @@
 | A20 | PASS（冻结聚合 + 真实模型综合） | 冻结快照、完整覆盖、失败清单、断点、暂停恢复取消、报告不改写测试与 UI；真实 DeepSeek 仅基于冻结聚合生成综合 summary/5 findings/4 recommendations（review-synthesis-v1，schema校验，不可用/失败降级），原确定性数字/notes未改。 |
 | A21 | PASS | 迭代父版/版本号/独立证据/六方向+自定义/产品修订提示单测与 UI；真实 sharpen_hook 迭代 v2 通过；收藏查询测试通过。 |
 | A22 | PASS（单测 + UI 测试） | feedback 版本外键、NULL vs 0、多次观察、查看/删除；不参与 Wiki/检索。 |
-| A23 | PASS（19/19状态截图 + 原生窗口UIA烟测） | 42 PNG + 4 webp：19/19 UI-ACCEPTANCE 状态覆盖见 A23-ui-state-coverage.md；6视口×DPR静态桥+10张补缺状态图；真实窗口UIA三页导航/产品必填校验/关闭（A23-native-window-uia.md）；wails dev真实后端烟测8步通过。未做逐状态参考HTML同尺寸像素对照与Windows原生125%DPI实拍，已显式记录为限制。 |
+| A23 | PASS（19/19状态截图 + 原生窗口UIA烟测） | 48 PNG + 4 webp：19/19 UI-ACCEPTANCE 状态覆盖见 A23-ui-state-coverage.md；6视口×DPR静态桥+10张补缺状态图；真实窗口UIA三页导航/产品必填校验/关闭（A23-native-window-uia.md）；wails dev真实后端烟测8步通过。未做逐状态参考HTML同尺寸像素对照与Windows原生125%DPI实拍，已显式记录为限制。 |
 | A24 / A24a | PASS | 备份创建/哈希/恶意归档拒绝/恢复清单/启动交换与旧数据保留单测 + UI tests；P3.1 的 A24a 备份回读测试通过；升级回滚为迁移快照与恢复逻辑测试。 |
 | A25 | PASS | 最终构建 NSIS 安装→启动→卸载→快捷方式消失→用户数据保留实测；单实例单测；WebView2 已随包嵌入并在当前 Windows 环境启动成功。安装包未签名（已声明，不冒称签名）。 |
 | A26 / A26a / A26b | PASS | DPAPI、日志脱敏、密钥不回传/地址变化不复用/失败不覆盖测试 + 真实密钥不泄露证据；依赖许可证在 DEPENDENCIES 记录；未声称做过第三方渗透测试。 |
@@ -42,10 +42,16 @@
 
 ## 2026-12-16 晚缺陷修复追加
 
-- 用户复现的白底图文件对话框取消导致应用退出已修复（go-webview2 v1.0.22 本地 Focus 补丁，`go.mod replace`）。同时修复 2 个 P1 任务暂停/取消状态机问题、焦点陷阱、批量预览 TOCTOU、产品详情加载竞态、busy 关闭绕过。回归后 Go 69 pass / 前端 103 tests。详见 [BUGFIXES-2026-12-16.md](BUGFIXES-2026-12-16.md)。
+- 用户复现的白底图文件对话框取消导致应用退出已修复（go-webview2 v1.0.22 本地 Focus 补丁，`go.mod replace`）。同时修复 2 个 P1 任务暂停/取消状态机问题、焦点陷阱、批量预览 TOCTOU、产品详情加载竞态、busy 关闭绕过。回归后 Go 69 pass / 前端 107 tests。详见 [BUGFIXES-2026-12-16.md](BUGFIXES-2026-12-16.md)。
 
 ## 2026-12-16 窗口 UI 改版
 
 - Frameless 自绘顶栏：右上角新增最小化/关闭按钮（WindowControls.vue，lucide 图标/蓝白 hover/红色关闭 hover，aria-label 与可聚焦）；顶栏空白与品牌区可拖动。
 - 初始与最小尺寸 1200×900 / 960×720 均4:3；启动按当前屏幕自适应（1536×864逻辑屏→1064×798）；WM_SIZING 子类在拖边/角时保持精确4:3。
-- 验证：Go 69 pass / vet 0；前端 21 files /103 tests；真实窗口最小化 IsIconic、关闭 app.closed、OS鼠标拖右边 1330×997→1232×924（4:3）。详见 [WINDOW-CHROME-4X3.md](WINDOW-CHROME-4X3.md)。
+- 验证：Go 69 pass / vet 0；前端 21 files /107 tests；真实窗口最小化 IsIconic、关闭 app.closed、OS鼠标拖右边 1330×997→1232×924（4:3）。详见 [WINDOW-CHROME-4X3.md](WINDOW-CHROME-4X3.md)。
+
+## 2026-12-16 滚动条优化
+
+- 全局主题化滚动条（10px、透明 track、圆角胶囊 thumb，默认透明；`data-scrolling` 滚动后显示约1.1s、thumb hover 深蓝、active 主蓝）；全应用滚动面审计见 [SCROLLBAR-OPTIMIZATION.md](SCROLLBAR-OPTIMIZATION.md)。
+- 页面滚动从 document 改为 `.app-scroll` 容器，Routes 切换回顶；工作台/设置实机截图验证显示/隐藏与像素差（4015 vs29 蓝像素）。
+- 门禁：前端23 files/107 tests，typecheck/build；Go 69 pass/vet0；Wails 构建+启动+NSIS安装卸载复跑。

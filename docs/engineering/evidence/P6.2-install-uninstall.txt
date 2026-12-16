@@ -3,7 +3,7 @@ installed=True
 desktopShortcut=True
 startMenuShortcut=True
 installed_alive=True windowTitle=ViralMind AI
-{"time":"2026-12-16T21:57:54.0110675+08:00","level":"INFO","msg":"window.aspect_hook_installed"}
+{"time":"2026-12-16T22:14:58.4692976+08:00","level":"INFO","msg":"window.aspect_hook_installed"}
 installed_closed=True
 uninstaller_exit=0
 installDirAfter=False

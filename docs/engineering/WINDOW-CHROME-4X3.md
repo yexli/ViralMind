@@ -13,11 +13,11 @@
 ## 验证（最终构建）
 
 - Go `go test ./... -count=1 -v`：**69 pass / 0 fail**；`go vet ./...` 通过。新增 `window_size_test.go` 覆盖多种屏幕尺寸与全部边/角的 WM_SIZING 数学（4:3 精确）。
-- 前端 `npm test`：**21 files / 103 tests passed**（新增 `window-chrome.spec.ts` 两个测试：右上角按钮存在并调用 Wails runtime、无 runtime 时安全）；typecheck、build 通过。
+- 前端 `npm test`：**21 files / 107 tests passed**（新增 `window-chrome.spec.ts` 两个测试：右上角按钮存在并调用 Wails runtime、无 runtime 时安全）；typecheck、build 通过。
 - 真实 Wails 窗口（当前屏幕逻辑 1536×864、125% DPI）启动：日志 `app.ready` → `window.aspect_hook_installed`；CUA 窗口 1330×997，即逻辑 **1064×798**，严格 4:3。居中：Win32 GetWindowRect 逻辑 x=236、y=10。初始截图：`screenshots/window-chrome-4x3-initial.png`。
 - 真实 OS 鼠标（SetCursorPos/mouse_event，非 window-message 模拟）在窗口前台从右边缘向左拖：窗口 **1232×924**（物理），= 4:3；截图 `screenshots/window-chrome-4x3-resized.png`。WM_SIZING 调试日志（最终版已移除 println，仅保留证据）见 `evidence/WINDOW-CHROME-wm-sizing-debug.txt`：例如 `before 295 12 1600 1009` → `after 295 12 1599 990`；系列 after 矩形宽度均为 4 的倍数且 width×3=height×4。
 - 最小化按钮：窗口 `IsIconic=true`，恢复后仍可导航；关闭按钮：进程退出并记录 `app.closed`。在缩放→最小化→恢复→关闭链路上也复验成功（`app.closed` 21:56:05）。
-- 最终哈希：exe 19,916,288 bytes SHA256 `b4f2db84…bd`；installer 10,884,304 bytes SHA256 `525565d9…d901`。完整值见 `evidence/P6.2-artifact-hashes.txt`。
+- 最终哈希：exe 19,917,824 bytes SHA256 `f9e70974…1441`；installer 10,884,752 bytes SHA256 `e2b5b34b…943e`。完整值见 `evidence/P6.2-artifact-hashes.txt`。
 
 ## 备注
 

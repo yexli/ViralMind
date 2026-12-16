@@ -6,17 +6,18 @@ Windows 本地优先的短视频创意策略桌面软件。它把“产品档案
 
 ## 当前交付状态（请先读）
 
-- 最终验收（2026-12-16）：**17/17 个工作包 DONE**；A01–A26 PASS；A27 按验收原文允许的“显式阻塞”口径记录（未冒称达标）。Go 69 pass、前端 103 tests、Wails 全量构建、真实启动及 NSIS 安装→启动→卸载冒烟均通过。详见 [docs/engineering/FINAL-REVIEW.md](docs/engineering/FINAL-REVIEW.md) 与 [docs/engineering/ACCEPTANCE-STATUS.md](docs/engineering/ACCEPTANCE-STATUS.md)。
+- 最终验收（2026-12-16）：**17/17 个工作包 DONE**；A01–A26 PASS；A27 按验收原文允许的“显式阻塞”口径记录（未冒称达标）。Go 69 pass、前端 107 tests、Wails 全量构建、真实启动及 NSIS 安装→启动→卸载冒烟均通过。详见 [docs/engineering/FINAL-REVIEW.md](docs/engineering/FINAL-REVIEW.md) 与 [docs/engineering/ACCEPTANCE-STATUS.md](docs/engineering/ACCEPTANCE-STATUS.md)。
 - 2026-12-16 已用用户授权的 DeepSeek Flash / SiliconFlow 测试密钥完成真实能力探测与全链路实测（分析→Wiki→工具 Agent→v1/迭代 v2→AI 查重→反馈→模型综合复盘）；实测发现并修复了 Wiki token 截断与 SQLite 死锁。A27 已有两次重复的机器标注 v2 基线，但正式人工盲评未执行，不能称 AI 质量达标；普通 `go test ./...` 仍只用假 provider。
 - 安装包未签名，Windows 可能显示未知发布者提示；不要绕过系统安全警告。进度、未验证项与验证命令详见 [docs/engineering/ACCEPTANCE-STATUS.md](docs/engineering/ACCEPTANCE-STATUS.md) 与 [docs/engineering/PROGRESS.md](docs/engineering/PROGRESS.md)。
 
-**后续缺陷修复（2026-12-16）**：修复白底图/批量录入文件对话框取消导致整软件退出（go-webview2 Focus 的本地补丁），并修复运行中复盘暂停竞态、任务面板取消不中断 handler、模态焦点逃逸、批量预览 TOCTOU、产品详情加载竞态等；回归后 Go 69 pass / 前端 103 tests。详见 [docs/engineering/BUGFIXES-2026-12-16.md](docs/engineering/BUGFIXES-2026-12-16.md)。
+**后续缺陷修复（2026-12-16）**：修复白底图/批量录入文件对话框取消导致整软件退出（go-webview2 Focus 的本地补丁），并修复运行中复盘暂停竞态、任务面板取消不中断 handler、模态焦点逃逸、批量预览 TOCTOU、产品详情加载竞态等；回归后 Go 69 pass / 前端 107 tests。详见 [docs/engineering/BUGFIXES-2026-12-16.md](docs/engineering/BUGFIXES-2026-12-16.md)。
 
 ## 窗口与缩放
 
 - 窗口为 Frameless 自绘标题栏；右上角有最小化、关闭按钮（蓝白圆角风格，悬停高亮）。
 - 初始 4:3：默认最大 1200×900，按当前屏幕逻辑尺寸自适应缩小（最小 960×720），启动后居中。
 - 拖动标题栏/左侧品牌区可移动窗口；拖任一边或角缩放时通过 WM_SIZING 约束保持精确 4:3。
+- 滚动条：全局细圆角蓝白主题、非滚动时透明、滚动约 1.1s 内显示、hover thumb/拖动高亮；页面内容由统一 `.app-scroll` 容器滚动，所有文本域/列表/模态同规则。详见 [docs/engineering/SCROLLBAR-OPTIMIZATION.md](docs/engineering/SCROLLBAR-OPTIMIZATION.md)。
 - 详细验证见 [docs/engineering/WINDOW-CHROME-4X3.md](docs/engineering/WINDOW-CHROME-4X3.md)。
 
 ## 安装与启动
